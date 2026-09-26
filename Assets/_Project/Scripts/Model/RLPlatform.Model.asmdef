@@ -1,0 +1,6 @@
+{
+    "name": "RLPlatform.Model",
+    "rootNamespace": "RLPlatform.Model",
+    "references": [],
+    "autoReferenced": true
+}

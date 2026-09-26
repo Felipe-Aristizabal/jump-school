@@ -1,0 +1,245 @@
+:root {
+    --sky: #DFF6F5;
+    --ink: #434A5F;
+    --panel: #2F3445;
+    --panel-light: #3D4459;
+    --text: #F4F1E8;
+    --muted: #AEB5C9;
+    --grass: #23906A;
+    --grass-light: #36E377;
+    --danger: #FF8A80;
+    --radius: 10px;
+}
+
+.menu-root {
+    flex-grow: 1;
+    background-color: var(--sky);
+    color: var(--text);
+    font-size: 20px;
+}
+
+/* Kenney landscape strip along the bottom */
+.scenery {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.scenery__hills {
+    height: 96px;
+    background-image: url("project://database/Assets/_Project/Art/Kenney/PixelPlatformer/Backgrounds.png?fileID=1142460216&guid=f5590b911f39d184db6133b268a616f3&type=3#Backgrounds_9");
+    background-size: 96px 96px;
+    background-repeat: repeat-x;
+}
+
+.scenery__grass {
+    height: 72px;
+    background-image: url("project://database/Assets/_Project/Art/Kenney/PixelPlatformer/Tiles.png?fileID=980124741&guid=d7f731cb0fe55d54c8a1b190ca5858c4&type=3#Tiles_22");
+    background-size: 72px 72px;
+    background-repeat: repeat-x;
+}
+
+.scenery__dirt {
+    height: 72px;
+    background-image: url("project://database/Assets/_Project/Art/Kenney/PixelPlatformer/Tiles.png?fileID=-1188260887&guid=d7f731cb0fe55d54c8a1b190ca5858c4&type=3#Tiles_122");
+    background-size: 72px 72px;
+    background-repeat: repeat-x;
+}
+
+/* Screens */
+.screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 120px;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Main screen */
+.hero {
+    width: 120px;
+    height: 120px;
+    margin-bottom: 8px;
+    background-image: url("project://database/Assets/_Project/Art/Kenney/PixelPlatformer/Characters.png?fileID=3542127132570728493&guid=156721dee7b9b6d4ab13848cb0a59520&type=3#Characters_0");
+}
+
+.title {
+    font-size: 84px;
+    -unity-font-style: bold;
+    color: var(--ink);
+}
+
+.subtitle {
+    font-size: 26px;
+    color: var(--ink);
+    margin-bottom: 28px;
+}
+
+/* Buttons */
+.menu-button {
+    width: 300px;
+    height: 60px;
+    margin: 12px 0 0 0;
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: var(--text);
+    background-color: var(--panel);
+    border-width: 3px;
+    border-color: var(--ink);
+    border-radius: var(--radius);
+    transition-duration: 0.1s;
+}
+
+.menu-button:hover {
+    background-color: var(--panel-light);
+}
+
+.menu-button:active {
+    background-color: var(--ink);
+}
+
+.menu-button:focus {
+    border-color: var(--grass-light);
+}
+
+.menu-button--primary {
+    background-color: var(--grass);
+}
+
+.menu-button--primary:hover {
+    background-color: #2AA87B;
+}
+
+/* Cards (setup / settings) */
+.card {
+    width: 1120px;
+    max-height: 92%;
+    padding: 24px 32px;
+    background-color: var(--panel);
+    border-width: 4px;
+    border-color: var(--ink);
+    border-radius: 14px;
+}
+
+.card--narrow {
+    width: 680px;
+}
+
+.card__title {
+    font-size: 40px;
+    -unity-font-style: bold;
+    margin-bottom: 4px;
+}
+
+.card__body {
+    flex-shrink: 1;
+}
+
+.columns {
+    flex-direction: row;
+}
+
+.column {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 12px;
+}
+
+.section {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin: 14px 0 6px 0;
+    padding-bottom: 4px;
+    border-bottom-width: 2px;
+    border-color: var(--panel-light);
+}
+
+.section__title {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: var(--grass-light);
+}
+
+.section__badge {
+    font-size: 15px;
+    color: var(--muted);
+}
+
+.hint {
+    white-space: normal;
+    font-size: 16px;
+    color: var(--muted);
+    margin-top: 14px;
+}
+
+.error {
+    white-space: normal;
+    color: var(--danger);
+    -unity-text-align: middle-center;
+    min-height: 28px;
+    margin-top: 6px;
+}
+
+.button-row {
+    flex-direction: row;
+    justify-content: center;
+}
+
+.button-row > .menu-button {
+    width: 220px;
+    margin: 8px 8px 0 8px;
+}
+
+/* Built-in field parts inside cards */
+.card .unity-base-field {
+    min-height: 34px;
+    margin: 3px 0;
+}
+
+.card .unity-base-field__label {
+    min-width: 230px;
+    font-size: 18px;
+    color: var(--text);
+    -unity-text-align: middle-left;
+}
+
+.card .unity-base-field:focus > .unity-base-field__label {
+    color: var(--grass-light);
+}
+
+.card .unity-base-slider__text-field {
+    width: 72px;
+}
+
+.card .unity-base-text-field__input,
+.card .unity-base-popup-field__input,
+.card .unity-enum-field__input {
+    background-color: var(--panel-light);
+    border-color: var(--ink);
+    color: var(--text);
+    font-size: 18px;
+}
+
+.card .unity-base-popup-field__text,
+.card .unity-enum-field__text {
+    color: var(--text);
+}
+
+.card .unity-base-slider__tracker {
+    background-color: var(--panel-light);
+    border-color: var(--ink);
+}
+
+.card .unity-base-slider__dragger {
+    background-color: var(--grass-light);
+    border-color: var(--ink);
+}

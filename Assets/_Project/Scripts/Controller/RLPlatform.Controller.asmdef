@@ -1,0 +1,9 @@
+{
+    "name": "RLPlatform.Controller",
+    "rootNamespace": "RLPlatform.Controller",
+    "references": [
+        "RLPlatform.Model",
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true
+}
