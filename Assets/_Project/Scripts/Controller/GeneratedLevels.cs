@@ -1,0 +1,59 @@
+using RLPlatform.Model;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace RLPlatform.Controller
+{
+    /// <summary>
+    /// SessionSettings.Levels == Generated: paints a new solvable level into the scene's Ground/Hazards tilemaps before
+    /// every episode and moves the Respawn and Finish objects onto it. The scene keeps its frame, background and camera.
+    /// Seeds: LevelCount 0 draws a fresh seed in [LevelSeedBase, LevelSeedBase + 1e6) per episode (training);
+    /// LevelCount N cycles LevelSeedBase .. LevelSeedBase + N - 1 (fixed evaluation sets).
+    /// </summary>
+    public class GeneratedLevels
+    {
+        public const int SeedRange = 1_000_000;
+        public string Name { get; private set; }
+
+        private readonly SessionSettings _s;
+        private readonly PlayerMotorStats _stats;
+        private readonly System.Random _rng;
+        private readonly Tilemap _ground, _hazards;
+        private readonly TileBase _groundTile, _hazardTile;
+        private readonly Transform _spawn, _exit;
+        private readonly RectInt _frame;
+
+        public GeneratedLevels(SessionSettings s, int sessionSeed, PlayerMotorStats stats)
+        {
+            _s = s;
+            _stats = stats;
+            _rng = new System.Random(sessionSeed); // own stream: level order doesn't shift when other code draws randoms
+            _ground = GameObject.Find("Ground").GetComponent<Tilemap>();
+            _hazards = GameObject.Find("Hazards").GetComponent<Tilemap>();
+            // ponytail: the template level's own tiles are the palette, so no asset wiring; every level is painted from the template.
+            _groundTile = FirstTile(_ground);
+            _hazardTile = FirstTile(_hazards);
+            _spawn = GameObject.FindWithTag("Respawn").transform;
+            _exit = GameObject.FindWithTag("Finish").transform;
+            var authored = LevelGrid.FromTilemaps(_ground, _hazards, _spawn.position, _exit.position);
+            _frame = new RectInt(authored.Origin, new Vector2Int(authored.Width, authored.Height));
+        }
+
+        public void Build(int episode)
+        {
+            int seed = _s.LevelCount > 0 ? _s.LevelSeedBase + episode % _s.LevelCount : _s.LevelSeedBase + _rng.Next(SeedRange);
+            var level = LevelGenerator.Generate(seed, _s.Difficulty, _frame, _stats);
+            level.Paint(_ground, _hazards, _groundTile, _hazardTile);
+            _spawn.position = new Vector3(level.Spawn.x + 0.5f, level.Spawn.y + 0.7f); // body center just above the floor
+            _exit.position = new Vector3(level.Exit.x + 0.5f, level.Exit.y);             // its 1x2 trigger stands on the floor
+            Name = "gen:" + seed;
+        }
+
+        private static TileBase FirstTile(Tilemap map)
+        {
+            foreach (var c in map.cellBounds.allPositionsWithin)
+                if (map.GetTile(c) is { } t) return t;
+            throw new MissingReferenceException($"{map.name} has no tiles to reuse as the generated level's palette");
+        }
+    }
+}

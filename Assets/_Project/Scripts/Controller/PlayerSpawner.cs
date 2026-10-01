@@ -19,7 +19,20 @@ namespace RLPlatform.Controller
             // Run manifest: the full config plus the seed actually used, so any run can be repeated.
             Debug.Log($"[session] seed={seed} scene={SceneManager.GetActiveScene().name} source={SessionSettings.CommandLinePath ?? "menu"} {JsonUtility.ToJson(session)}");
 
+            // Generated levels are painted before the EpisodeManager reads the spawn and exit.
+            GeneratedLevels levels = null;
+            if (session.Levels == LevelSource.Generated)
+            {
+                levels = new GeneratedLevels(session, seed, _playerPrefab.GetComponent<PlayerMotor>().Stats);
+                levels.Build(0);
+            }
+
             var episode = gameObject.AddComponent<EpisodeManager>();
+            if (levels != null)
+            {
+                episode.LevelName = levels.Name;
+                episode.Resetting += next => { levels.Build(next); episode.LevelName = levels.Name; };
+            }
             float wallStart = Time.realtimeSinceStartup;
             long agentSteps = 0;
             episode.EpisodeEnded += summary =>

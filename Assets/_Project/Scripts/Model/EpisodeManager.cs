@@ -21,6 +21,7 @@ namespace RLPlatform.Model
     {
         public int Episode, Finished, Dead, TimedOut;
         public int AgentSteps; // fixed steps summed over players while active: the throughput unit
+        public string Level;   // scene name, or "gen:<seed>" for generated levels
         public float Duration, MeanReward;
     }
 
@@ -41,6 +42,8 @@ namespace RLPlatform.Model
 
         public event Action<Player> PlayerResolved; // fired before the player goes inactive
         public event Action<EpisodeSummary> EpisodeEnded;
+        public event Action<int> Resetting; // (next episode) before players respawn: the moment to swap the level
+        public string LevelName;            // written into each EpisodeSummary
         public int Episode { get; private set; }
         public float Elapsed { get; private set; }
         public IReadOnlyList<Player> Players => _players;
@@ -55,6 +58,12 @@ namespace RLPlatform.Model
         private void Awake()
         {
             _s = SessionSettings.Current;
+            LevelName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            ReadLandmarks();
+        }
+
+        private void ReadLandmarks()
+        {
             _spawn = GameObject.FindWithTag("Respawn").transform.position;
             _exit = GameObject.FindWithTag("Finish").transform.position;
         }
@@ -98,7 +107,7 @@ namespace RLPlatform.Model
 
         private void EndEpisode()
         {
-            var summary = new EpisodeSummary { Episode = Episode, Duration = Elapsed, AgentSteps = _agentSteps };
+            var summary = new EpisodeSummary { Episode = Episode, Duration = Elapsed, AgentSteps = _agentSteps, Level = LevelName };
             foreach (var p in _players)
             {
                 if (p.Outcome == PlayerOutcome.Finished) summary.Finished++;
@@ -113,6 +122,8 @@ namespace RLPlatform.Model
             Episode++;
             Elapsed = 0;
             _agentSteps = 0;
+            Resetting?.Invoke(Episode);
+            ReadLandmarks();
             foreach (var p in _players)
             {
                 p.Motor.gameObject.SetActive(true);

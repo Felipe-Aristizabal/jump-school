@@ -33,9 +33,40 @@ namespace RLPlatform.Tests
             Assert.AreEqual(Players, first.Value.TimedOut);
         }
 
+        // A new generated level every episode: each summary names its own level, and the reset lands players on it alive.
+        [UnityTest]
+        public IEnumerator GeneratedLevelChangesEveryEpisode()
+        {
+            var s = SessionSettings.Current;
+            s.ResetToDefaults();
+            s.PlayerBrain = BrainType.ScriptedFSM;
+            s.PlayerCount = Players;
+            s.Levels = LevelSource.Generated;
+            s.EpisodeTimeLimit = 15;
+            s.TimeScale = 20;
+            s.Seed = 1;
+            yield return SceneManager.LoadSceneAsync("Level_00");
+            var episode = Object.FindAnyObjectByType<EpisodeManager>();
+
+            var summaries = new System.Collections.Generic.List<EpisodeSummary>();
+            episode.EpisodeEnded += summaries.Add;
+            float deadline = Time.realtimeSinceStartup + 60;
+            while (summaries.Count < 3 && Time.realtimeSinceStartup < deadline) yield return null;
+
+            Assert.AreEqual(3, summaries.Count, "three episodes should finish");
+            foreach (var sum in summaries)
+            {
+                Debug.Log($"[test] {sum.Level}: finished={sum.Finished} dead={sum.Dead} timedOut={sum.TimedOut} ({sum.Duration:F1}s)");
+                StringAssert.StartsWith("gen:", sum.Level);
+                Assert.Greater(sum.Duration, 0.1f, "players must not die on arrival");
+            }
+            Assert.AreNotEqual(summaries[0].Level, summaries[1].Level);
+        }
+
         private static IEnumerator RunFirstEpisode(BrainType brain, int timeLimit, System.Action<EpisodeSummary> report)
         {
             var s = SessionSettings.Current; // in memory only, never saved
+            s.ResetToDefaults();
             s.PlayerBrain = brain;
             s.Mastermind = MastermindMode.Off;
             s.PlayerCount = Players;

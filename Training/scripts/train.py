@@ -64,7 +64,12 @@ def main():
         sys.stdout.write(line)
         sys.stdout.flush()  # live progress even when redirected to a file
         if log is None and out.exists():
-            (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
+            path = out / "manifest.json"
+            if args.resume and path.exists():  # keep the original record; note when and from which code it resumed
+                original = json.loads(path.read_text())
+                original.setdefault("resumes", []).append({k: manifest[k] for k in ("started", "commit", "dirty", "sessions")})
+                manifest = original
+            path.write_text(json.dumps(manifest, indent=2))
             log = open(out / "train.log", "a", encoding="utf-8")
         if log:
             log.write(line)

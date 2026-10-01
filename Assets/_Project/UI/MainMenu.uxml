@@ -45,6 +45,16 @@
                                     <ui:DataBinding property="value" data-source-path="Mastermind" binding-mode="TwoWay" />
                                 </Bindings>
                             </ui:EnumField>
+                            <ui:EnumField label="Levels" type="RLPlatform.Model.LevelSource, RLPlatform.Model">
+                                <Bindings>
+                                    <ui:DataBinding property="value" data-source-path="Levels" binding-mode="TwoWay" />
+                                </Bindings>
+                            </ui:EnumField>
+                            <ui:Slider label="Difficulty (generated)" low-value="0" high-value="1" show-input-field="true">
+                                <Bindings>
+                                    <ui:DataBinding property="value" data-source-path="Difficulty" binding-mode="TwoWay" />
+                                </Bindings>
+                            </ui:Slider>
 
                             <ui:VisualElement class="section">
                                 <ui:Label text="Simulation" class="section__title" />
@@ -57,6 +67,16 @@
                             <ui:IntegerField label="Seed (0 = random)">
                                 <Bindings>
                                     <ui:DataBinding property="value" data-source-path="Seed" binding-mode="TwoWay" />
+                                </Bindings>
+                            </ui:IntegerField>
+                            <ui:IntegerField label="Level seed base">
+                                <Bindings>
+                                    <ui:DataBinding property="value" data-source-path="LevelSeedBase" binding-mode="TwoWay" />
+                                </Bindings>
+                            </ui:IntegerField>
+                            <ui:IntegerField label="Level count (0 = endless)">
+                                <Bindings>
+                                    <ui:DataBinding property="value" data-source-path="LevelCount" binding-mode="TwoWay" />
                                 </Bindings>
                             </ui:IntegerField>
 

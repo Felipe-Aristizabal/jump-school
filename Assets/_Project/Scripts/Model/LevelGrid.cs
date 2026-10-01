@@ -74,12 +74,34 @@ namespace RLPlatform.Model
             return sb.ToString();
         }
 
+        /// <summary>Writes the grid into the scene's tilemaps and rebuilds their colliders now, so the next physics step sees the new level.</summary>
+        public void Paint(Tilemap ground, Tilemap hazards, TileBase groundTile, TileBase hazardTile)
+        {
+            var bounds = new BoundsInt(Origin.x, Origin.y, 0, Width, Height, 1);
+            var groundTiles = new TileBase[Width * Height];
+            var hazardTiles = new TileBase[Width * Height];
+            for (int y = 0; y < Height; y++)
+            for (int x = 0; x < Width; x++)
+            {
+                groundTiles[x + y * Width] = Solid[x, y] ? groundTile : null;
+                hazardTiles[x + y * Width] = Hazard[x, y] ? hazardTile : null;
+            }
+            ground.SetTilesBlock(bounds, groundTiles);
+            hazards.SetTilesBlock(bounds, hazardTiles);
+            foreach (var map in new[] { ground, hazards })
+            {
+                if (map.TryGetComponent(out TilemapCollider2D tc)) tc.ProcessTilemapChanges();
+                if (map.TryGetComponent(out CompositeCollider2D cc)) cc.GenerateGeometry();
+            }
+        }
+
         #region Solvability
 
         /// <summary>
         /// Can a player get from Spawn to the Exit? Breadth-first search over standing cells, where every edge is a short
         /// simulated move (walk, or jump with a given hold time and air control) using <see cref="PlayerMotor"/>'s rules.
-        /// Errs toward "unsolvable": box body instead of capsule, whole-tile hazards, no coyote time, at most a one-tile run-up.
+        /// Errs toward "unsolvable": box body instead of capsule, no coyote time, at most a one-tile run-up.
+        /// CheckerFidelityTest replays every edge in real physics: 0 cases where the sim survives and the real body dies.
         /// </summary>
         public bool Solvable(PlayerMotorStats stats)
         {
@@ -97,8 +119,8 @@ namespace RLPlatform.Model
                     foreach (var (hold, steer) in Moves)
                     {
                         var r = Simulate(stats, cell, dir, run, hold, steer);
-                        if (r.reachedExit) return true;
-                        if (r.landed is { } next && seen.Add(next)) queue.Enqueue(next);
+                        if (r.Exit) return true;
+                        if (r.Landed is { } next && seen.Add(next)) queue.Enqueue(next);
                     }
                 }
             }
@@ -108,7 +130,14 @@ namespace RLPlatform.Model
         private static readonly int[] Dirs = { -1, 1 };
         private static readonly bool[] Runs = { false, true };
         // (jump hold in steps, 0 = walk off; steps of steering before letting go in the air)
-        private static readonly (int hold, int steer)[] Moves =
+        public struct MoveResult
+        {
+            public bool Exit, Dead;      // touched the exit / a hazard or fell out of the level
+            public Vector2Int? Landed;   // standing cell where the move came to rest (null: still airborne or no standable support)
+            public int Steps;            // fixed steps simulated
+        }
+
+        public static readonly (int hold, int steer)[] Moves =
         {
             (0, 999),
             (3, 999), (6, 999), (10, 999), (999, 999),
@@ -116,11 +145,13 @@ namespace RLPlatform.Model
         };
 
         private const float Dt = 0.02f, HalfWidth = 0.45f, BodyHeight = 1.25f, Eps = 0.001f;
+        private const float HazardHeight = 0.61f; // measured: the Hazard (spike) tile's collider fills the bottom 0.61 of its cell
         private const int MaxSteps = 200;
 
-        private bool Standable(int x, int y) => !IsSolid(x, y) && !IsSolid(x, y + 1) && IsSolid(x, y - 1) && !IsHazard(x, y) && !IsHazard(x, y + 1);
+        public bool Standable(int x, int y) => !IsSolid(x, y) && !IsSolid(x, y + 1) && IsSolid(x, y - 1) && !IsHazard(x, y) && !IsHazard(x, y + 1);
 
-        private (bool reachedExit, Vector2Int? landed) Simulate(PlayerMotorStats s, Vector2Int from, int dir, bool run, int hold, int steer)
+        /// <summary>One search edge: from standing in <paramref name="from"/>, step k uses Move = k < steer ? dir : 0, JumpDown = k == 0 && hold > 0, JumpHeld = k < hold.</summary>
+        public MoveResult Simulate(PlayerMotorStats s, Vector2Int from, int dir, bool run, int hold, int steer)
         {
             var pos = new Vector2(from.x + 0.5f, from.y); // feet, centered in the cell
             var vel = new Vector2(run ? dir * s.MaxSpeed : 0, 0);
@@ -158,19 +189,25 @@ namespace RLPlatform.Model
                 else if (vel.y < 0) pos.y = Mathf.Floor(ny) + 1; // land on the tile top
                 else pos.y = Mathf.Ceil(ny + BodyHeight) - 1 - BodyHeight - Eps; // bump the ceiling
 
-                if (Overlaps(pos.x, pos.y, solid: false) || pos.y < Origin.y - 2) return (false, null); // hazard or fell out
-                if (TouchesExit(pos)) return (true, null);
+                if (Overlaps(pos.x, pos.y, solid: false) || pos.y < Origin.y - 2) return new MoveResult { Dead = true, Steps = step + 1 }; // hazard or fell out
+                if (TouchesExit(pos)) return new MoveResult { Exit = true, Steps = step + 1 };
 
                 bool onGround = Overlaps(pos.x, pos.y - s.GrounderDistance, solid: true);
                 if (!onGround) airborne = true;
                 var cell = new Vector2Int(Mathf.FloorToInt(pos.x), Mathf.RoundToInt(pos.y));
                 if (onGround && (airborne || cell != from) && vel.y <= 0)
-                    return (false, Standable(cell.x, cell.y) ? cell : NearestStandable(pos));
+                    return new MoveResult { Landed = StandingCell(pos), Steps = step + 1 };
             }
-            return (false, null);
+            return new MoveResult { Steps = MaxSteps };
         }
 
-        // Landed on an edge with the center over a gap: the supporting tile is under one side of the body.
+        /// <summary>The standing cell for feet at <paramref name="feet"/>: the cell under the body center, or, when the center hangs over a gap, the supporting tile under one side. Null if neither is standable.</summary>
+        public Vector2Int? StandingCell(Vector2 feet)
+        {
+            var center = new Vector2Int(Mathf.FloorToInt(feet.x), Mathf.RoundToInt(feet.y));
+            return Standable(center.x, center.y) ? center : NearestStandable(feet);
+        }
+
         private Vector2Int? NearestStandable(Vector2 feet)
         {
             int y = Mathf.RoundToInt(feet.y);
@@ -188,7 +225,7 @@ namespace RLPlatform.Model
             int y0 = Mathf.FloorToInt(feetY + Eps), y1 = Mathf.FloorToInt(feetY + BodyHeight - Eps);
             for (int x = x0; x <= x1; x++)
             for (int y = y0; y <= y1; y++)
-                if (solid ? IsSolid(x, y) : IsHazard(x, y)) return true;
+                if (solid ? IsSolid(x, y) : IsHazard(x, y) && feetY < y + HazardHeight) return true;
             return false;
         }
 

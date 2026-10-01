@@ -24,21 +24,27 @@ namespace RLPlatform.Model
         private bool _cachedQueryStartInColliders;
         private float _time;
 
+        private static PhysicsMaterial2D _frictionless;
+        private static PhysicsMaterial2D Frictionless => _frictionless ??= new PhysicsMaterial2D("Frictionless") { friction = 0, bounciness = 0 };
+
         private void Awake()
         {
             _rb = GetComponent<Rigidbody2D>();
             _col = GetComponent<CapsuleCollider2D>();
             _cachedQueryStartInColliders = Physics2D.queriesStartInColliders;
+            // The motor sets velocity itself; contact friction would fight it (slow starts, sticking to walls mid-air).
+            _rb.sharedMaterial = Frictionless;
         }
 
         public bool Grounded => _grounded;
+        public PlayerMotorStats Stats => _stats;
 
-        /// <summary>Teleports the body and clears motion and jump state, for in-place episode resets.</summary>
-        public void ResetState(Vector2 position)
+        /// <summary>Teleports the body and clears motion and jump state, for in-place episode resets (and tests that need a running start).</summary>
+        public void ResetState(Vector2 position, Vector2 velocity = default)
         {
             transform.position = position;
             _rb.position = position;
-            _rb.linearVelocity = _frameVelocity = Vector2.zero;
+            _rb.linearVelocity = _frameVelocity = velocity;
             _frameInput = default;
             _grounded = _jumpToConsume = _bufferedJumpUsable = _endedJumpEarly = _coyoteUsable = false;
             _frameLeftGrounded = float.MinValue;
@@ -56,7 +62,10 @@ namespace RLPlatform.Model
             }
         }
 
-        private void FixedUpdate()
+        private void FixedUpdate() => Step();
+
+        /// <summary>One fixed step of motor logic. Unity calls it via FixedUpdate; tests that drive Physics2D.Simulate themselves call it directly (with the component disabled).</summary>
+        public void Step()
         {
             _time += Time.fixedDeltaTime;
             CheckCollisions();

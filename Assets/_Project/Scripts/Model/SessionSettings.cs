@@ -7,6 +7,7 @@ namespace RLPlatform.Model
     public enum BrainType { Human, ScriptedFSM, RL } // RL: ML-Agents policy; the network (MLP, FlyBrain) is chosen in the trainer config
     public enum MastermindMode { Off, Scripted, FlyBrainRL }
     public enum MastermindGoal { Adversarial, Cooperative }
+    public enum LevelSource { Scene, Generated }
 
     /// <summary>
     /// One play/training session: edited by the Play Setup screen, read by the level on load.
@@ -21,6 +22,12 @@ namespace RLPlatform.Model
         public int PlayerCount = 1;
         public BrainType PlayerBrain = BrainType.Human;
         public MastermindMode Mastermind = MastermindMode.Off;
+
+        // Levels (paper plan phase 5). Generated levels reuse the chosen scene's frame, art and camera.
+        public LevelSource Levels = LevelSource.Scene;
+        public float Difficulty = 0.5f; // generator: 0 easy .. 1 hard
+        public int LevelSeedBase;       // training uses [0, 1e6); held-out evaluation sets start at 1,000,000
+        public int LevelCount;          // 0 = a fresh random level seed every episode; N = cycle LevelSeedBase .. +N-1
 
         // Simulation
         public float TimeScale = 1f;      // menu/scripted sessions; under the ML-Agents trainer its --time-scale wins

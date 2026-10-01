@@ -3,7 +3,7 @@
 ## Ultimate 2D Controller (Tarodev)
 
 Source: https://github.com/Matthew-J-Spencer/Ultimate-2D-Controller
-Used in: `Assets/_Project/Agents/PlayerMotor.cs`, `Assets/_Project/Agents/PlayerMotorStats.cs` (modified)
+Used in: `Assets/_Project/Scripts/Model/PlayerMotor.cs`, `Assets/_Project/Scripts/Model/PlayerMotorStats.cs` (modified)
 
 ```
 MIT License

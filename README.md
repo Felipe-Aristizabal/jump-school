@@ -2,54 +2,125 @@
 
 A 2D platformer where reinforcement-learning agents learn to reach the exit while a learned **Mastermind** (an "AI Director") edits the level during the episode to keep them at a target success rate. It is a research testbed for online adversarial environment design, built in Unity 6 with ML-Agents.
 
-- Research plan and phase status: [`Docs/paper-plan.md`](Docs/paper-plan.md)
-- Architecture and long-term roadmap: [`Docs/ai-platformer-master-plan.md`](Docs/ai-platformer-master-plan.md)
-- Training, benchmarks and the run log: [`Training/README.md`](Training/README.md)
+| Hand-made `Level_00` | Generated, difficulty 0.5 | Generated, difficulty 1.0 |
+|---|---|---|
+| ![Level_00](Docs/images/level00.png) | ![Generated level, difficulty 0.5](Docs/images/generated_d05.png) | ![Generated level, difficulty 1.0](Docs/images/generated_d10.png) |
 
-## Status (2026-09-30)
+- Research plan and phase status: [`Docs/paper-plan.md`](Docs/paper-plan.md)
+- How this gets published (code, paper, web demo): [`Docs/publishing-plan.md`](Docs/publishing-plan.md)
+- Architecture and long-term roadmap: [`Docs/ai-platformer-master-plan.md`](Docs/ai-platformer-master-plan.md)
+- Training reference and the full run log: [`Training/README.md`](Training/README.md)
+
+## Status (2026-10-01)
 | Phase | What | State |
 |---|---|---|
 | 1 | Episode rules: exit / hazard / time limit per player, rewards, in-place reset, JSON episode logs | ✅ |
-| 2 | Scripted baseline brain + PlayMode smoke tests | ✅ |
+| 2 | Scripted baseline brain + PlayMode tests | ✅ |
 | 3 | Headless entry point: `-session file.json` runs a level without the menu | ✅ |
-| 4 | ML-Agents player (MLP, PPO): ~79k sim steps/s per instance. With shaped rewards the MLP clears Level_00 (98.6% at ~700k steps, 100% at 2M). Default rewards got stuck standing still (see the run log) | ✅ |
-| 5 | Procedural levels + reachability checker, train/test split | 🔄 checker done and tested, generator next |
-| 6 | Mastermind (learned level editor, target-success reward) | ⏳ |
+| 4 | ML-Agents player (MLP, PPO), ~79k sim steps/s per instance. Shaped rewards clear Level_00 (100% at 2M steps); default rewards got stuck standing still | ✅ |
+| 5 | Procedural levels (seeded, always solvable), reachability checker validated against real physics (94% agreement, 0 unsafe errors), train/test split, evaluation script | ✅ |
+| 6 | Mastermind (learned level editor, target-success reward) | ⏳ next |
 | 7 | Experiments, paper, public web build | ⏳ |
 
-## Play
-1. Open the project in **Unity 6000.6.3f1** (URP 2D).
-2. Open `Assets/_Project/Scenes/MainMenu.unity` and press Play.
-3. In **Play Setup**, pick the brain: `Human` (keyboard/gamepad), `ScriptedFSM` (reflex bot) or `RL` (ML-Agents policy; without a model it falls back to your keyboard).
+### Results so far
+Success rate = share of agent attempts that reach the exit. Held-out levels use seeds training never sees.
 
-Controls: arrows/WASD to move, Space to jump, Esc for the menu.
+| Policy | Level_00 | 100 held-out levels (difficulty 0.5) | 100 held-out levels (difficulty 1.0) |
+|---|---|---|---|
+| Trained on Level_00 only (`player_mlp_shaped_s1`) | 99.7% | 4.0% | 7.3% |
+| Trained on generated levels (`player_mlp_gen_s1`) | 59.1% | **94.5%** | **83.4%** |
+
+Training on generated levels turns 4% held-out success into 94.5%, which is the expected generalization effect (cf. Procgen). But the same policy manages only 59% on the hand-made Level_00: its overhang above a pit landing is a shape the generator rarely makes. Generalization ends where the training distribution ends, which is the gap a level-editing Mastermind (phase 6) and a richer generator should close. One seed each so far; paper results will use 5–10 seeds with confidence intervals.
+
+---
+
+## How to use
+
+### 1. Install
+| You want to… | You need |
+|---|---|
+| Play, edit levels, run tests | **Unity 6000.6.3f1** (Unity Hub ▸ Installs; add *Windows Build Support*, which is the default on Windows) |
+| Train and evaluate agents | The above, plus the Python trainer: run `powershell -ExecutionPolicy Bypass -File Training/scripts/setup.ps1` once. It installs `uv` and Python 3.10.12 and creates `Training/.venv` with the pinned trainer (~2–3 GB). |
+| Build for the web | *Web Build Support* module (planned, see the publishing plan) |
+
+Clone, then open the folder in Unity Hub (**Add ▸ Add project from disk**). The first import takes a few minutes.
+
+### 2. Play
+1. Open `Assets/_Project/Scenes/MainMenu.unity` and press **Play**.
+2. **Play** opens **Play Setup**. The main options:
+
+| Option | What it does |
+|---|---|
+| Level | Which scene (any `Level_*` in Build Settings) |
+| Players | How many identical players spawn together (they don't collide) |
+| Player brain | `Human` (you), `ScriptedFSM` (a reflex bot that runs right and jumps at obstacles), `RL` (ML-Agents agent; without a loaded model it takes your keyboard, see *Known gaps*) |
+| Levels | `Scene` plays the level as built. `Generated` paints a new procedural level every episode into the scene's frame |
+| Difficulty | Generated levels only: 0 (few, small obstacles) to 1 (many, wide pits and long spike runs) |
+| Speed, Seed | Simulation speed and random seed (0 = random each run) |
+| Level seed base, Level count | Pick generated levels by seed: count 0 = a fresh random level each episode; count N = cycle through seeds base … base+N−1 |
+| Time limit, Episodes | Per-episode limit in seconds; how many episodes before returning to the menu (0 = endless) |
+| Rewards | What the RL agents are paid: reaching the exit, dying, progress per unit, time |
+
+3. **Controls:** arrows/WASD to move, Space to jump, Esc returns to the menu.
+
+An **episode** ends only when every player has reached the exit, died, or run out of time. Then everyone respawns (on a new level, if generated). Each episode writes an `[episode] {...}` line to the Unity console with its outcome.
+
+### 3. Train an agent
+Every step is a script in `Training/scripts/`. Run them from the repo root with the venv's Python. **Close the Unity Editor before building.**
+
+```bash
+# 1. Build the game the trainer will run (headless). Add --tests to run the test suite first.
+Training/.venv/Scripts/python Training/scripts/build.py
+
+# 2. Train: a config (network, PPO settings) + a session (level, rewards, players) + a run id + a seed.
+Training/.venv/Scripts/python Training/scripts/train.py Training/config/player_ppo_generated.yaml --run-id player_mlp_gen_s2 --seed 2
+
+# 3. Watch the curves while it runs (open http://localhost:6006)
+Training/.venv/Scripts/tensorboard --logdir Training/results
+```
+- The 6M-step run above takes about 45 minutes on a desktop CPU. Stop it with Ctrl+C and continue later by adding `--resume`.
+- Everything lands in `Training/results/<run-id>/`: the trained policy (`Player.onnx`), checkpoints, one Unity log per environment, `train.log`, and `manifest.json` (exact config, session, seed and git commit).
+- **Your own experiment:** copy a file in `Training/sessions/` (rewards, difficulty, players, time limit) and pass it with `--session`, or copy a config in `Training/config/` (network size, learning rate, steps). Name runs `<behavior>_<network>[_<variant>]_s<seed>`.
+
+### 4. Evaluate
+```bash
+Training/.venv/Scripts/python Training/scripts/eval.py player_mlp_gen_s2
+```
+This runs the policy, without learning, on every `Training/sessions/eval_*.json` set: 100 held-out generated levels at difficulty 0.5, the same at 1.0, and the hand-made Level_00. It prints the success, death and timeout rates, and saves them to `Training/results/<run-id>/eval_<set>.json`. You can evaluate while another run is training.
+
+### 5. Test
+With the Editor closed: `Training/.venv/Scripts/python Training/scripts/build.py --tests` (18 PlayMode tests: episodes, brains, generator, solvability checker, and a replay of the checker's moves in real physics). With the Editor open: **Window ▸ General ▸ Test Runner ▸ PlayMode ▸ Run All**.
+
+### 6. Make a level by hand
+**File ▸ New Scene ▸ RL Level**, paint with the `Ground` and `Hazard` tiles (the ground picks its own edges), move `Spawn` and `Exit`, save as `Scenes/Levels/Level_NN.unity`, and add it to Build Settings. It then shows up in the Level dropdown.
+
+### Troubleshooting
+| Problem | Fix |
+|---|---|
+| `build.py` fails or hangs | The Unity Editor has this project open; close it (one Unity per project) |
+| `worker number 0 is still in use` | Another training run is using port 5005. Wait, or end the stray `RL-2DPlatform.exe` processes |
+| `uv` not found after setup | Open a new terminal (winget adds it to PATH for new shells only) |
+| Training stuck at a low reward | Check the run's `run_logs/Player-0.log` `[episode]` lines: all timeouts = agents too cautious (lower the death penalty), all deaths = too hard (lower the difficulty) |
+
+### Known gaps
+- In-game playback of a trained policy isn't wired yet: the `RL` brain without a trainer falls back to the keyboard. That's needed for the web demo (see the publishing plan).
+- Generated levels are fairly flat; more vertical structure is planned.
+
+---
 
 ## Repository layout
 ```
 Assets/_Project/
-  Scripts/Model/        RLPlatform.Model       rules and state: PlayerMotor, EpisodeManager (+Rewards), SessionSettings, LevelGrid (+reachability)
-  Scripts/Controller/   RLPlatform.Controller  who acts: PlayerSpawner, SessionBootstrap, PlayerHumanInput, Brains/ScriptedFSM, Brains/RL (PlayerAgent)
+  Scripts/Model/        RLPlatform.Model       rules and state: PlayerMotor, EpisodeManager (+Rewards), SessionSettings, LevelGrid (+solvability), LevelGenerator
+  Scripts/Controller/   RLPlatform.Controller  who acts: PlayerSpawner, SessionBootstrap, GeneratedLevels, PlayerHumanInput, Brains/ScriptedFSM, Brains/RL (PlayerAgent)
   Scripts/View/         RLPlatform.View        rendering + menus (never writes game state)
-  Scripts/Tests/        PlayMode smoke tests
+  Scripts/Tests/        PlayMode tests
   Art/ Data/ Prefabs/ Scenes/ UI/
-Training/               Python side, never shipped: scripts/, config/, sessions/, requirements.txt (see Training/README.md)
-Docs/                   plans and decisions
+Training/               Python side, never shipped: scripts/, config/, sessions/, requirements.txt
+Docs/                   plans, decisions, images
 Builds/                 local builds (gitignored)
 ```
 Model never depends on View, so training runs headless. The asmdefs enforce this.
 
-## Test
-Close the Editor, then:
-```bash
-Training/.venv/Scripts/python Training/scripts/build.py --tests
-```
-This runs the PlayMode tests and then builds. With the Editor open, use **Window ▸ General ▸ Test Runner ▸ PlayMode**.
-
-## Web version (planned)
-The goal is a browser build (Unity Web, WebGPU/WebGL) where people can play and **watch trained agents**, using the policy's ONNX file run by Unity's Inference Engine. Training itself can't run in a browser, since the ML-Agents trainer link uses gRPC. Steps:
-1. Install the **Web Build Support** module for 6000.6.3f1 (Unity Hub ▸ Installs ▸ Add modules).
-2. Verify that ML-Agents runs inference in a Web build, and keep training-only code behind `-session` / batch mode.
-3. Host on itch.io or GitHub Pages (static files; enable Brotli or gzip compression).
-
 ## Credits
-Art: Kenney *Pixel Platformer* (CC0). Character controller based on Tarodev's *Ultimate 2D Controller* (MIT). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Art: Kenney *Pixel Platformer* (CC0). Character controller based on Tarodev's *Ultimate 2D Controller* (MIT). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Training uses Unity ML-Agents (Apache-2.0).
