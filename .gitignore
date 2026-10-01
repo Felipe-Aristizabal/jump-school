@@ -112,3 +112,11 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Training (Python side)
+Training/.venv/
+Training/results/
+results/
+# ML-Agents timer dumps from Editor play
+/Assets/ML-Agents/
+/Assets/ML-Agents.meta

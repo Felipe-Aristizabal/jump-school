@@ -1,0 +1,4 @@
+# Python 3.10.12 (mlagents 1.1.0 needs 3.10.1-3.10.12). Install: uv pip install --python Training/.venv -r Training/requirements.txt
+mlagents==1.1.0
+torch==2.4.1        # mlagents 1.1 predates torch's dynamo ONNX exporter default; newer torch is untested
+setuptools<81       # mlagents imports pkg_resources, removed in setuptools 81+

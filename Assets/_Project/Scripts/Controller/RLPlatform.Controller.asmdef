@@ -3,7 +3,8 @@
     "rootNamespace": "RLPlatform.Controller",
     "references": [
         "RLPlatform.Model",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.ML-Agents"
     ],
     "autoReferenced": true
 }

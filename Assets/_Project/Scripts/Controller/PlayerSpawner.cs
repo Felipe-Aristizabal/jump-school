@@ -1,9 +1,11 @@
+using RLPlatform.Controller.Brains;
 using RLPlatform.Model;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace RLPlatform.Controller
 {
-    // ponytail: one-shot spawn from SessionSettings; EpisodeManager (roadmap phase 2) takes over resets and done-tracking.
+    /// <summary>Starts a session from SessionSettings: seeds, spawns the players with their brain, and hands them to the EpisodeManager.</summary>
     public class PlayerSpawner : MonoBehaviour
     {
         [SerializeField] private GameObject _playerPrefab;
@@ -11,8 +13,25 @@ namespace RLPlatform.Controller
         private void Awake()
         {
             var session = SessionSettings.Current;
-            Random.InitState(session.Seed != 0 ? session.Seed : System.Environment.TickCount);
+            int seed = session.Seed != 0 ? session.Seed : System.Environment.TickCount;
+            Random.InitState(seed);
             Time.timeScale = session.TimeScale;
+            // Run manifest: the full config plus the seed actually used, so any run can be repeated.
+            Debug.Log($"[session] seed={seed} scene={SceneManager.GetActiveScene().name} source={SessionSettings.CommandLinePath ?? "menu"} {JsonUtility.ToJson(session)}");
+
+            var episode = gameObject.AddComponent<EpisodeManager>();
+            float wallStart = Time.realtimeSinceStartup;
+            long agentSteps = 0;
+            episode.EpisodeEnded += summary =>
+            {
+                agentSteps += summary.AgentSteps;
+                if (session.MaxEpisodes <= 0 || summary.Episode + 1 < session.MaxEpisodes) return;
+
+                float wall = Time.realtimeSinceStartup - wallStart;
+                Debug.Log($"[perf] episodes={summary.Episode + 1} agentSteps={agentSteps} wall={wall:F1}s stepsPerSec={agentSteps / wall:F0} timeScale={Time.timeScale}");
+                if (Application.isBatchMode) Application.Quit();
+                else SceneManager.LoadScene("MainMenu");
+            };
 
             // All players are identical and don't collide with each other, so they share the one spawn point.
             var spawn = GameObject.FindWithTag("Respawn").transform.position;
@@ -20,7 +39,13 @@ namespace RLPlatform.Controller
             {
                 var player = Instantiate(_playerPrefab, spawn, Quaternion.identity);
                 player.name = "Player_" + i;
-                if (session.PlayerBrain == BrainType.Human) player.AddComponent<PlayerHumanInput>();
+                var record = episode.Add(player.GetComponent<PlayerMotor>());
+                switch (session.PlayerBrain)
+                {
+                    case BrainType.Human: player.AddComponent<PlayerHumanInput>(); break;
+                    case BrainType.ScriptedFSM: player.AddComponent<ScriptedBrain>(); break;
+                    case BrainType.RL: PlayerAgent.AddTo(player, episode, record); break;
+                }
             }
         }
     }

@@ -1,15 +1,17 @@
 using System;
+using System.IO;
 using UnityEngine;
 
 namespace RLPlatform.Model
 {
-    public enum BrainType { Human, ScriptedFSM, FlyBrainRL }
+    public enum BrainType { Human, ScriptedFSM, RL } // RL: ML-Agents policy; the network (MLP, FlyBrain) is chosen in the trainer config
     public enum MastermindMode { Off, Scripted, FlyBrainRL }
     public enum MastermindGoal { Adversarial, Cooperative }
 
     /// <summary>
     /// One play/training session: edited by the Play Setup screen, read by the level on load.
-    /// Persisted as JSON in PlayerPrefs. PPO hyperparameters are not here: they live in Training/ml_agents_config.
+    /// Persisted as JSON in PlayerPrefs, or read from `-session <file.json>` on the command line (training builds; missing fields keep defaults).
+    /// PPO hyperparameters are not here: they live in Training/config.
     /// </summary>
     [Serializable]
     public class SessionSettings
@@ -21,7 +23,7 @@ namespace RLPlatform.Model
         public MastermindMode Mastermind = MastermindMode.Off;
 
         // Simulation
-        public float TimeScale = 1f;
+        public float TimeScale = 1f;      // menu/scripted sessions; under the ML-Agents trainer its --time-scale wins
         public int EpisodeTimeLimit = 60; // seconds, 0 = none
         public int MaxEpisodes;           // 0 = endless
         public int Seed;                  // 0 = random every run
@@ -42,10 +44,23 @@ namespace RLPlatform.Model
 
         public static SessionSettings Current => _current ??= Load();
 
+        /// <summary>The `-session` file this session was read from, or null when it came from PlayerPrefs (the menu).</summary>
+        public static string CommandLinePath { get; private set; }
+
         private static SessionSettings Load()
         {
+            var settings = new SessionSettings();
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-session");
+            if (i >= 0 && i + 1 < args.Length)
+            {
+                CommandLinePath = args[i + 1];
+                JsonUtility.FromJsonOverwrite(File.ReadAllText(CommandLinePath), settings); // a bad path or JSON should crash the run, not train on defaults
+                return settings;
+            }
             var json = PlayerPrefs.GetString(PrefsKey, "");
-            return string.IsNullOrEmpty(json) ? new SessionSettings() : JsonUtility.FromJson<SessionSettings>(json);
+            if (!string.IsNullOrEmpty(json)) JsonUtility.FromJsonOverwrite(json, settings);
+            return settings;
         }
 
         public void Save() => PlayerPrefs.SetString(PrefsKey, JsonUtility.ToJson(this));

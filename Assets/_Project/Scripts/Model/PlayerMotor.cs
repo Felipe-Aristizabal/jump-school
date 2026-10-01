@@ -31,6 +31,19 @@ namespace RLPlatform.Model
             _cachedQueryStartInColliders = Physics2D.queriesStartInColliders;
         }
 
+        public bool Grounded => _grounded;
+
+        /// <summary>Teleports the body and clears motion and jump state, for in-place episode resets.</summary>
+        public void ResetState(Vector2 position)
+        {
+            transform.position = position;
+            _rb.position = position;
+            _rb.linearVelocity = _frameVelocity = Vector2.zero;
+            _frameInput = default;
+            _grounded = _jumpToConsume = _bufferedJumpUsable = _endedJumpEarly = _coyoteUsable = false;
+            _frameLeftGrounded = float.MinValue;
+        }
+
         public void SetInput(FrameInput input)
         {
             input.Move = Mathf.Abs(input.Move) < _stats.HorizontalDeadZoneThreshold ? 0 : Mathf.Sign(input.Move);

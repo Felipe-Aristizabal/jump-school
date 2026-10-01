@@ -1,0 +1,202 @@
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace RLPlatform.Model
+{
+    /// <summary>
+    /// A level as tiles: what the generator produces, the Mastermind edits, and <see cref="Solvable"/> checks.
+    /// Cell (x, y) covers world [x, x+1] x [y, y+1] (1 tile = 1 unit); <see cref="Origin"/> is the world cell of index (0, 0).
+    /// </summary>
+    public class LevelGrid
+    {
+        public readonly int Width, Height;
+        public Vector2Int Origin;
+        public readonly bool[,] Solid, Hazard;
+        public Vector2Int Spawn, Exit; // world cells: Spawn = the player's feet cell, Exit = the Exit object's cell (trigger spans it and the cell below)
+
+        public LevelGrid(int width, int height, Vector2Int origin)
+        {
+            Width = width; Height = height; Origin = origin;
+            Solid = new bool[width, height];
+            Hazard = new bool[width, height];
+        }
+
+        public bool IsSolid(int x, int y) => !InBounds(x, y) ? y >= Origin.y : Solid[x - Origin.x, y - Origin.y]; // walls/ceiling outside, open below (falls are deaths)
+        public bool IsHazard(int x, int y) => InBounds(x, y) && Hazard[x - Origin.x, y - Origin.y];
+        private bool InBounds(int x, int y) => x >= Origin.x && y >= Origin.y && x < Origin.x + Width && y < Origin.y + Height;
+
+        public static LevelGrid FromTilemaps(Tilemap ground, Tilemap hazards, Vector3 spawn, Vector3 exit)
+        {
+            var b = ground.cellBounds;
+            b.SetMinMax(Vector3Int.Min(b.min, hazards.cellBounds.min), Vector3Int.Max(b.max, hazards.cellBounds.max));
+            var g = new LevelGrid(b.size.x, b.size.y, new Vector2Int(b.xMin, b.yMin));
+            foreach (var c in b.allPositionsWithin)
+            {
+                g.Solid[c.x - b.xMin, c.y - b.yMin] = ground.HasTile(c);
+                g.Hazard[c.x - b.xMin, c.y - b.yMin] = hazards.HasTile(c);
+            }
+            g.Spawn = (Vector2Int)ground.WorldToCell(spawn);
+            g.Exit = (Vector2Int)ground.WorldToCell(exit);
+            return g;
+        }
+
+        /// <summary>ASCII, top row first: '#' solid, '^' hazard, 'S' spawn, 'E' exit, anything else empty. Bottom row sits at <paramref name="originY"/>.</summary>
+        public static LevelGrid Parse(string[] rows, int originX = 0, int originY = 0)
+        {
+            var g = new LevelGrid(rows[0].Length, rows.Length, new Vector2Int(originX, originY));
+            for (int r = 0; r < rows.Length; r++)
+            for (int x = 0; x < rows[r].Length; x++)
+            {
+                int y = rows.Length - 1 - r;
+                char ch = rows[r][x];
+                g.Solid[x, y] = ch == '#';
+                g.Hazard[x, y] = ch == '^';
+                if (ch == 'S') g.Spawn = new Vector2Int(originX + x, originY + y);
+                if (ch == 'E') g.Exit = new Vector2Int(originX + x, originY + y);
+            }
+            return g;
+        }
+
+        public override string ToString()
+        {
+            var sb = new StringBuilder();
+            for (int y = Height - 1; y >= 0; y--)
+            {
+                for (int x = 0; x < Width; x++)
+                {
+                    var c = new Vector2Int(Origin.x + x, Origin.y + y);
+                    sb.Append(c == Spawn ? 'S' : c == Exit ? 'E' : Hazard[x, y] ? '^' : Solid[x, y] ? '#' : '.');
+                }
+                sb.Append('\n');
+            }
+            return sb.ToString();
+        }
+
+        #region Solvability
+
+        /// <summary>
+        /// Can a player get from Spawn to the Exit? Breadth-first search over standing cells, where every edge is a short
+        /// simulated move (walk, or jump with a given hold time and air control) using <see cref="PlayerMotor"/>'s rules.
+        /// Errs toward "unsolvable": box body instead of capsule, whole-tile hazards, no coyote time, at most a one-tile run-up.
+        /// </summary>
+        public bool Solvable(PlayerMotorStats stats)
+        {
+            var start = Spawn;
+            var seen = new HashSet<Vector2Int> { start };
+            var queue = new Queue<Vector2Int>();
+            queue.Enqueue(start);
+            while (queue.Count > 0)
+            {
+                var cell = queue.Dequeue();
+                foreach (var dir in Dirs)
+                foreach (var run in Runs)
+                {
+                    if (run && !Standable(cell.x - dir, cell.y)) continue; // a running start needs a tile of run-up behind
+                    foreach (var (hold, steer) in Moves)
+                    {
+                        var r = Simulate(stats, cell, dir, run, hold, steer);
+                        if (r.reachedExit) return true;
+                        if (r.landed is { } next && seen.Add(next)) queue.Enqueue(next);
+                    }
+                }
+            }
+            return false;
+        }
+
+        private static readonly int[] Dirs = { -1, 1 };
+        private static readonly bool[] Runs = { false, true };
+        // (jump hold in steps, 0 = walk off; steps of steering before letting go in the air)
+        private static readonly (int hold, int steer)[] Moves =
+        {
+            (0, 999),
+            (3, 999), (6, 999), (10, 999), (999, 999),
+            (6, 10), (10, 15), (999, 12), (999, 20), (999, 30),
+        };
+
+        private const float Dt = 0.02f, HalfWidth = 0.45f, BodyHeight = 1.25f, Eps = 0.001f;
+        private const int MaxSteps = 200;
+
+        private bool Standable(int x, int y) => !IsSolid(x, y) && !IsSolid(x, y + 1) && IsSolid(x, y - 1) && !IsHazard(x, y) && !IsHazard(x, y + 1);
+
+        private (bool reachedExit, Vector2Int? landed) Simulate(PlayerMotorStats s, Vector2Int from, int dir, bool run, int hold, int steer)
+        {
+            var pos = new Vector2(from.x + 0.5f, from.y); // feet, centered in the cell
+            var vel = new Vector2(run ? dir * s.MaxSpeed : 0, 0);
+            bool grounded = true, airborne = false, endedEarly = false;
+
+            for (int step = 0; step < MaxSteps; step++)
+            {
+                // PlayerMotor order: collisions, jump, direction, gravity, then the body moves.
+                bool wasGrounded = grounded;
+                grounded = Overlaps(pos.x, pos.y - s.GrounderDistance, solid: true);
+                if (Overlaps(pos.x, pos.y + s.GrounderDistance, solid: true)) vel.y = Mathf.Min(0, vel.y); // ceiling
+                if (!wasGrounded && grounded) endedEarly = false;
+
+                bool held = hold > 0 && step < hold;
+                if (step == 0 && hold > 0 && grounded) vel.y = s.JumpPower;
+                else if (!endedEarly && !grounded && !held && vel.y > 0) endedEarly = true;
+
+                float move = step < steer ? dir : 0;
+                vel.x = move == 0
+                    ? Mathf.MoveTowards(vel.x, 0, (grounded ? s.GroundDeceleration : s.AirDeceleration) * Dt)
+                    : Mathf.MoveTowards(vel.x, move * s.MaxSpeed, s.Acceleration * Dt);
+
+                if (grounded && vel.y <= 0) vel.y = s.GroundingForce;
+                else
+                {
+                    float g = s.FallAcceleration * (endedEarly && vel.y > 0 ? s.JumpEndEarlyGravityModifier : 1);
+                    vel.y = Mathf.MoveTowards(vel.y, -s.MaxFallSpeed, g * Dt);
+                }
+
+                // Axis-separated move; blocked axes stop the body but, like PlayerMotor's _frameVelocity, keep the intent.
+                float nx = pos.x + vel.x * Dt;
+                if (!Overlaps(nx, pos.y, solid: true)) pos.x = nx;
+                float ny = pos.y + vel.y * Dt;
+                if (!Overlaps(pos.x, ny, solid: true)) pos.y = ny;
+                else if (vel.y < 0) pos.y = Mathf.Floor(ny) + 1; // land on the tile top
+                else pos.y = Mathf.Ceil(ny + BodyHeight) - 1 - BodyHeight - Eps; // bump the ceiling
+
+                if (Overlaps(pos.x, pos.y, solid: false) || pos.y < Origin.y - 2) return (false, null); // hazard or fell out
+                if (TouchesExit(pos)) return (true, null);
+
+                bool onGround = Overlaps(pos.x, pos.y - s.GrounderDistance, solid: true);
+                if (!onGround) airborne = true;
+                var cell = new Vector2Int(Mathf.FloorToInt(pos.x), Mathf.RoundToInt(pos.y));
+                if (onGround && (airborne || cell != from) && vel.y <= 0)
+                    return (false, Standable(cell.x, cell.y) ? cell : NearestStandable(pos));
+            }
+            return (false, null);
+        }
+
+        // Landed on an edge with the center over a gap: the supporting tile is under one side of the body.
+        private Vector2Int? NearestStandable(Vector2 feet)
+        {
+            int y = Mathf.RoundToInt(feet.y);
+            foreach (float side in new[] { -HalfWidth, HalfWidth })
+            {
+                int x = Mathf.FloorToInt(feet.x + side);
+                if (Standable(x, y)) return new Vector2Int(x, y);
+            }
+            return null;
+        }
+
+        private bool Overlaps(float cx, float feetY, bool solid)
+        {
+            int x0 = Mathf.FloorToInt(cx - HalfWidth + Eps), x1 = Mathf.FloorToInt(cx + HalfWidth - Eps);
+            int y0 = Mathf.FloorToInt(feetY + Eps), y1 = Mathf.FloorToInt(feetY + BodyHeight - Eps);
+            for (int x = x0; x <= x1; x++)
+            for (int y = y0; y <= y1; y++)
+                if (solid ? IsSolid(x, y) : IsHazard(x, y)) return true;
+            return false;
+        }
+
+        // The Exit's 1x2 trigger is centered on the bottom edge of its cell: cells Exit and Exit - 1 in y.
+        private bool TouchesExit(Vector2 feet) =>
+            feet.x + HalfWidth > Exit.x && feet.x - HalfWidth < Exit.x + 1 &&
+            feet.y + BodyHeight > Exit.y - 1 && feet.y < Exit.y + 1;
+
+        #endregion
+    }
+}

@@ -47,6 +47,10 @@ namespace RLPlatform.Model
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void ApplyOnStartup() => Current.Apply();
+        private static void ApplyOnStartup()
+        {
+            if (Application.isBatchMode) return; // training builds: no VSync cap, no window
+            Current.Apply();
+        }
     }
 }

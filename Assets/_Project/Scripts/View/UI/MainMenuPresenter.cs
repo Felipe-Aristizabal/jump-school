@@ -59,8 +59,7 @@ namespace RLPlatform.View
         {
             var session = SessionSettings.Current;
             string error =
-                session.PlayerBrain != BrainType.Human ? "Only the Human brain is built so far (scripted: phase 1, RL: phase 4)." :
-                session.Mastermind != MastermindMode.Off ? "The Mastermind isn't built yet (roadmap phase 3). Set it to Off." :
+                session.Mastermind != MastermindMode.Off ? "The Mastermind isn't built yet (paper plan phase 6). Set it to Off." :
                 null;
             _root.Q<Label>("setupError").text = error ?? "";
             if (error != null) return;
