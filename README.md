@@ -4,12 +4,9 @@ A 2D platformer where reinforcement-learning agents learn to reach the exit whil
 
 | Hand-made `Level_00` | Generated, difficulty 0.5 | Generated, difficulty 1.0 |
 |---|---|---|
-| ![Level_00](Docs/images/level00.png) | ![Generated level, difficulty 0.5](Docs/images/generated_d05.png) | ![Generated level, difficulty 1.0](Docs/images/generated_d10.png) |
+| ![Level_00](.github/images/level00.png) | ![Generated level, difficulty 0.5](.github/images/generated_d05.png) | ![Generated level, difficulty 1.0](.github/images/generated_d10.png) |
 
-- Research plan and phase status: [`Docs/paper-plan.md`](Docs/paper-plan.md)
-- **Game plan (current focus):** [`Docs/game-plan.md`](Docs/game-plan.md): three modes (Versus the AI Mastermind, Race the agents, Watch), web release on itch.io
-- How this gets published (code, paper, web demo): [`Docs/publishing-plan.md`](Docs/publishing-plan.md)
-- Architecture and long-term roadmap: [`Docs/ai-platformer-master-plan.md`](Docs/ai-platformer-master-plan.md)
+- **Current focus:** the game. Three modes (Versus the AI Mastermind, Race the agents, Watch), released on the web via itch.io. Planning notes are kept outside this repository.
 - Training reference and the full run log: [`Training/README.md`](Training/README.md)
 
 ## Status (2026-10-01)
@@ -20,7 +17,7 @@ A 2D platformer where reinforcement-learning agents learn to reach the exit whil
 | 3 | Headless entry point: `-session file.json` runs a level without the menu | ✅ |
 | 4 | ML-Agents player (MLP, PPO), ~79k sim steps/s per instance. Shaped rewards clear Level_00 (100% at 2M steps); default rewards got stuck standing still | ✅ |
 | 5 | Procedural levels (seeded, always solvable), reachability checker validated against real physics (94% agreement, 0 unsafe errors), train/test split, evaluation script | ✅ |
-| 6 | Mastermind (learned level editor, regret reward), after the game milestones in `Docs/game-plan.md` | ⏳ |
+| 6 | Mastermind (learned level editor, regret reward), after the game milestones | ⏳ |
 | 7 | Experiments, paper, public web build | ⏳ |
 
 ### Results so far
@@ -42,7 +39,7 @@ Training on generated levels turns 4% held-out success into 94.5%, which is the 
 |---|---|
 | Play, edit levels, run tests | **Unity 6000.6.3f1** (Unity Hub ▸ Installs; add *Windows Build Support*, which is the default on Windows) |
 | Train and evaluate agents | The above, plus the Python trainer: run `powershell -ExecutionPolicy Bypass -File Training/scripts/setup.ps1` once. It installs `uv` and Python 3.10.12 and creates `Training/.venv` with the pinned trainer (~2–3 GB). |
-| Build for the web | *Web Build Support* module (planned, see the publishing plan) |
+| Build for the web | *Web Build Support* module (planned) |
 
 Clone, then open the folder in Unity Hub (**Add ▸ Add project from disk**). The first import takes a few minutes.
 
@@ -104,7 +101,7 @@ With the Editor closed: `Training/.venv/Scripts/python Training/scripts/build.py
 | Training stuck at a low reward | Check the run's `run_logs/Player-0.log` `[episode]` lines: all timeouts = agents too cautious (lower the death penalty), all deaths = too hard (lower the difficulty) |
 
 ### Known gaps
-- In-game playback of a trained policy isn't wired yet: the `RL` brain without a trainer falls back to the keyboard. That's needed for the web demo (see the publishing plan).
+- In-game playback of a trained policy isn't wired yet: the `RL` brain without a trainer falls back to the keyboard. That's needed for the web demo.
 - Generated levels are fairly flat; more vertical structure is planned.
 
 ---
@@ -118,7 +115,7 @@ Assets/_Project/
   Scripts/Tests/        PlayMode tests
   Art/ Data/ Prefabs/ Scenes/ UI/
 Training/               Python side, never shipped: scripts/, config/, sessions/, requirements.txt
-Docs/                   plans, decisions, images
+.github/images/         README screenshots
 Builds/                 local builds (gitignored)
 ```
 Model never depends on View, so training runs headless. The asmdefs enforce this.

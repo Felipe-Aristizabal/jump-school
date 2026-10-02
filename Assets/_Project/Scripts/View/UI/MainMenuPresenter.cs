@@ -59,7 +59,7 @@ namespace RLPlatform.View
         {
             var session = SessionSettings.Current;
             string error =
-                session.Mastermind != MastermindMode.Off ? "The Mastermind isn't built yet (paper plan phase 6). Set it to Off." :
+                session.Mastermind != MastermindMode.Off ? "The Mastermind isn't built yet. Set it to Off." :
                 null;
             _root.Q<Label>("setupError").text = error ?? "";
             if (error != null) return;

@@ -1,4 +1,4 @@
-# Phase 4 baseline: plain MLP player on Level_00 (Docs/paper-plan.md).
+# Phase 4 baseline: plain MLP player on Level_00.
 # Run: Training/.venv/Scripts/python Training/scripts/train.py Training/config/player_ppo.yaml --run-id player_mlp_s1 --seed 1
 behaviors:
   Player:                      # PlayerAgent.Behavior

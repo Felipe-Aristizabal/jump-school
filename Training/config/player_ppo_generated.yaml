@@ -1,4 +1,4 @@
-# Phase 5: plain MLP player trained on endless generated levels (difficulty 0.5), evaluated on held-out seeds (Docs/paper-plan.md).
+# Phase 5: plain MLP player trained on endless generated levels (difficulty 0.5), evaluated on held-out seeds.
 # Run: Training/.venv/Scripts/python Training/scripts/train.py Training/config/player_ppo_generated.yaml --run-id player_mlp_gen_s1 --seed 1
 behaviors:
   Player:                      # PlayerAgent.Behavior
