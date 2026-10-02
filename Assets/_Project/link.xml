@@ -1,0 +1,6 @@
+<!-- IL2CPP stripping (web builds) removed Inference Engine interface members that ML-Agents reaches by reflection
+     (MethodAccessException ITensorData.get_backendType), so agents stood still in the browser. Keep both assemblies whole. -->
+<linker>
+    <assembly fullname="Unity.InferenceEngine" preserve="all" />
+    <assembly fullname="Unity.ML-Agents" preserve="all" />
+</linker>
