@@ -7,6 +7,7 @@ A 2D platformer where reinforcement-learning agents learn to reach the exit whil
 | ![Level_00](Docs/images/level00.png) | ![Generated level, difficulty 0.5](Docs/images/generated_d05.png) | ![Generated level, difficulty 1.0](Docs/images/generated_d10.png) |
 
 - Research plan and phase status: [`Docs/paper-plan.md`](Docs/paper-plan.md)
+- **Game plan (current focus):** [`Docs/game-plan.md`](Docs/game-plan.md): three modes (Versus the AI Mastermind, Race the agents, Watch), web release on itch.io
 - How this gets published (code, paper, web demo): [`Docs/publishing-plan.md`](Docs/publishing-plan.md)
 - Architecture and long-term roadmap: [`Docs/ai-platformer-master-plan.md`](Docs/ai-platformer-master-plan.md)
 - Training reference and the full run log: [`Training/README.md`](Training/README.md)
@@ -19,7 +20,7 @@ A 2D platformer where reinforcement-learning agents learn to reach the exit whil
 | 3 | Headless entry point: `-session file.json` runs a level without the menu | ✅ |
 | 4 | ML-Agents player (MLP, PPO), ~79k sim steps/s per instance. Shaped rewards clear Level_00 (100% at 2M steps); default rewards got stuck standing still | ✅ |
 | 5 | Procedural levels (seeded, always solvable), reachability checker validated against real physics (94% agreement, 0 unsafe errors), train/test split, evaluation script | ✅ |
-| 6 | Mastermind (learned level editor, target-success reward) | ⏳ next |
+| 6 | Mastermind (learned level editor, regret reward), after the game milestones in `Docs/game-plan.md` | ⏳ |
 | 7 | Experiments, paper, public web build | ⏳ |
 
 ### Results so far

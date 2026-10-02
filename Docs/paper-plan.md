@@ -10,7 +10,7 @@ Companion to `ai-platformer-master-plan.md`. This file tracks the research track
 - **Paper #2 (later, reuses the pipeline):** FlyBrain Path A, a connectome-topology policy vs. a degree-matched random graph vs. a parameter-matched MLP. Brain and training regime are never varied together.
 
 ## Decisions
-- **Mastermind reward (proposed, resolves master plan §0):** target success rate, `r = -|success_rate - target|` per episode, plus an incremental signal as each player resolves. Pure adversarial (`-success`) and pure cooperative (`+success`) have trivial optima: block the exit, or do nothing. Keep them only as ablations. Regret (PAIRED-style) is a stretch ablation.
+- **Mastermind reward (decided 2026-10-02): regret, PAIRED-style.** Reward = antagonist players' return − protagonist players' return on the same level, with half of each episode's players running each policy; every edit must keep the level solvable. Target-success-rate and pure adversarial/cooperative rewards become ablations. Build order: `game-plan.md` M5 (game first, decided the same day).
 - **Solvability is enforced, not learned:** an edit that makes the exit unreachable from the spawn is rejected (reachability search over tiles + jump arcs).
 - Players share one policy and don't interact, so "multi-agent" means Mastermind vs. a population.
 - Euclidean progress shaping for now. Swap to path distance (the same reachability search) when levels need detours.
