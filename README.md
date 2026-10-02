@@ -72,6 +72,9 @@ Clone, then open the folder in Unity Hub (**Add ▸ Add project from disk**). Th
 
 An **episode** ends only when every player has reached the exit, died, or run out of time. Then everyone respawns (on a new level, if generated). Each episode writes an `[episode] {...}` line to the Unity console with its outcome.
 
+**In a browser:** with the Editor closed, `Training/.venv/Scripts/python Training/scripts/build.py --web` (about 12 minutes; output in `Builds/Web`), then `Training/.venv/Scripts/python Training/scripts/serve_web.py` and open http://localhost:8000. A `?session=` link skips the menu with any session fields as URL-encoded JSON, for example 8 trained agents racing you on Level_00:
+`http://localhost:8000/?session=%7B%22PlayerBrain%22%3A2%2C%22PlayerCount%22%3A8%2C%22HumanPlayer%22%3Atrue%7D` (`{"PlayerBrain":2,"PlayerCount":8,"HumanPlayer":true}`).
+
 ### 3. Train an agent
 Every step is a script in `Training/scripts/`. Run them from the repo root with the venv's Python. **Close the Unity Editor before building.**
 
