@@ -167,5 +167,8 @@ Packages/packages-lock.json linguist-generated
 # Spine export file for Unity
 *.skel.bytes            lfs
 
+# Trained policies (Inference Engine models)
+*.onnx                  lfs
+
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary

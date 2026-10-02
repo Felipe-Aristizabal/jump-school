@@ -113,6 +113,7 @@ Assets/_Project/
   Scripts/Controller/   RLPlatform.Controller  who acts: PlayerSpawner, SessionBootstrap, GeneratedLevels, PlayerHumanInput, Brains/ScriptedFSM, Brains/RL (PlayerAgent)
   Scripts/View/         RLPlatform.View        rendering + menus (never writes game state)
   Scripts/Tests/        PlayMode tests
+  Data/Resources/Policies/  trained policies the game runs (ONNX, Git LFS): PlayerPolicy_Gen_v1 = player_mlp_gen_s1, PlayerPolicy_Shaped_v1 = player_mlp_shaped_s1
   Art/ Data/ Prefabs/ Scenes/ UI/
 Training/               Python side, never shipped: scripts/, config/, sessions/, requirements.txt
 .github/images/         README screenshots
