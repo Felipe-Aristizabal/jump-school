@@ -21,6 +21,8 @@ namespace RLPlatform.Model
         public string Level = "Level_00";
         public int PlayerCount = 1;
         public BrainType PlayerBrain = BrainType.Human;
+        public string Policy = "PlayerPolicy_Gen_v1"; // RL brain without a trainer: a policy catalog id; "" = keyboard heuristic
+        public bool HumanPlayer;                      // one extra keyboard player alongside the PlayerCount others (Race)
         public MastermindMode Mastermind = MastermindMode.Off;
 
         // Levels (paper plan phase 5). Generated levels reuse the chosen scene's frame, art and camera.
@@ -51,7 +53,7 @@ namespace RLPlatform.Model
 
         public static SessionSettings Current => _current ??= Load();
 
-        /// <summary>The `-session` file this session was read from, or null when it came from PlayerPrefs (the menu).</summary>
+        /// <summary>The `-session` file this session was read from ("url" for a web `?session=` link), or null when it came from PlayerPrefs (the menu).</summary>
         public static string CommandLinePath { get; private set; }
 
         private static SessionSettings Load()
@@ -65,9 +67,25 @@ namespace RLPlatform.Model
                 JsonUtility.FromJsonOverwrite(File.ReadAllText(CommandLinePath), settings); // a bad path or JSON should crash the run, not train on defaults
                 return settings;
             }
+            // Web twin of -session: page.html?session=<url-encoded JSON> skips the menu (direct links, browser tests).
+            if (FromUrl(Application.absoluteURL, settings))
+            {
+                CommandLinePath = "url";
+                return settings;
+            }
             var json = PlayerPrefs.GetString(PrefsKey, "");
             if (!string.IsNullOrEmpty(json)) JsonUtility.FromJsonOverwrite(json, settings);
             return settings;
+        }
+
+        /// <summary>Overwrites <paramref name="into"/> from a URL's `session=` query value (URL-encoded JSON). False when there is none.</summary>
+        public static bool FromUrl(string url, SessionSettings into)
+        {
+            int q = url?.IndexOf("session=", StringComparison.Ordinal) ?? -1;
+            if (q < 0) return false;
+            var value = url.Substring(q + "session=".Length).Split('&', '#')[0];
+            JsonUtility.FromJsonOverwrite(Uri.UnescapeDataString(value), into);
+            return true;
         }
 
         public void Save() => PlayerPrefs.SetString(PrefsKey, JsonUtility.ToJson(this));

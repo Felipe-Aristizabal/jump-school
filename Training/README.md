@@ -10,7 +10,8 @@ Training/
   requirements.txt     pinned trainer stack
   scripts/
     setup.ps1          one-time: uv + Python 3.10.12 + venv + requirements (Windows)
-    build.py           headless Unity build of the training player (--tests runs PlayMode tests first)
+    build.py           headless Unity build of the training player (--tests runs PlayMode tests first; --web builds the web player)
+    serve_web.py       serves the web build on http://localhost:8000 to play it in a browser
     train.py           one training run + manifest.json (config, session, seed, git commit) + train.log
     eval.py            evaluate a run on fixed sets (sessions/eval_*.json): no learning, writes results/<run>/eval_<set>.json
     bench.py           headless throughput from the build's [perf] line

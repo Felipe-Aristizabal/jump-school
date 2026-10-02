@@ -12,6 +12,7 @@ namespace RLPlatform.View
     [RequireComponent(typeof(PanelRenderer))]
     public class MainMenuPresenter : MonoBehaviour
     {
+        private const string NoPolicy = ""; // SessionSettings.Policy for "no model": RL agents take the keyboard
         private VisualElement _root;
         private string _screen;
 
@@ -30,6 +31,9 @@ namespace RLPlatform.View
             var levels = LevelNames();
             root.Q<DropdownField>("levelField").choices = levels;
             if (!levels.Contains(session.Level) && levels.Count > 0) session.Level = levels[0];
+            var policyField = root.Q<DropdownField>("policyField");
+            policyField.choices = PolicyCatalogs.Current.Ids.Prepend(NoPolicy).ToList();
+            policyField.formatListItemCallback = policyField.formatSelectedValueCallback = id => id == NoPolicy ? "None (keyboard)" : id;
             root.Q<DropdownField>("resolutionField").choices = AppSettings.ResolutionChoices.ToList();
 
             root.Q<Button>("playButton").clicked += () => Show("setupScreen");

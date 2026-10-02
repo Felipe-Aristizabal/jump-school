@@ -1,4 +1,5 @@
 using RLPlatform.Controller.Brains;
+using RLPlatform.Controller.Policies;
 using RLPlatform.Model;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -34,6 +35,7 @@ namespace RLPlatform.Controller
                 episode.Resetting += next => { levels.Build(next); episode.LevelName = levels.Name; };
             }
             float wallStart = Time.realtimeSinceStartup;
+            int frameStart = Time.frameCount;
             long agentSteps = 0;
             episode.EpisodeEnded += summary =>
             {
@@ -41,25 +43,22 @@ namespace RLPlatform.Controller
                 if (session.MaxEpisodes <= 0 || summary.Episode + 1 < session.MaxEpisodes) return;
 
                 float wall = Time.realtimeSinceStartup - wallStart;
-                Debug.Log($"[perf] episodes={summary.Episode + 1} agentSteps={agentSteps} wall={wall:F1}s stepsPerSec={agentSteps / wall:F0} timeScale={Time.timeScale}");
+                Debug.Log($"[perf] episodes={summary.Episode + 1} agentSteps={agentSteps} wall={wall:F1}s stepsPerSec={agentSteps / wall:F0} fps={(Time.frameCount - frameStart) / wall:F0} timeScale={Time.timeScale}");
                 if (Application.isBatchMode) Application.Quit();
                 else SceneManager.LoadScene("MainMenu");
             };
 
             // All players are identical and don't collide with each other, so they share the one spawn point.
+            var brains = BrainRegistry.CreateDefault(ResourcesPolicyCatalog.Shared);
             var spawn = GameObject.FindWithTag("Respawn").transform.position;
-            for (int i = 0; i < session.PlayerCount; i++)
+            void Spawn(BrainType brain, string name)
             {
                 var player = Instantiate(_playerPrefab, spawn, Quaternion.identity);
-                player.name = "Player_" + i;
-                var record = episode.Add(player.GetComponent<PlayerMotor>());
-                switch (session.PlayerBrain)
-                {
-                    case BrainType.Human: player.AddComponent<PlayerHumanInput>(); break;
-                    case BrainType.ScriptedFSM: player.AddComponent<ScriptedBrain>(); break;
-                    case BrainType.RL: PlayerAgent.AddTo(player, episode, record); break;
-                }
+                player.name = name;
+                brains.Attach(brain, player, new BrainContext(session, episode, episode.Add(player.GetComponent<PlayerMotor>())));
             }
+            if (session.HumanPlayer) Spawn(BrainType.Human, "Player_Human");
+            for (int i = 0; i < session.PlayerCount; i++) Spawn(session.PlayerBrain, "Player_" + i);
         }
     }
 }

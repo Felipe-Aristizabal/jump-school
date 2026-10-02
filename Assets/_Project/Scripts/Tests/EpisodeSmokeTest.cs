@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using RLPlatform.Model;
 using UnityEngine;
@@ -29,8 +30,28 @@ namespace RLPlatform.Tests
         public IEnumerator RLPlayersTimeOutAndReset()
         {
             EpisodeSummary? first = null;
-            yield return RunFirstEpisode(BrainType.RL, 2, s => first = s);
+            yield return RunFirstEpisode(BrainType.RL, 2, s => first = s, s => s.Policy = "");
             Assert.AreEqual(Players, first.Value.TimedOut);
+        }
+
+        // A stored policy plays without a trainer. Shaped_v1 solves Level_00 (99.7% in eval).
+        [UnityTest]
+        public IEnumerator RLPlayersWithAPolicyReachTheExit()
+        {
+            CollectionAssert.Contains(PolicyCatalogs.Current.Ids, "PlayerPolicy_Shaped_v1", "the catalog should list Data/Resources/Policies");
+            EpisodeSummary? first = null;
+            yield return RunFirstEpisode(BrainType.RL, 20, s => first = s, s => s.Policy = "PlayerPolicy_Shaped_v1");
+            Assert.Greater(first.Value.Finished, 0, "the policy didn't drive the agents to the exit");
+        }
+
+        // Race groundwork: one keyboard player joins the agents in the same episode.
+        [UnityTest]
+        public IEnumerator HumanPlayerJoinsTheAgents()
+        {
+            EpisodeManager episode = null;
+            yield return RunFirstEpisode(BrainType.ScriptedFSM, 2, _ => episode = Object.FindAnyObjectByType<EpisodeManager>(), s => s.HumanPlayer = true);
+            Assert.AreEqual(Players + 1, episode.Players.Count);
+            Assert.AreEqual(1, episode.Players.Count(p => p.Motor.GetComponent("PlayerHumanInput") != null), "exactly one human");
         }
 
         // A new generated level every episode: each summary names its own level, and the reset lands players on it alive.
@@ -63,7 +84,7 @@ namespace RLPlatform.Tests
             Assert.AreNotEqual(summaries[0].Level, summaries[1].Level);
         }
 
-        private static IEnumerator RunFirstEpisode(BrainType brain, int timeLimit, System.Action<EpisodeSummary> report)
+        private static IEnumerator RunFirstEpisode(BrainType brain, int timeLimit, System.Action<EpisodeSummary> report, System.Action<SessionSettings> configure = null)
         {
             var s = SessionSettings.Current; // in memory only, never saved
             s.ResetToDefaults();
@@ -74,6 +95,7 @@ namespace RLPlatform.Tests
             s.MaxEpisodes = 0;
             s.TimeScale = 5;
             s.Seed = 1;
+            configure?.Invoke(s);
 
             yield return SceneManager.LoadSceneAsync("Level_00");
             var episode = Object.FindAnyObjectByType<EpisodeManager>();
@@ -87,7 +109,7 @@ namespace RLPlatform.Tests
             Assert.NotNull(first, "first episode never ended");
             var f = first.Value;
             Debug.Log($"[test] {brain}: finished={f.Finished} dead={f.Dead} timedOut={f.TimedOut} duration={f.Duration:F1}s agentSteps={f.AgentSteps} meanReward={f.MeanReward:F3}");
-            Assert.AreEqual(Players, f.Finished + f.Dead + f.TimedOut);
+            Assert.AreEqual(episode.Players.Count, f.Finished + f.Dead + f.TimedOut);
 
             yield return new WaitForFixedUpdate(); // a step into the next episode: everyone is back and acting
             Assert.AreEqual(1, episode.Episode);

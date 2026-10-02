@@ -9,7 +9,7 @@ A 2D platformer where reinforcement-learning agents learn to reach the exit whil
 - **Current focus:** the game. Three modes (Versus the AI Mastermind, Race the agents, Watch), released on the web via itch.io. Planning notes are kept outside this repository.
 - Training reference and the full run log: [`Training/README.md`](Training/README.md)
 
-## Status (2026-10-01)
+## Status (2026-10-02)
 | Phase | What | State |
 |---|---|---|
 | 1 | Episode rules: exit / hazard / time limit per player, rewards, in-place reset, JSON episode logs | ✅ |
@@ -19,6 +19,13 @@ A 2D platformer where reinforcement-learning agents learn to reach the exit whil
 | 5 | Procedural levels (seeded, always solvable), reachability checker validated against real physics (94% agreement, 0 unsafe errors), train/test split, evaluation script | ✅ |
 | 6 | Mastermind (learned level editor, regret reward), after the game milestones | ⏳ |
 | 7 | Experiments, paper, public web build | ⏳ |
+
+| Game milestone | What | State |
+|---|---|---|
+| M0 | Trained policies stored with the project (`Data/Resources/Policies`, Git LFS) | ✅ |
+| M1 | Trained agents play in the game without a trainer (policy picker), a human + N agents in one level, web build | ✅ |
+| M2–M3 | Game feel (animation, effects, sound, ghost agents); title, mode select, HUD, pause, results, camera | ⏳ |
+| v0.1 | First itch.io web release: Race + Watch | ⏳ |
 
 ### Results so far
 Success rate = share of agent attempts that reach the exit. Held-out levels use seeds training never sees.
@@ -39,7 +46,7 @@ Training on generated levels turns 4% held-out success into 94.5%, which is the 
 |---|---|
 | Play, edit levels, run tests | **Unity 6000.6.3f1** (Unity Hub ▸ Installs; add *Windows Build Support*, which is the default on Windows) |
 | Train and evaluate agents | The above, plus the Python trainer: run `powershell -ExecutionPolicy Bypass -File Training/scripts/setup.ps1` once. It installs `uv` and Python 3.10.12 and creates `Training/.venv` with the pinned trainer (~2–3 GB). |
-| Build for the web | *Web Build Support* module (planned) |
+| Build for the web | *Web Build Support* module (Unity Hub ▸ Installs ▸ Add modules) |
 
 Clone, then open the folder in Unity Hub (**Add ▸ Add project from disk**). The first import takes a few minutes.
 
@@ -51,7 +58,9 @@ Clone, then open the folder in Unity Hub (**Add ▸ Add project from disk**). Th
 |---|---|
 | Level | Which scene (any `Level_*` in Build Settings) |
 | Players | How many identical players spawn together (they don't collide) |
-| Player brain | `Human` (you), `ScriptedFSM` (a reflex bot that runs right and jumps at obstacles), `RL` (ML-Agents agent; without a loaded model it takes your keyboard, see *Known gaps*) |
+| Player brain | `Human` (you), `ScriptedFSM` (a reflex bot that runs right and jumps at obstacles), `RL` (a trained ML-Agents policy, picked under *Policy*) |
+| Policy (RL) | Which trained policy the `RL` players run: any `.onnx` in `Data/Resources/Policies`. `PlayerPolicy_Gen_v1` (default) generalizes to generated levels; `PlayerPolicy_Shaped_v1` masters Level_00 only. *None* makes them follow your keyboard |
+| Add a human player | One extra keyboard player joins the others in the same level (race the agents) |
 | Levels | `Scene` plays the level as built. `Generated` paints a new procedural level every episode into the scene's frame |
 | Difficulty | Generated levels only: 0 (few, small obstacles) to 1 (many, wide pits and long spike runs) |
 | Speed, Seed | Simulation speed and random seed (0 = random each run) |
@@ -87,7 +96,7 @@ Training/.venv/Scripts/python Training/scripts/eval.py player_mlp_gen_s2
 This runs the policy, without learning, on every `Training/sessions/eval_*.json` set: 100 held-out generated levels at difficulty 0.5, the same at 1.0, and the hand-made Level_00. It prints the success, death and timeout rates, and saves them to `Training/results/<run-id>/eval_<set>.json`. You can evaluate while another run is training.
 
 ### 5. Test
-With the Editor closed: `Training/.venv/Scripts/python Training/scripts/build.py --tests` (18 PlayMode tests: episodes, brains, generator, solvability checker, and a replay of the checker's moves in real physics). With the Editor open: **Window ▸ General ▸ Test Runner ▸ PlayMode ▸ Run All**.
+With the Editor closed: `Training/.venv/Scripts/python Training/scripts/build.py --tests` (19 PlayMode tests: episodes, brains, stored policies, a human joining agents, generator, solvability checker, and a replay of the checker's moves in real physics). With the Editor open: **Window ▸ General ▸ Test Runner ▸ PlayMode ▸ Run All**.
 
 ### 6. Make a level by hand
 **File ▸ New Scene ▸ RL Level**, paint with the `Ground` and `Hazard` tiles (the ground picks its own edges), move `Spawn` and `Exit`, save as `Scenes/Levels/Level_NN.unity`, and add it to Build Settings. It then shows up in the Level dropdown.
@@ -101,7 +110,6 @@ With the Editor closed: `Training/.venv/Scripts/python Training/scripts/build.py
 | Training stuck at a low reward | Check the run's `run_logs/Player-0.log` `[episode]` lines: all timeouts = agents too cautious (lower the death penalty), all deaths = too hard (lower the difficulty) |
 
 ### Known gaps
-- In-game playback of a trained policy isn't wired yet: the `RL` brain without a trainer falls back to the keyboard. That's needed for the web demo.
 - Generated levels are fairly flat; more vertical structure is planned.
 
 ---

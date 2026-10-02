@@ -4,8 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace RLPlatform.Controller
 {
-    // ponytail: human debug driver (keyboard/gamepad via project-wide actions).
-    // Replaced by AgentController + IAgentBrain in roadmap phase 1/2.
+    // Keyboard/gamepad driver (project-wide actions), attached by HumanBrain.
     [RequireComponent(typeof(PlayerMotor))]
     public class PlayerHumanInput : MonoBehaviour
     {

@@ -9,7 +9,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "Training" / "results"
 BUILDS = ROOT / "Builds"
 
-# Training/bench builds per OS. Web builds are not trainable (no gRPC in a browser).
+WEB = BUILDS / "Web"  # web player (the game; not trainable: no gRPC in a browser)
+
+# Training/bench builds per OS.
 PLAYER = {
     "Windows": BUILDS / "Train" / "RL-2DPlatform.exe",
     "Linux": BUILDS / "Linux" / "RL-2DPlatform.x86_64",

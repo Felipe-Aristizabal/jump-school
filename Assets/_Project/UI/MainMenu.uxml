@@ -40,6 +40,16 @@
                                     <ui:DataBinding property="value" data-source-path="PlayerBrain" binding-mode="TwoWay" />
                                 </Bindings>
                             </ui:EnumField>
+                            <ui:DropdownField name="policyField" label="Policy (RL)">
+                                <Bindings>
+                                    <ui:DataBinding property="value" data-source-path="Policy" binding-mode="TwoWay" />
+                                </Bindings>
+                            </ui:DropdownField>
+                            <ui:Toggle label="Add a human player">
+                                <Bindings>
+                                    <ui:DataBinding property="value" data-source-path="HumanPlayer" binding-mode="TwoWay" />
+                                </Bindings>
+                            </ui:Toggle>
                             <ui:EnumField label="Mastermind" type="RLPlatform.Model.MastermindMode, RLPlatform.Model">
                                 <Bindings>
                                     <ui:DataBinding property="value" data-source-path="Mastermind" binding-mode="TwoWay" />

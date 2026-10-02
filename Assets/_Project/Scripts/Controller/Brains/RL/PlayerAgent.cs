@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RLPlatform.Model;
+using Unity.InferenceEngine;
 using Unity.MLAgents;
 using Unity.MLAgents.Actuators;
 using Unity.MLAgents.Policies;
@@ -29,10 +30,12 @@ namespace RLPlatform.Controller.Brains
         private bool _jumpWasHeld;
 
         /// <summary>Configures the ML-Agents components in dependency order: sensors and parameters must exist before the Agent initializes.</summary>
-        public static void AddTo(GameObject player, EpisodeManager episode, EpisodeManager.Player record)
+        /// <param name="policy">Trained model to run without a trainer; null = the keyboard heuristic. A connected trainer overrides it.</param>
+        public static void AddTo(GameObject player, EpisodeManager episode, EpisodeManager.Player record, ModelAsset policy)
         {
             var bp = player.AddComponent<BehaviorParameters>();
             bp.BehaviorName = Behavior;
+            bp.Model = policy; // BehaviorType.Default: the trainer if connected, else this model, else the heuristic
             bp.BrainParameters.VectorObservationSize = 5;
             bp.BrainParameters.ActionSpec = ActionSpec.MakeDiscrete(3, 2);
 

@@ -1,0 +1,9 @@
+{
+    "name": "RLPlatform.Editor",
+    "rootNamespace": "RLPlatform.Editor",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}
