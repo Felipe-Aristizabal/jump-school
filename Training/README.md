@@ -1,7 +1,7 @@
 # Training (not shipped)
 
 ML-Agents 4.1.0 (Unity) + `mlagents` 1.1.0 (Python, pinned in `requirements.txt`). The trainer needs **Python 3.10.1–3.10.12**, so it lives in its own venv at `Training/.venv`.
-Every step is a script in `scripts/`. Run them from the repo root with the venv's Python (`Training/.venv/Scripts/python` on Windows, `Training/.venv/bin/python` on Linux).
+Every step is a script in `scripts/`. Run them from the repo root with the venv's Python (`Training/.venv/Scripts/python` on Windows, `Training/.venv/bin/python` on Linux). In Windows `cmd`, write the program path with backslashes: `Training\.venv\Scripts\python Training\scripts	rain.py ...` (forward slashes work in PowerShell and Git Bash).
 
 ## Layout
 ```
@@ -17,6 +17,7 @@ Training/
     bench.py           headless throughput from the build's [perf] line
     progress.py        a running (or finished) run at a glance: latest checkpoint, recent success / death / timeout, mean reward
     install_policy.py  copy a run's final <behavior>.onnx into the game (Data/Resources/Policies/<id>.onnx)
+    after.py           start a train.py run when another run has finished (overnight chains)
     _common.py         shared paths (repo root, Unity editor, build path)
   config/              trainer YAMLs (network, PPO hyperparameters, env count, time scale)
   sessions/            -session JSONs for the build: level, players, brain, rewards, episode limits
@@ -50,7 +51,8 @@ shown for `MastermindTelegraph` s, re-checked, then painted. Mastermind reward p
 return (`Regret.Of`). The same rules run in Versus, so the trained Mastermind behaves there as it trained.
 
 ```bash
-# 0. Players that go both ways first (the Mastermind starts from them): player_mlp256_mirror_s1, see config/player_ppo_mirror.yaml
+# 0. Players that go both ways first (the Mastermind starts from them): player_mlp256_mirror_s1, see config/player_ppo_mirror.yaml.
+#    To chain it overnight: after.py player_mlp256_mirror_s1 -- Training/config/mastermind_paired.yaml --run-id mastermind_paired_s1 --seed 1
 Training/.venv/Scripts/python Training/scripts/build.py --tests                                   # Editor closed
 Training/.venv/Scripts/python Training/scripts/train.py Training/config/mastermind_paired.yaml --run-id mastermind_paired_s1 --seed 1
 Training/.venv/Scripts/python Training/scripts/progress.py mastermind_paired_s1                   # any time
