@@ -58,11 +58,17 @@ def main():
     print(">", " ".join(cmd), flush=True)
 
     # mlagents refuses an existing run dir (unless resuming), so the manifest and log are written once it has made it.
-    proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
+                            encoding="utf-8", errors="replace")
     log = None
     for line in proc.stdout:
-        sys.stdout.write(line)
-        sys.stdout.flush()  # live progress even when redirected to a file
+        # The console copy is best effort: a detached or hidden console (after.py, Start-Process) must never kill the run
+        # (mastermind_paired_s1 lost its train.log this way while mlagents kept training).
+        try:
+            sys.stdout.write(line)
+            sys.stdout.flush()  # live progress even when redirected to a file
+        except (OSError, UnicodeError):
+            pass
         if log is None and out.exists():
             path = out / "manifest.json"
             if args.resume and path.exists():  # keep the original record; note when and from which code it resumed

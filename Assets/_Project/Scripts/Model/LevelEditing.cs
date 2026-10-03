@@ -192,22 +192,24 @@ namespace RLPlatform.Model
     }
 
     /// <summary>
-    /// The Mastermind's reward (PAIRED): how much better the antagonists did than the protagonists on the level it shaped.
-    /// High regret = a level that is solvable (the antagonists manage) but hard for the protagonists: hard, never impossible.
+    /// The Mastermind's reward (PAIRED, Dennis et al. 2020): how much better the best antagonist did than the protagonists on the
+    /// level it shaped. High regret = solvable (an antagonist manages) but hard for the protagonists: hard, never impossible.
+    /// The best antagonist rather than their mean is what PAIRED uses: one antagonist proving the level beatable is enough,
+    /// and it gives a stronger signal than mean − mean (which stayed ≈ 0 in mastermind_paired_s1).
     /// </summary>
     public static class Regret
     {
-        /// <returns>Mean antagonist return − mean protagonist return; 0 when a team is empty.</returns>
+        /// <returns>Best antagonist return − mean protagonist return; 0 when a team is empty.</returns>
         public static float Of(IEnumerable<EpisodeManager.Player> players)
         {
-            float pro = 0, anta = 0;
+            float pro = 0, bestAnta = float.MinValue;
             int nPro = 0, nAnta = 0;
             foreach (var p in players)
             {
                 if (p.Team == Team.Protagonist) { pro += p.Reward; nPro++; }
-                else if (p.Team == Team.Antagonist) { anta += p.Reward; nAnta++; }
+                else if (p.Team == Team.Antagonist) { bestAnta = System.Math.Max(bestAnta, p.Reward); nAnta++; }
             }
-            return nPro == 0 || nAnta == 0 ? 0 : anta / nAnta - pro / nPro;
+            return nPro == 0 || nAnta == 0 ? 0 : bestAnta - pro / nPro;
         }
     }
 }
