@@ -18,11 +18,14 @@ namespace RLPlatform.Model
     public class SessionSettings
     {
         // Match
+        public GameMode Mode = GameMode.Lab; // which preset the menu applied (GameModes); Lab = hand-tuned
         public string Level = "Level_00";
         public int PlayerCount = 1;
         public BrainType PlayerBrain = BrainType.Human;
         public string Policy = "PlayerPolicy_Gen_v1"; // RL brain without a trainer: a policy catalog id; "" = keyboard heuristic
         public bool HumanPlayer;                      // one extra keyboard player alongside the PlayerCount others (Race)
+        public bool HumanRespawns;                    // the human goes back to the spawn on death instead of resolving (counts deaths)
+        public float StartCountdown;                  // seconds every player waits, input locked, before each episode (0 = none, training)
         public MastermindMode Mastermind = MastermindMode.Off;
 
         // Levels (paper plan phase 5). Generated levels reuse the chosen scene's frame, art and camera.

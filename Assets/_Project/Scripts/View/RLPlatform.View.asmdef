@@ -2,7 +2,8 @@
     "name": "RLPlatform.View",
     "rootNamespace": "RLPlatform.View",
     "references": [
-        "RLPlatform.Model"
+        "RLPlatform.Model",
+        "Unity.Cinemachine"
     ],
     "autoReferenced": true
 }

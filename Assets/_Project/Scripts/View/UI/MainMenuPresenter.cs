@@ -1,34 +1,41 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using RLPlatform.Model;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace RLPlatform.View
 {
-    /// <summary>Presenter (MVVM view model) for MainMenu.uxml: screen navigation. Field values are bound in the UXML to SessionSettings / AppSettings.</summary>
+    /// <summary>
+    /// Presenter (MVVM view model) for MainMenu.uxml: title → main → mode select → level select (Race, Watch) or Lab → level.
+    /// Field values are bound in the UXML to SessionSettings / AppSettings; modes come from <see cref="GameModes"/>.
+    /// </summary>
     [RequireComponent(typeof(PanelRenderer))]
     public class MainMenuPresenter : MonoBehaviour
     {
         private const string NoPolicy = ""; // SessionSettings.Policy for "no model": RL agents take the keyboard
+        private const string FirstScreen = "titleScreen";
+        private static bool _pastTitle; // the title shows once per run; coming back from a level lands on the main screen
         private VisualElement _root;
         private string _screen;
+        private readonly Stack<string> _history = new();
 
         private void OnEnable() => GetComponent<PanelRenderer>().RegisterUIReloadCallback(OnUIReload);
         private void OnDisable() => GetComponent<PanelRenderer>().UnregisterUIReloadCallback(OnUIReload);
 
         private void OnUIReload(PanelRenderer panelRenderer, VisualElement root, int version)
         {
+            GamePause.Clear();
             Time.timeScale = 1f;
             _root = root;
+            _history.Clear();
             var session = SessionSettings.Current;
 
             root.Q("setupScreen").dataSource = session;
+            root.Q("levelScreen").dataSource = session;
             root.Q("settingsScreen").dataSource = AppSettings.Current;
 
-            var levels = LevelNames();
+            var levels = SceneFlow.Levels();
             root.Q<DropdownField>("levelField").choices = levels;
             if (!levels.Contains(session.Level) && levels.Count > 0) session.Level = levels[0];
             var policyField = root.Q<DropdownField>("policyField");
@@ -36,15 +43,87 @@ namespace RLPlatform.View
             policyField.formatListItemCallback = policyField.formatSelectedValueCallback = id => id == NoPolicy ? "None (keyboard)" : id;
             root.Q<DropdownField>("resolutionField").choices = AppSettings.ResolutionChoices.ToList();
 
-            root.Q<Button>("playButton").clicked += () => Show("setupScreen");
-            root.Q<Button>("settingsButton").clicked += () => Show("settingsScreen");
+            root.Q<Button>("pressStartButton").clicked += () => Go("mainScreen", remember: false);
+            root.Q("titleScreen").RegisterCallback<KeyDownEvent>(_ => { if (_screen == FirstScreen) Go("mainScreen", remember: false); });
+            root.Q<Button>("playButton").clicked += () => Go("modeScreen");
+            root.Q<Button>("settingsButton").clicked += () => Go("settingsScreen");
             root.Q<Button>("quitButton").clicked += Quit;
-            root.Query<Button>(className: "back-button").ForEach(b => b.clicked += () => Show("mainScreen"));
+            root.Query<Button>(className: "back-button").ForEach(b => b.clicked += Back);
             root.Q<Button>("resetButton").clicked += session.ResetToDefaults;
-            root.Q<Button>("startButton").clicked += StartSession;
-            root.RegisterCallback<NavigationCancelEvent>(_ => Show("mainScreen"));
+            root.Q<Button>("startButton").clicked += StartLab;
+            root.Q<Button>("randomLevelButton").clicked += StartRandomLevel;
+            root.RegisterCallback<NavigationCancelEvent>(_ => Back());
 
-            Show("mainScreen");
+            ModeSelectList.Build(root.Q("modeList"), PickMode);
+            LevelSelectList.Build(root.Q("levelList"), StartLevel);
+            UiSounds.Attach(root);
+
+            Show(_pastTitle ? "mainScreen" : FirstScreen);
+            if (!_pastTitle) Blink(root.Q("pressStartButton"));
+        }
+
+        private void PickMode(IGameModeDefinition mode)
+        {
+            var s = SessionSettings.Current;
+            mode.Configure(s);
+            s.Save();
+            if (mode.Mode == GameMode.Lab) Go("setupScreen");
+            else
+            {
+                _root.Q<Label>("levelScreenTitle").text = $"{mode.Title}: choose a level";
+                Go("levelScreen");
+            }
+        }
+
+        private void StartLevel(string level)
+        {
+            var s = SessionSettings.Current;
+            s.Level = level;
+            s.Levels = LevelSource.Scene;
+            Launch();
+        }
+
+        // Generated levels reuse the first level's frame, art and camera.
+        private void StartRandomLevel()
+        {
+            var s = SessionSettings.Current;
+            s.Level = SceneFlow.Levels().FirstOrDefault() ?? s.Level;
+            s.Levels = LevelSource.Generated;
+            Launch();
+        }
+
+        private void StartLab()
+        {
+            var s = SessionSettings.Current;
+            string error = s.Mastermind != MastermindMode.Off ? "The Mastermind isn't built yet. Set it to Off." : null;
+            _root.Q<Label>("setupError").text = error ?? "";
+            if (error != null) return;
+            s.Mode = GameMode.Lab;
+            Launch();
+        }
+
+        private static void Launch()
+        {
+            var s = SessionSettings.Current;
+            s.Save();
+            AppSettings.Current.Save();
+            SceneFlow.Load(s.Level);
+        }
+
+        private void Go(string screen, bool remember = true)
+        {
+            if (remember && _screen != null) _history.Push(_screen);
+            Show(screen);
+        }
+
+        private void Back()
+        {
+            if (_screen == FirstScreen || _history.Count == 0)
+            {
+                if (_screen != "mainScreen" && _screen != FirstScreen) Show("mainScreen");
+                return;
+            }
+            Show(_history.Pop());
         }
 
         private void Show(string screen)
@@ -52,6 +131,7 @@ namespace RLPlatform.View
             if (_screen == "settingsScreen") AppSettings.Current.Apply();
             SessionSettings.Current.Save();
             AppSettings.Current.Save();
+            if (screen != FirstScreen) _pastTitle = true;
 
             _screen = screen;
             _root.Query(className: "screen").ForEach(s => s.EnableInClassList("hidden", s.name != screen));
@@ -59,24 +139,9 @@ namespace RLPlatform.View
             _root.Q(screen).Q<Button>()?.Focus();
         }
 
-        private void StartSession()
-        {
-            var session = SessionSettings.Current;
-            string error =
-                session.Mastermind != MastermindMode.Off ? "The Mastermind isn't built yet. Set it to Off." :
-                null;
-            _root.Q<Label>("setupError").text = error ?? "";
-            if (error != null) return;
-
-            session.Save();
-            SceneManager.LoadScene(session.Level);
-        }
-
-        private static List<string> LevelNames() =>
-            Enumerable.Range(0, SceneManager.sceneCountInBuildSettings)
-                .Select(i => Path.GetFileNameWithoutExtension(SceneUtility.GetScenePathByBuildIndex(i)))
-                .Where(n => n.StartsWith("Level_"))
-                .ToList();
+        // "Press any key" pulses until the player leaves the title.
+        private void Blink(VisualElement label) =>
+            label.schedule.Execute(() => label.ToggleInClassList("press-start--dim")).Every(700).Until(() => _screen != FirstScreen);
 
         private static void Quit()
         {

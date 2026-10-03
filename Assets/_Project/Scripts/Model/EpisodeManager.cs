@@ -39,12 +39,20 @@ namespace RLPlatform.Model
             public PlayerOutcome Outcome;
             public float Reward; // accumulated this episode; brains read deltas from here
             public float Distance;
+            public bool RespawnsOnDeath; // a hazard sends it back to the spawn instead of resolving it (the human in Race)
+            public int Deaths;           // this episode
+            public float ResolveTime;    // episode time when it finished, died for good or timed out
         }
 
         public event Action<Player> PlayerResolved; // fired before the player goes inactive
         public event Action<EpisodeSummary> EpisodeEnded;
         public event Action<int> Resetting; // (next episode) before players respawn: the moment to swap the level
         public event Action Respawned;      // after every player is back at the spawn, active
+        public event Action<Player> PlayerDied;       // every death, whether it resolves the player or respawns it
+        public event Action<Player> PlayerRespawned;  // one player sent back to the spawn after dying (RespawnsOnDeath)
+        /// <summary>Seconds left in the start countdown (SessionSettings.StartCountdown); every player's input is locked meanwhile.</summary>
+        public float CountdownLeft { get; private set; }
+        public bool CountingDown => CountdownLeft > 0;
         public string LevelName;            // written into each EpisodeSummary
         public int Episode { get; private set; }
         public float Elapsed { get; private set; }
@@ -62,6 +70,13 @@ namespace RLPlatform.Model
             _s = SessionSettings.Current;
             LevelName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
             ReadLandmarks();
+            StartCountdown();
+        }
+
+        private void StartCountdown()
+        {
+            CountdownLeft = Mathf.Max(0, _s.StartCountdown);
+            foreach (var p in _players) p.Motor.InputLocked = CountingDown;
         }
 
         private void ReadLandmarks()
@@ -73,6 +88,7 @@ namespace RLPlatform.Model
         public Player Add(PlayerMotor motor, BrainType brain)
         {
             var p = new Player { Motor = motor, Brain = brain, Body = motor.GetComponent<Rigidbody2D>(), Distance = DistanceToExit(motor) };
+            motor.InputLocked = CountingDown;
             _players.Add(p);
             return p;
         }
@@ -80,6 +96,13 @@ namespace RLPlatform.Model
         private void FixedUpdate()
         {
             float dt = Time.fixedDeltaTime;
+            if (CountingDown)
+            {
+                // The episode clock, rewards and rules wait for "GO"; bodies still fall and settle.
+                CountdownLeft = Mathf.Max(0, CountdownLeft - dt);
+                if (!CountingDown) foreach (var p in _players) p.Motor.InputLocked = false;
+                return;
+            }
             Elapsed += dt;
             bool timeUp = _s.EpisodeTimeLimit > 0 && Elapsed >= _s.EpisodeTimeLimit;
             bool allResolved = true;
@@ -98,7 +121,22 @@ namespace RLPlatform.Model
                               timeUp ? PlayerOutcome.TimedOut : PlayerOutcome.Active;
                 if (outcome == PlayerOutcome.Active) { allResolved = false; continue; }
 
+                if (outcome == PlayerOutcome.Dead)
+                {
+                    p.Deaths++;
+                    PlayerDied?.Invoke(p);
+                    if (p.RespawnsOnDeath)
+                    {
+                        p.Motor.ResetState(_spawn);
+                        p.Distance = DistanceToExit(p.Motor);
+                        PlayerRespawned?.Invoke(p);
+                        allResolved = false;
+                        continue;
+                    }
+                }
+
                 p.Outcome = outcome;
+                p.ResolveTime = Elapsed;
                 p.Reward += Rewards.Terminal(_s, outcome);
                 PlayerResolved?.Invoke(p);
                 p.Motor.gameObject.SetActive(false); // resolved players stop acting; the rest keep playing
@@ -132,8 +170,11 @@ namespace RLPlatform.Model
                 p.Motor.ResetState(_spawn);
                 p.Outcome = PlayerOutcome.Active;
                 p.Reward = 0;
+                p.Deaths = 0;
+                p.ResolveTime = 0;
                 p.Distance = DistanceToExit(p.Motor);
             }
+            StartCountdown();
             Respawned?.Invoke();
         }
 

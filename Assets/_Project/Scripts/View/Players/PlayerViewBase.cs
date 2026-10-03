@@ -42,6 +42,8 @@ namespace RLPlatform.View
             if (Episode != null)
             {
                 Episode.PlayerResolved += Resolved;
+                Episode.PlayerDied += Died;
+                Episode.PlayerRespawned += RespawnedAlone;
                 Episode.Respawned += OnRespawned;
             }
             OnBound();
@@ -55,6 +57,8 @@ namespace RLPlatform.View
             Motor.Landed -= OnLanded;
             if (Episode == null) return;
             Episode.PlayerResolved -= Resolved;
+            Episode.PlayerDied -= Died;
+            Episode.PlayerRespawned -= RespawnedAlone;
             Episode.Respawned -= OnRespawned;
         }
 
@@ -63,11 +67,24 @@ namespace RLPlatform.View
             if (p == Record) OnResolved(p.Outcome);
         }
 
+        private void Died(EpisodeManager.Player p)
+        {
+            if (p == Record) OnDied();
+        }
+
+        private void RespawnedAlone(EpisodeManager.Player p)
+        {
+            if (p == Record) OnRespawned();
+        }
+
         protected virtual void OnBound() { }
         protected virtual void OnJumped() { }
         protected virtual void OnLanded(float fallSpeed) { }
         /// <summary>This player reached the exit, died or timed out; it goes inactive right after.</summary>
         protected virtual void OnResolved(PlayerOutcome outcome) { }
+        /// <summary>Touched a hazard (fires before it resolves or respawns).</summary>
+        protected virtual void OnDied() { }
+        /// <summary>Back at the spawn: after every episode reset, or alone after a death (Race).</summary>
         protected virtual void OnRespawned() { }
     }
 }

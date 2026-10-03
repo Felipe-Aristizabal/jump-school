@@ -5,7 +5,8 @@
         "RLPlatform.Model",
         "Unity.InputSystem",
         "Unity.ML-Agents",
-        "Unity.InferenceEngine"
+        "Unity.InferenceEngine",
+        "UnityEngine.UI"
     ],
     "autoReferenced": true
 }

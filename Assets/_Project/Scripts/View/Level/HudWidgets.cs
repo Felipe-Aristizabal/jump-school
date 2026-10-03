@@ -1,0 +1,119 @@
+using System.Collections.Generic;
+using System.Linq;
+using RLPlatform.Model;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace RLPlatform.View
+{
+    /// <summary>What a HUD widget can read: the running episode, the session, and the human (null when nobody plays).</summary>
+    public sealed class HudContext
+    {
+        public EpisodeManager Episode;
+        public SessionSettings Session;
+        public EpisodeManager.Player Human;
+        public int EpisodesDone, AttemptsDone, FinishesDone; // totals over finished episodes (Watch stats)
+    }
+
+    /// <summary>One readout in the HUD. Each owns its label; the mode decides which widgets appear (<see cref="HudLayouts"/>).</summary>
+    public interface IHudWidget
+    {
+        VisualElement Element { get; }
+        void Refresh(HudContext c);
+    }
+
+    /// <summary>A caption over a value, styled by the `hud-stat` classes in InLevel.uss.</summary>
+    public abstract class HudStat : IHudWidget
+    {
+        private readonly Label _value;
+        public VisualElement Element { get; }
+
+        protected HudStat(string caption)
+        {
+            Element = new VisualElement();
+            Element.AddToClassList("hud-stat");
+            var c = new Label(caption);
+            c.AddToClassList("hud-stat__caption");
+            _value = new Label();
+            _value.AddToClassList("hud-stat__value");
+            Element.Add(c);
+            Element.Add(_value);
+        }
+
+        public void Refresh(HudContext c) => _value.text = Value(c);
+        protected abstract string Value(HudContext c);
+    }
+
+    public sealed class TimeWidget : HudStat
+    {
+        public TimeWidget() : base("TIME") { }
+        protected override string Value(HudContext c)
+        {
+            float t = c.Episode.Elapsed;
+            int limit = c.Session.EpisodeTimeLimit;
+            return limit > 0 ? $"{Clock(t)} / {Clock(limit)}" : Clock(t);
+        }
+        public static string Clock(float seconds) => $"{(int)seconds / 60}:{seconds % 60:00.0}";
+    }
+
+    public sealed class DeathsWidget : HudStat
+    {
+        public DeathsWidget() : base("DEATHS") { }
+        protected override string Value(HudContext c) => c.Human != null ? c.Human.Deaths.ToString() : "-";
+    }
+
+    public sealed class AgentsHomeWidget : HudStat
+    {
+        public AgentsHomeWidget() : base("AGENTS HOME") { }
+        protected override string Value(HudContext c)
+        {
+            var agents = c.Episode.Players.Where(p => p != c.Human).ToList();
+            return $"{agents.Count(p => p.Outcome == PlayerOutcome.Finished)} / {agents.Count}";
+        }
+    }
+
+    public sealed class LevelWidget : HudStat
+    {
+        public LevelWidget() : base("LEVEL") { }
+        protected override string Value(HudContext c) => c.Episode.LevelName?.Replace("gen:", "Random #").Replace("_", " ");
+    }
+
+    public sealed class EpisodeWidget : HudStat
+    {
+        public EpisodeWidget() : base("EPISODE") { }
+        protected override string Value(HudContext c) => (c.Episode.Episode + 1).ToString();
+    }
+
+    /// <summary>Share of agent attempts that reached the flag, over all finished episodes this session.</summary>
+    public sealed class SuccessRateWidget : HudStat
+    {
+        public SuccessRateWidget() : base("SUCCESS") { }
+        protected override string Value(HudContext c) =>
+            c.AttemptsDone == 0 ? "-" : $"{100f * c.FinishesDone / c.AttemptsDone:0}%";
+    }
+
+    public sealed class FpsWidget : HudStat
+    {
+        private float _smoothed = 60;
+        public FpsWidget() : base("FPS") { }
+        protected override string Value(HudContext c)
+        {
+            if (Time.unscaledDeltaTime > 0) _smoothed = Mathf.Lerp(_smoothed, 1f / Time.unscaledDeltaTime, 0.05f);
+            return $"{_smoothed:0}";
+        }
+    }
+
+    /// <summary>Which widgets each mode shows, in order. A new mode or readout is one line here.</summary>
+    public static class HudLayouts
+    {
+        public static IEnumerable<IHudWidget> For(GameMode mode, bool showFps)
+        {
+            var widgets = mode switch
+            {
+                GameMode.Race or GameMode.Versus => new IHudWidget[] { new LevelWidget(), new TimeWidget(), new DeathsWidget(), new AgentsHomeWidget() },
+                _ /* Watch, Lab */ => new IHudWidget[] { new LevelWidget(), new EpisodeWidget(), new TimeWidget(), new AgentsHomeWidget(), new SuccessRateWidget() },
+            };
+            return showFps ? widgets.Append(new FpsWidget()) : widgets;
+        }
+    }
+}

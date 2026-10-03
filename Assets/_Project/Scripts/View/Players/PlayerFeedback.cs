@@ -45,20 +45,18 @@ namespace RLPlatform.View
             if (IsHuman && fallSpeed >= _hardLandSpeed) ScreenShake.Request(_hardLandShake, 0.12f);
         }
 
+        protected override void OnDied()
+        {
+            PixelBurst.Emit(transform.position, _death);
+            Sfx.Play(SoundBank.Pick(SoundBank.Shared?.Death), 0.8f * Volume);
+            if (IsHuman) ScreenShake.Request(_deathShake, _deathShakeTime);
+        }
+
         protected override void OnResolved(PlayerOutcome outcome)
         {
-            var bank = SoundBank.Shared;
-            if (outcome == PlayerOutcome.Dead)
-            {
-                PixelBurst.Emit(transform.position, _death);
-                Sfx.Play(SoundBank.Pick(bank?.Death), 0.8f * Volume);
-                if (IsHuman) ScreenShake.Request(_deathShake, _deathShakeTime);
-            }
-            else if (outcome == PlayerOutcome.Finished)
-            {
-                PixelBurst.Emit(transform.position, _finish);
-                if (Primary) Sfx.Play(SoundBank.Pick(bank?.Finish), 0.7f);
-            }
+            if (outcome != PlayerOutcome.Finished) return;
+            PixelBurst.Emit(transform.position, _finish);
+            if (Primary) Sfx.Play(SoundBank.Pick(SoundBank.Shared?.Finish), 0.7f);
         }
 
         protected override void OnRespawned()

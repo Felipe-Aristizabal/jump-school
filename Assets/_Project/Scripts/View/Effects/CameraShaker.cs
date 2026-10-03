@@ -4,7 +4,7 @@ namespace RLPlatform.View
 {
     /// <summary>
     /// Shakes the camera it sits on for <see cref="ScreenShake"/> requests: a decaying random offset around its rest position.
-    /// Added to the level camera at runtime, so level scenes need no wiring.
+    /// Used by the static camera rig (Watch, Lab); CameraDirector adds it.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class CameraShaker : MonoBehaviour
@@ -25,6 +25,9 @@ namespace RLPlatform.View
 
         private void LateUpdate()
         {
+            // Idle: never touch the transform. Rewriting it every frame (even unchanged) dropped CheckerFidelityTest from 94% to 84%
+            // agreement (its hand-stepped physics replays are sensitive to transform-change sync), so only write while shaking.
+            if (_left <= 0 && _offset == Vector3.zero) return;
             transform.localPosition -= _offset; // undo last frame's offset, so a follow script keeps owning the rest position
             _offset = Vector3.zero;
             if (_left <= 0) return;
@@ -32,20 +35,6 @@ namespace RLPlatform.View
             float a = _amplitude * Mathf.Clamp01(_left / _duration);
             _offset = new Vector3(((float)_rng.NextDouble() * 2 - 1) * a, ((float)_rng.NextDouble() * 2 - 1) * a, 0);
             transform.localPosition += _offset;
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Install()
-        {
-            UnityEngine.SceneManagement.SceneManager.sceneLoaded += (_, _) => AddToMainCamera();
-            AddToMainCamera();
-        }
-
-        private static void AddToMainCamera()
-        {
-            if (Application.isBatchMode && !Application.isEditor) return;
-            var cam = Camera.main;
-            if (cam != null && !cam.TryGetComponent<CameraShaker>(out _)) cam.gameObject.AddComponent<CameraShaker>();
         }
     }
 }

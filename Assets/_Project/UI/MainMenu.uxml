@@ -7,18 +7,57 @@
             <ui:VisualElement class="scenery__dirt" picking-mode="Ignore" />
         </ui:VisualElement>
 
-        <ui:VisualElement name="mainScreen" class="screen">
+        <ui:VisualElement name="titleScreen" class="screen">
             <ui:VisualElement class="hero" />
             <ui:Label text="RL PLATFORMER" class="title" />
-            <ui:Label text="Players vs. Mastermind" class="subtitle" />
+            <ui:Label text="Race the AI. Watch it learn." class="subtitle" />
+            <ui:Button name="pressStartButton" text="Press any key" class="press-start" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="mainScreen" class="screen hidden">
+            <ui:VisualElement class="hero" />
+            <ui:Label text="RL PLATFORMER" class="title" />
+            <ui:Label text="Race the AI. Watch it learn." class="subtitle" />
             <ui:Button name="playButton" text="Play" class="menu-button menu-button--primary" />
             <ui:Button name="settingsButton" text="Settings" class="menu-button" />
             <ui:Button name="quitButton" text="Quit" class="menu-button" />
         </ui:VisualElement>
 
+        <ui:VisualElement name="modeScreen" class="screen hidden">
+            <ui:VisualElement class="card card--modes">
+                <ui:Label text="Choose a mode" class="card__title" />
+                <ui:VisualElement name="modeList" class="mode-list" />
+                <ui:VisualElement class="button-row">
+                    <ui:Button text="Back" class="menu-button back-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="levelScreen" class="screen hidden">
+            <ui:VisualElement class="card card--narrow">
+                <ui:Label name="levelScreenTitle" text="Choose a level" class="card__title" />
+                <ui:ScrollView class="card__body">
+                    <ui:VisualElement name="levelList" class="level-list" />
+                    <ui:VisualElement class="section">
+                        <ui:Label text="Random levels" class="section__title" />
+                        <ui:Label text="a new one every time" class="section__badge" />
+                    </ui:VisualElement>
+                    <ui:Slider name="levelDifficulty" label="Difficulty" low-value="0" high-value="1" show-input-field="true">
+                        <Bindings>
+                            <ui:DataBinding property="value" data-source-path="Difficulty" binding-mode="TwoWay" />
+                        </Bindings>
+                    </ui:Slider>
+                    <ui:Button name="randomLevelButton" text="Random level" class="menu-button menu-button--wide" />
+                </ui:ScrollView>
+                <ui:VisualElement class="button-row">
+                    <ui:Button text="Back" class="menu-button back-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
         <ui:VisualElement name="setupScreen" class="screen hidden">
             <ui:VisualElement class="card">
-                <ui:Label text="Play Setup" class="card__title" />
+                <ui:Label text="Lab" class="card__title" />
                 <ui:ScrollView class="card__body">
                     <ui:VisualElement class="columns">
                         <ui:VisualElement class="column">
@@ -50,6 +89,16 @@
                                     <ui:DataBinding property="value" data-source-path="HumanPlayer" binding-mode="TwoWay" />
                                 </Bindings>
                             </ui:Toggle>
+                            <ui:Toggle label="Human respawns on death">
+                                <Bindings>
+                                    <ui:DataBinding property="value" data-source-path="HumanRespawns" binding-mode="TwoWay" />
+                                </Bindings>
+                            </ui:Toggle>
+                            <ui:Slider label="Start countdown (s)" low-value="0" high-value="5" show-input-field="true">
+                                <Bindings>
+                                    <ui:DataBinding property="value" data-source-path="StartCountdown" binding-mode="TwoWay" />
+                                </Bindings>
+                            </ui:Slider>
                             <ui:EnumField label="Mastermind" type="RLPlatform.Model.MastermindMode, RLPlatform.Model">
                                 <Bindings>
                                     <ui:DataBinding property="value" data-source-path="Mastermind" binding-mode="TwoWay" />
@@ -152,7 +201,7 @@
                                 </Bindings>
                             </ui:SliderInt>
 
-                            <ui:Label class="hint" text="Speed runs the simulation faster than real time; crank it up for training runs. With the Human brain every player follows the keyboard. Learning-rate and other PPO hyperparameters live in Training/ml_agents_config, not here." />
+                            <ui:Label class="hint" text="Speed runs the simulation faster than real time. With the Human brain every player follows the keyboard. PPO hyperparameters live in Training/config, not here." />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:ScrollView>
@@ -184,6 +233,11 @@
                 <ui:Toggle label="VSync">
                     <Bindings>
                         <ui:DataBinding property="value" data-source-path="VSync" binding-mode="TwoWay" />
+                    </Bindings>
+                </ui:Toggle>
+                <ui:Toggle label="Show FPS in levels">
+                    <Bindings>
+                        <ui:DataBinding property="value" data-source-path="ShowFps" binding-mode="TwoWay" />
                     </Bindings>
                 </ui:Toggle>
                 <ui:VisualElement class="section">

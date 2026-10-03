@@ -11,6 +11,7 @@ namespace RLPlatform.Model
         public bool Fullscreen = true;
         public string Resolution = ""; // "WxH", empty = current
         public bool VSync = true;
+        public bool ShowFps;      // frame-rate readout in the level HUD
         public float MasterVolume = 1f;
 
         private const string PrefsKey = "RLPlatform.App";

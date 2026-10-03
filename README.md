@@ -25,7 +25,7 @@ A 2D platformer where reinforcement-learning agents learn to reach the exit whil
 | M0 | Trained policies stored with the project (`Data/Resources/Policies`, Git LFS) | ✅ |
 | M1 | Trained agents play in the game without a trainer (policy picker), a human + N agents in one level, web build | ✅ |
 | M2 | Game feel: run/jump/fall animation with squash and stretch, dust, death and respawn bursts, screen shake, sound effects and music; agents racing a human are translucent ghosts | ✅ |
-| M3 | Title, mode select (Race / Watch / Versus / Lab), HUD, pause, results, level select, Cinemachine camera | ⏳ |
+| M3 | Title, mode select (Race / Watch / Versus locked / Lab), level select, HUD per mode, 3-2-1 start countdown with input locked, Race respawns and results, pause, Cinemachine follow camera, gamepad menus | ✅ |
 | v0.1 | First itch.io web release: Race + Watch | ⏳ |
 
 ### Results so far
@@ -52,8 +52,19 @@ Training on generated levels turns 4% held-out success into 94.5%, which is the 
 Clone, then open the folder in Unity Hub (**Add ▸ Add project from disk**). The first import takes a few minutes.
 
 ### 2. Play
-1. Open `Assets/_Project/Scenes/MainMenu.unity` and press **Play**.
-2. **Play** opens **Play Setup**. The main options:
+1. Open `Assets/_Project/Scenes/MainMenu.unity` and press **Play**. Press any key on the title screen.
+2. **Play** opens the mode select:
+
+| Mode | What happens |
+|---|---|
+| **Race** | You against 5 trained agents (translucent ghosts) on the level you pick. A 3-2-1-GO countdown locks everyone's input first, so nobody gets a head start. Dying sends you back to the start (deaths count); the results screen shows your time, deaths and place |
+| **Watch** | 8 trained agents play episode after episode; the HUD shows the episode, agents home and the running success rate |
+| **Versus** | Locked until the Mastermind ships (you against an AI that edits the level) |
+| **Lab** | Every knob by hand (the research setup, below) |
+
+Race and Watch then ask for a level: any hand-made `Level_*`, or **Random level** (a new generated level, with a difficulty slider). In a level: **Esc** / gamepad **Start** pauses (Resume, Restart, Main menu). Settings has *Show FPS in levels*.
+
+**Lab** options:
 
 | Option | What it does |
 |---|---|
@@ -62,6 +73,7 @@ Clone, then open the folder in Unity Hub (**Add ▸ Add project from disk**). Th
 | Player brain | `Human` (you), `ScriptedFSM` (a reflex bot that runs right and jumps at obstacles), `RL` (a trained ML-Agents policy, picked under *Policy*) |
 | Policy (RL) | Which trained policy the `RL` players run: any `.onnx` in `Data/Resources/Policies`. `PlayerPolicy_Gen_v1` (default) generalizes to generated levels; `PlayerPolicy_Shaped_v1` masters Level_00 only. *None* makes them follow your keyboard |
 | Add a human player | One extra keyboard player joins the others in the same level (race the agents) |
+| Human respawns on death, Start countdown | The Race rules: the human goes back to the start instead of dropping out; everyone waits, input locked, for N seconds before each episode |
 | Levels | `Scene` plays the level as built. `Generated` paints a new procedural level every episode into the scene's frame |
 | Difficulty | Generated levels only: 0 (few, small obstacles) to 1 (many, wide pits and long spike runs) |
 | Speed, Seed | Simulation speed and random seed (0 = random each run) |
@@ -69,7 +81,7 @@ Clone, then open the folder in Unity Hub (**Add ▸ Add project from disk**). Th
 | Time limit, Episodes | Per-episode limit in seconds; how many episodes before returning to the menu (0 = endless) |
 | Rewards | What the RL agents are paid: reaching the exit, dying, progress per unit, time |
 
-3. **Controls:** arrows/WASD to move, Space to jump, Esc returns to the menu.
+3. **Controls:** arrows/WASD or the left stick to move, Space or gamepad **A** to jump, Esc / **Start** to pause. Menus work with mouse, keyboard (arrows, Enter, Esc) and gamepad (D-pad, A, B).
 
 An **episode** ends only when every player has reached the exit, died, or run out of time. Then everyone respawns (on a new level, if generated). Each episode writes an `[episode] {...}` line to the Unity console with its outcome.
 
@@ -100,7 +112,7 @@ Training/.venv/Scripts/python Training/scripts/eval.py player_mlp_gen_s2
 This runs the policy, without learning, on every `Training/sessions/eval_*.json` set: 100 held-out generated levels at difficulty 0.5, the same at 1.0, and the hand-made Level_00. It prints the success, death and timeout rates, and saves them to `Training/results/<run-id>/eval_<set>.json`. You can evaluate while another run is training.
 
 ### 5. Test
-With the Editor closed: `Training/.venv/Scripts/python Training/scripts/build.py --tests` (23 PlayMode tests: episodes, brains, stored policies, a human joining agents, the View never changing the simulation, ghosts, URL sessions, generator, solvability checker, and a replay of the checker's moves in real physics). With the Editor open: **Window ▸ General ▸ Test Runner ▸ PlayMode ▸ Run All**.
+With the Editor closed: `Training/.venv/Scripts/python Training/scripts/build.py --tests` (27 PlayMode tests: episodes, brains, stored policies, a human joining agents, the View never changing the simulation, ghosts, URL sessions, the start countdown, Race respawns and placing, mode presets, generator, solvability checker, and a replay of the checker's moves in real physics). With the Editor open: **Window ▸ General ▸ Test Runner ▸ PlayMode ▸ Run All**.
 
 ### 6. Make a level by hand
 **File ▸ New Scene ▸ RL Level**, paint with the `Ground` and `Hazard` tiles (the ground picks its own edges), move `Spawn` and `Exit`, save as `Scenes/Levels/Level_NN.unity`, and add it to Build Settings. It then shows up in the Level dropdown.
@@ -123,7 +135,7 @@ With the Editor closed: `Training/.venv/Scripts/python Training/scripts/build.py
 Assets/_Project/
   Scripts/Model/        RLPlatform.Model       rules and state: PlayerMotor, EpisodeManager (+Rewards), SessionSettings, LevelGrid (+solvability), LevelGenerator
   Scripts/Controller/   RLPlatform.Controller  who acts: PlayerSpawner, SessionBootstrap, GeneratedLevels, PlayerHumanInput, Brains/ScriptedFSM, Brains/RL (PlayerAgent)
-  Scripts/View/         RLPlatform.View        rendering + menus (never writes game state): Players/ (animation, ghosts, feedback), Effects/ (pixel bursts, screen shake), Audio/ (SoundBank, Sfx, MusicPlayer)
+  Scripts/View/         RLPlatform.View        rendering + menus (never writes game state): Players/ (animation, ghosts, feedback), Effects/ (pixel bursts, screen shake), Audio/ (SoundBank, Sfx, MusicPlayer), UI/ (menu, scene flow), Level/ (HUD widgets, countdown, pause, results), Camera/ (Cinemachine follow, clamp)
   Scripts/Tests/        PlayMode tests
   Data/Resources/Policies/  trained policies the game runs (ONNX, Git LFS): PlayerPolicy_Gen_v1 = player_mlp_gen_s1, PlayerPolicy_Shaped_v1 = player_mlp_shaped_s1
   Art/ Data/ Prefabs/ Scenes/ UI/

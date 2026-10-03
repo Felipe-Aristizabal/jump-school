@@ -55,8 +55,23 @@ namespace RLPlatform.Model
             _frameLeftGrounded = float.MinValue;
         }
 
+        /// <summary>While true every driver's input is ignored (the start countdown): nobody, human or agent, gets a head start.</summary>
+        public bool InputLocked
+        {
+            get => _inputLocked;
+            set
+            {
+                _inputLocked = value;
+                if (!value) return;
+                _frameInput = default;
+                _jumpToConsume = false; // no jump buffered during the lock fires on "GO"
+            }
+        }
+        private bool _inputLocked;
+
         public void SetInput(FrameInput input)
         {
+            if (_inputLocked) return;
             input.Move = Mathf.Abs(input.Move) < _stats.HorizontalDeadZoneThreshold ? 0 : Mathf.Sign(input.Move);
             _frameInput = input;
 
