@@ -2,6 +2,7 @@
 
     python Training/scripts/eval.py player_mlp_gen_s1                                    # every Training/sessions/eval_*.json
     python Training/scripts/eval.py player_mlp_gen_s1 Training/sessions/eval_heldout.json
+    python Training/scripts/eval.py player_mlp_gen_s1 --suffix _gen2     # keep earlier results: writes eval_<set>_gen2.json
 
 Each set runs as its own mlagents run, Training/results/<run>__<set>/ (initialized from <run>'s final checkpoint),
 until the session's MaxEpisodes ends the env. Its [episode] lines are summarized into Training/results/<run>/eval_<set>.json
@@ -44,6 +45,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run_id")
     ap.add_argument("sessions", nargs="*")
+    ap.add_argument("--suffix", default="", help="appended to the eval run ids and result files, so earlier results stay")
     ap.add_argument("--base-port", type=int, default=5105, help="mlagents port; differs from training's 5005 so eval can run during training")
     args = ap.parse_args()
     run = RESULTS / args.run_id
@@ -56,7 +58,7 @@ def main():
     sessions = [ROOT / s for s in args.sessions] or sorted((ROOT / "Training" / "sessions").glob("eval_*.json"))
 
     for session in sessions:
-        eval_id = f"{args.run_id}__{session.stem}"
+        eval_id = f"{args.run_id}__{session.stem}{args.suffix}"
         cmd = [sys.executable, "-m", "mlagents.trainers.learn", str(config), "--run-id", eval_id,
                "--initialize-from", args.run_id, "--results-dir", str(RESULTS), "--inference", "--force",
                "--num-envs", "1", "--base-port", str(args.base_port), "--env-args", "-session", str(session.relative_to(ROOT))]
@@ -69,7 +71,7 @@ def main():
             print(f"{session.stem}: no [episode] lines, see {RESULTS / eval_id / 'run_logs'}")
             continue
         summary.update(run_id=args.run_id, session=str(session.relative_to(ROOT)))
-        (run / f"eval_{session.stem}.json").write_text(json.dumps(summary, indent=2))
+        (run / f"eval_{session.stem}{args.suffix}.json").write_text(json.dumps(summary, indent=2))
         print(f"{session.stem}: success {summary['success']:.1%}, death {summary['death']:.1%}, timeout {summary['timeout']:.1%} "
               f"over {summary['agent_episodes']} agent-episodes on {summary['levels']} level(s); "
               f"levels solved by most agents {summary['levels_solved_by_majority']:.0%}")
