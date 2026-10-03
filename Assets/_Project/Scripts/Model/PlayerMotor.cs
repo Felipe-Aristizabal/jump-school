@@ -1,6 +1,7 @@
 // Based on Ultimate 2D Controller by Tarodev (MIT), see THIRD_PARTY_NOTICES.md.
 // Changes: input is pushed in via SetInput (no device polling), clock runs on fixed time,
 // ground casts use a positive GroundMask, animator/interface/vertical input removed.
+using System;
 using UnityEngine;
 
 namespace RLPlatform.Model
@@ -37,6 +38,10 @@ namespace RLPlatform.Model
         }
 
         public bool Grounded => _grounded;
+
+        // Presentation hooks (View: animation, dust, sound). Raised from the fixed step; listeners must never write motor state.
+        public event Action Jumped;
+        public event Action<float> Landed; // fall speed at touchdown, units/s
         public PlayerMotorStats Stats => _stats;
 
         /// <summary>Teleports the body and clears motion and jump state, for in-place episode resets (and tests that need a running start).</summary>
@@ -94,6 +99,7 @@ namespace RLPlatform.Model
             if (!_grounded && groundHit)
             {
                 _grounded = true;
+                Landed?.Invoke(Mathf.Max(0, -_frameVelocity.y));
                 _coyoteUsable = true;
                 _bufferedJumpUsable = true;
                 _endedJumpEarly = false;
@@ -138,6 +144,7 @@ namespace RLPlatform.Model
             _bufferedJumpUsable = false;
             _coyoteUsable = false;
             _frameVelocity.y = _stats.JumpPower;
+            Jumped?.Invoke();
         }
 
         #endregion

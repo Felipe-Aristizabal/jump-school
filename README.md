@@ -24,7 +24,8 @@ A 2D platformer where reinforcement-learning agents learn to reach the exit whil
 |---|---|---|
 | M0 | Trained policies stored with the project (`Data/Resources/Policies`, Git LFS) | ✅ |
 | M1 | Trained agents play in the game without a trainer (policy picker), a human + N agents in one level, web build | ✅ |
-| M2–M3 | Game feel (animation, effects, sound, ghost agents); title, mode select, HUD, pause, results, camera | ⏳ |
+| M2 | Game feel: run/jump/fall animation with squash and stretch, dust, death and respawn bursts, screen shake, sound effects and music; agents racing a human are translucent ghosts | ✅ |
+| M3 | Title, mode select (Race / Watch / Versus / Lab), HUD, pause, results, level select, Cinemachine camera | ⏳ |
 | v0.1 | First itch.io web release: Race + Watch | ⏳ |
 
 ### Results so far
@@ -99,7 +100,7 @@ Training/.venv/Scripts/python Training/scripts/eval.py player_mlp_gen_s2
 This runs the policy, without learning, on every `Training/sessions/eval_*.json` set: 100 held-out generated levels at difficulty 0.5, the same at 1.0, and the hand-made Level_00. It prints the success, death and timeout rates, and saves them to `Training/results/<run-id>/eval_<set>.json`. You can evaluate while another run is training.
 
 ### 5. Test
-With the Editor closed: `Training/.venv/Scripts/python Training/scripts/build.py --tests` (19 PlayMode tests: episodes, brains, stored policies, a human joining agents, generator, solvability checker, and a replay of the checker's moves in real physics). With the Editor open: **Window ▸ General ▸ Test Runner ▸ PlayMode ▸ Run All**.
+With the Editor closed: `Training/.venv/Scripts/python Training/scripts/build.py --tests` (23 PlayMode tests: episodes, brains, stored policies, a human joining agents, the View never changing the simulation, ghosts, URL sessions, generator, solvability checker, and a replay of the checker's moves in real physics). With the Editor open: **Window ▸ General ▸ Test Runner ▸ PlayMode ▸ Run All**.
 
 ### 6. Make a level by hand
 **File ▸ New Scene ▸ RL Level**, paint with the `Ground` and `Hazard` tiles (the ground picks its own edges), move `Spawn` and `Exit`, save as `Scenes/Levels/Level_NN.unity`, and add it to Build Settings. It then shows up in the Level dropdown.
@@ -122,7 +123,7 @@ With the Editor closed: `Training/.venv/Scripts/python Training/scripts/build.py
 Assets/_Project/
   Scripts/Model/        RLPlatform.Model       rules and state: PlayerMotor, EpisodeManager (+Rewards), SessionSettings, LevelGrid (+solvability), LevelGenerator
   Scripts/Controller/   RLPlatform.Controller  who acts: PlayerSpawner, SessionBootstrap, GeneratedLevels, PlayerHumanInput, Brains/ScriptedFSM, Brains/RL (PlayerAgent)
-  Scripts/View/         RLPlatform.View        rendering + menus (never writes game state)
+  Scripts/View/         RLPlatform.View        rendering + menus (never writes game state): Players/ (animation, ghosts, feedback), Effects/ (pixel bursts, screen shake), Audio/ (SoundBank, Sfx, MusicPlayer)
   Scripts/Tests/        PlayMode tests
   Data/Resources/Policies/  trained policies the game runs (ONNX, Git LFS): PlayerPolicy_Gen_v1 = player_mlp_gen_s1, PlayerPolicy_Shaped_v1 = player_mlp_shaped_s1
   Art/ Data/ Prefabs/ Scenes/ UI/
@@ -133,4 +134,4 @@ Builds/                 local builds (gitignored)
 Model never depends on View, so training runs headless. The asmdefs enforce this.
 
 ## Credits
-Art: Kenney *Pixel Platformer* (CC0). Character controller based on Tarodev's *Ultimate 2D Controller* (MIT). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Training uses Unity ML-Agents (Apache-2.0).
+Art: Kenney *Pixel Platformer* (CC0). Sound: Kenney *Digital Audio*, *Impact Sounds*, *Interface Sounds*, *Music Jingles* (CC0). Music: *Chiptune Adventures* by Juhani Junkala and *Flowerbed Fields* by Zane Little Music (CC0). Character controller based on Tarodev's *Ultimate 2D Controller* (MIT). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Training uses Unity ML-Agents (Apache-2.0).

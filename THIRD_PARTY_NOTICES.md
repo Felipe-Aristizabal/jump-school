@@ -35,3 +35,21 @@ SOFTWARE.
 Source: https://kenney.nl/assets/pixel-platformer
 Used in: `Assets/_Project/Art/Kenney/PixelPlatformer/` (tiles, characters, backgrounds)
 License: Creative Commons Zero (CC0). No attribution required; credited here anyway. See `License.txt` in that folder.
+
+## Kenney audio: Digital Audio, Impact Sounds, Interface Sounds, Music Jingles (Kenney)
+
+Sources: https://kenney.nl/assets/digital-audio, https://kenney.nl/assets/impact-sounds, https://kenney.nl/assets/interface-sounds, https://kenney.nl/assets/music-jingles
+Used in: `Assets/_Project/Art/Kenney/Audio/` (a selection of each pack: jump, landing, footstep, death, respawn, UI and finish sounds)
+License: Creative Commons Zero (CC0). No attribution required; credited here anyway. See `License.txt` in each folder.
+
+## Chiptune Adventures (Juhani Junkala / SubspaceAudio)
+
+Source: https://opengameart.org/content/4-chiptunes-adventure
+Used in: `Assets/_Project/Art/Music/ChiptuneAdventures/` (Stage 1, Stage 2, Boss Fight)
+License: Creative Commons Zero (CC0). See `INFO.txt` in that folder.
+
+## Flowerbed Fields [Loop] (Zane Little Music)
+
+Source: https://opengameart.org/content/flowerbed-fields-loop
+Used in: `Assets/_Project/Art/Music/FlowerbedFields/` (menu music)
+License: Creative Commons Zero (CC0). See `License.txt` in that folder.

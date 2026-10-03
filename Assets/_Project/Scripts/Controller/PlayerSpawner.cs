@@ -55,7 +55,7 @@ namespace RLPlatform.Controller
             {
                 var player = Instantiate(_playerPrefab, spawn, Quaternion.identity);
                 player.name = name;
-                brains.Attach(brain, player, new BrainContext(session, episode, episode.Add(player.GetComponent<PlayerMotor>())));
+                brains.Attach(brain, player, new BrainContext(session, episode, episode.Add(player.GetComponent<PlayerMotor>(), brain)));
             }
             if (session.HumanPlayer) Spawn(BrainType.Human, "Player_Human");
             for (int i = 0; i < session.PlayerCount; i++) Spawn(session.PlayerBrain, "Player_" + i);

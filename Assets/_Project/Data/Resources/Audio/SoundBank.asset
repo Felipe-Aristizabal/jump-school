@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 870c530472b971846825c52a311bdad3, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: RLPlatform.View::RLPlatform.View.SoundBank
+  Jump:
+  - {fileID: 8300000, guid: c6f0fe58e84e4a744bb4bf598a237524, type: 3}
+  - {fileID: 8300000, guid: 25dd1b73416ef184b8bcd50872c61f28, type: 3}
+  - {fileID: 8300000, guid: 135e5103f3ac24247848f07209153902, type: 3}
+  Land:
+  - {fileID: 8300000, guid: 3d1d1d0b61d232641a7da8c37a24d61f, type: 3}
+  - {fileID: 8300000, guid: d6cdc99e09149e14d9891e55f4b7c163, type: 3}
+  - {fileID: 8300000, guid: 58f4c732b569adb4e80a28d95da09785, type: 3}
+  - {fileID: 8300000, guid: 2820865e4ec21c84d852deabaf8ad9b6, type: 3}
+  - {fileID: 8300000, guid: 1a03acf718e960c4bb11cbe618019010, type: 3}
+  Footstep:
+  - {fileID: 8300000, guid: 063d67c0de7946b41b20183c53ba9780, type: 3}
+  - {fileID: 8300000, guid: d64f882aa0638ea4a82f45d70f9fc5ad, type: 3}
+  - {fileID: 8300000, guid: 91d71019b2199a04b87bb2f607a120e5, type: 3}
+  - {fileID: 8300000, guid: 41631f2493f18014889c4eebef3c1342, type: 3}
+  - {fileID: 8300000, guid: 040005fdaa31b2948b4ccef21897ea4f, type: 3}
+  Death:
+  - {fileID: 8300000, guid: 85db2b41fafcba141bd8f0f2a272676c, type: 3}
+  - {fileID: 8300000, guid: f7f5ea1dbb127444aac7a6aadc8eb698, type: 3}
+  Respawn:
+  - {fileID: 8300000, guid: 70c498e60446e0749b81b7ad2e4b1470, type: 3}
+  - {fileID: 8300000, guid: 4e9e8d593324a05449b0f84e48d0294b, type: 3}
+  Finish:
+  - {fileID: 8300000, guid: 82da9e70b6397184986e59563373522c, type: 3}
+  - {fileID: 8300000, guid: 140b015d6532a6947b94f28b459a3d05, type: 3}
+  - {fileID: 8300000, guid: c381eb4bbd3005640a57ebd18ba9d1e4, type: 3}
+  - {fileID: 8300000, guid: 8c301a4016076e247b99c31241e27cfc, type: 3}
+  - {fileID: 8300000, guid: 3d5780ce05d1fc04bae08993cfed5cf5, type: 3}
+  UiMove:
+  - {fileID: 8300000, guid: a4f65f86d8f754c41a86817bbb240636, type: 3}
+  - {fileID: 8300000, guid: a4f3a8c6dd2405448ad8ae1b023e6de4, type: 3}
+  - {fileID: 8300000, guid: ca454d9497977aa4a83d1c9310c978b7, type: 3}
+  UiConfirm:
+  - {fileID: 8300000, guid: feb85e9d8fd5b4348bfe6bd067f5e49d, type: 3}
+  - {fileID: 8300000, guid: 1efd7c0ead44fda47b45d7e4ca8807b8, type: 3}
+  UiBack:
+  - {fileID: 8300000, guid: 59f0937d6afcf944c86211dbac60f911, type: 3}
+  - {fileID: 8300000, guid: 50242503034765546b7ffa2b27abf8f2, type: 3}
+  MenuMusic: {fileID: 8300000, guid: 0ebc7e0a991863e418f0178b908fae44, type: 3}
+  LevelMusic:
+  - {fileID: 8300000, guid: ae35b237315a2824b9f796741d580875, type: 3}
+  - {fileID: 8300000, guid: 972ce323a9b3e614e9f3f39869516583, type: 3}
+  VersusMusic: {fileID: 8300000, guid: 559b225a51274f748878b9a96932ebed, type: 3}

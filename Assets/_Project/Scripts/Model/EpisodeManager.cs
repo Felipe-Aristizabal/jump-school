@@ -34,6 +34,7 @@ namespace RLPlatform.Model
         public class Player
         {
             public PlayerMotor Motor;
+            public BrainType Brain; // who drives it: presentation (ghosts, camera) and per-brain stats
             public Rigidbody2D Body;
             public PlayerOutcome Outcome;
             public float Reward; // accumulated this episode; brains read deltas from here
@@ -43,6 +44,7 @@ namespace RLPlatform.Model
         public event Action<Player> PlayerResolved; // fired before the player goes inactive
         public event Action<EpisodeSummary> EpisodeEnded;
         public event Action<int> Resetting; // (next episode) before players respawn: the moment to swap the level
+        public event Action Respawned;      // after every player is back at the spawn, active
         public string LevelName;            // written into each EpisodeSummary
         public int Episode { get; private set; }
         public float Elapsed { get; private set; }
@@ -68,9 +70,9 @@ namespace RLPlatform.Model
             _exit = GameObject.FindWithTag("Finish").transform.position;
         }
 
-        public Player Add(PlayerMotor motor)
+        public Player Add(PlayerMotor motor, BrainType brain)
         {
-            var p = new Player { Motor = motor, Body = motor.GetComponent<Rigidbody2D>(), Distance = DistanceToExit(motor) };
+            var p = new Player { Motor = motor, Brain = brain, Body = motor.GetComponent<Rigidbody2D>(), Distance = DistanceToExit(motor) };
             _players.Add(p);
             return p;
         }
@@ -132,6 +134,7 @@ namespace RLPlatform.Model
                 p.Reward = 0;
                 p.Distance = DistanceToExit(p.Motor);
             }
+            Respawned?.Invoke();
         }
 
         // Contacts from the last physics step, so gadgets the Mastermind spawns later count by tag alone.

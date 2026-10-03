@@ -39,7 +39,7 @@ Training/.venv/Scripts/python Training/scripts/bench.py
 - **Eval runs** are their own mlagents runs, `results/<run>__<set>/`, initialized from the run's final checkpoint. They use port 5105, so you can evaluate while a training run (port 5005) is going.
 
 ## Throughput (2026-09-30)
-One headless instance with 16 players at `timeScale` 100: **~79k agent-steps/s** scripted, ~78k for RL agents without a trainer. That's the `timeScale` cap (16 × 50 Hz × 100), not the CPU's, so more players per env raises it. Under PPO training (4 envs × 16 agents, time scale 20) it runs about 2.8k decisions/s (one decision = 5 physics steps), so the Python side sets the pace.
+One headless instance with 16 players at `timeScale` 100: **~79k agent-steps/s** scripted, ~78k for RL agents without a trainer or model. **2026-10-02:** RL agents now run the stored policy (`PlayerPolicy_Gen_v1`) in-process, so `bench_rl` measures inference too: ~49k agent-steps/s. That's the `timeScale` cap (16 × 50 Hz × 100), not the CPU's, so more players per env raises it. Under PPO training (4 envs × 16 agents, time scale 20) it runs about 2.8k decisions/s (one decision = 5 physics steps), so the Python side sets the pace.
 
 ## Run log
 Newest first. Results come from `run_logs` `[episode]` lines, `eval.py` and TensorBoard.
