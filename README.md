@@ -26,7 +26,8 @@ A 2D platformer where reinforcement-learning agents learn to reach the exit whil
 | M1 | Trained agents play in the game without a trainer (policy picker), a human + N agents in one level, web build | ✅ |
 | M2 | Game feel: run/jump/fall animation with squash and stretch, dust, death and respawn bursts, screen shake, sound effects and music; agents racing a human are translucent ghosts | ✅ |
 | M3 | Title, mode select (Race / Watch / Versus locked / Lab), level select, HUD per mode, 3-2-1 start countdown with input locked, Race respawns and results, pause, Cinemachine follow camera, gamepad menus | ✅ |
-| v0.1 | First itch.io web release: Race + Watch | ⏳ |
+| v0.1 | First itch.io web release: Race + Watch (page text ready; upload pending) | ⏳ |
+| M4 | Content: generator with towers, stairs, overhangs and ceiling/wall/platform spikes; 6 new hand-made levels (Level_01–06); path-distance progress shaping; retrain overnight | 🔄 |
 
 ### Results so far
 Success rate = share of agent attempts that reach the exit. Held-out levels use seeds training never sees.
@@ -79,7 +80,7 @@ Race and Watch then ask for a level: any hand-made `Level_*`, or **Random level*
 | Speed, Seed | Simulation speed and random seed (0 = random each run) |
 | Level seed base, Level count | Pick generated levels by seed: count 0 = a fresh random level each episode; count N = cycle through seeds base … base+N−1 |
 | Time limit, Episodes | Per-episode limit in seconds; how many episodes before returning to the menu (0 = endless) |
-| Rewards | What the RL agents are paid: reaching the exit, dying, progress per unit, time |
+| Rewards | What the RL agents are paid: reaching the exit, dying, progress per unit, time. Progress is measured along the real route to the exit (`Progress: Path`, the checker's moves) or as a straight line (`Straight`, runs before M4) |
 
 3. **Controls:** arrows/WASD or the left stick to move, Space or gamepad **A** to jump, Esc / **Start** to pause. Menus work with mouse, keyboard (arrows, Enter, Esc) and gamepad (D-pad, A, B).
 
@@ -115,7 +116,9 @@ This runs the policy, without learning, on every `Training/sessions/eval_*.json`
 With the Editor closed: `Training/.venv/Scripts/python Training/scripts/build.py --tests` (27 PlayMode tests: episodes, brains, stored policies, a human joining agents, the View never changing the simulation, ghosts, URL sessions, the start countdown, Race respawns and placing, mode presets, generator, solvability checker, and a replay of the checker's moves in real physics). With the Editor open: **Window ▸ General ▸ Test Runner ▸ PlayMode ▸ Run All**.
 
 ### 6. Make a level by hand
-**File ▸ New Scene ▸ RL Level**, paint with the `Ground` and `Hazard` tiles (the ground picks its own edges), move `Spawn` and `Exit`, save as `Scenes/Levels/Level_NN.unity`, and add it to Build Settings. It then shows up in the Level dropdown.
+**File ▸ New Scene ▸ RL Level**, paint with the `Ground` and `Hazard` tiles (the ground picks its own edges; rotate a spike with the brush's rotate keys to hang it from a ceiling or mount it on a wall), move `Spawn` and `Exit`, save as `Scenes/Levels/Level_NN.unity`, and add it to Build Settings. It then shows up in the level select. Keep it inside the template's 40 × 22 frame so the Watch camera frames it.
+
+Hand-made levels so far: Level_00 (overhang over a pit), Level_01 First Steps, Level_02 The Tower, Level_03 Low Ceiling, Level_04 The Climb, Level_05 Teeth, Level_06 Gauntlet.
 
 ### Troubleshooting
 | Problem | Fix |

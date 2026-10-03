@@ -26,7 +26,10 @@ namespace RLPlatform.Model
         private float _time;
 
         private static PhysicsMaterial2D _frictionless;
-        private static PhysicsMaterial2D Frictionless => _frictionless ??= new PhysicsMaterial2D("Frictionless") { friction = 0, bounciness = 0 };
+        // Unity null check, not ??=: with domain reload off, the Editor keeps this static across play sessions after destroying
+        // the material, and ??= sees the destroyed object as alive (players then ran with default friction from the 2nd session on).
+        private static PhysicsMaterial2D Frictionless =>
+            _frictionless != null ? _frictionless : _frictionless = new PhysicsMaterial2D("Frictionless") { friction = 0, bounciness = 0 };
 
         private void Awake()
         {

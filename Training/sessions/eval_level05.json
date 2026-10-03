@@ -1,0 +1,2 @@
+{ "Level": "Level_05", "Levels": 0, "PlayerCount": 16, "PlayerBrain": 2, "EpisodeTimeLimit": 20, "MaxEpisodes": 20, "Seed": 1,
+  "ExitReward": 1.0, "DeathPenalty": -0.25, "ProgressWeight": 0.05, "TimePenalty": 0.001 }

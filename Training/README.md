@@ -35,7 +35,9 @@ Training/.venv/Scripts/python Training/scripts/bench.py
 - **Run ids:** `<behavior>_<network>[_<variant>]_s<seed>`. Paper runs need 5–10 seeds per condition and a **clean git tree**, since `manifest.json` records `dirty`.
 - **Each run folder** holds checkpoints, `Player.onnx` (the exported policy), `run_logs/Player-N.log` (Unity log per env, with `[session]` and `[episode]` lines), `train.log` and `manifest.json`.
 - **Sessions:** missing fields keep `SessionSettings` defaults. Enums are ints: `PlayerBrain` 0 Human, 1 ScriptedFSM, 2 RL; `Levels` 0 Scene, 1 Generated. The trainer config's `engine_settings.time_scale` overrides the session's `TimeScale`.
-- **Train/test split:** training draws generated level seeds from [0, 1,000,000); `eval_heldout.json` uses the fixed seeds 1,000,000–1,000,099, which training never sees. `eval_level00.json` is the hand-made level.
+- **Train/test split:** training draws generated level seeds from [0, 1,000,000); `eval_heldout.json` uses the fixed seeds 1,000,000–1,000,099, which training never sees. `eval_level00.json` … `eval_level06.json` are the hand-made levels, never trained on.
+- **Generator v2 (M4, 2026-10-02):** towers, stairs to plateaus, overhangs, ceiling/wall/platform spikes, spike pits. The held-out seeds now produce different levels than before M4, so pre-M4 eval numbers are not comparable with post-M4 ones; re-evaluate old policies on the new sets for a baseline.
+- **Progress shaping:** `SessionSettings.Progress` = `Path` (default from M4: distance along the checker's moves) or `Straight` (line to the exit, every run before M4).
 - **Eval runs** are their own mlagents runs, `results/<run>__<set>/`, initialized from the run's final checkpoint. They use port 5105, so you can evaluate while a training run (port 5005) is going.
 
 ## Throughput (2026-09-30)

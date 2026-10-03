@@ -45,6 +45,7 @@ namespace RLPlatform.Model
         public float DeathPenalty = -1f;
         public float ProgressWeight = 0.01f; // per unit of distance-to-exit gained
         public float TimePenalty = 0.001f;   // per second alive
+        public ProgressMetric Progress = ProgressMetric.Path; // Path: along the checker's moves (M4); Straight: line to the exit (runs before M4)
 
         // Mastermind (master plan §0 and §2.3), applied from roadmap phase 3
         public MastermindGoal MastermindGoal = MastermindGoal.Adversarial;

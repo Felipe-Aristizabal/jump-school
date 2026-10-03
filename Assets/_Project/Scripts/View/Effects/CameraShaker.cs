@@ -25,9 +25,7 @@ namespace RLPlatform.View
 
         private void LateUpdate()
         {
-            // Idle: never touch the transform. Rewriting it every frame (even unchanged) dropped CheckerFidelityTest from 94% to 84%
-            // agreement (its hand-stepped physics replays are sensitive to transform-change sync), so only write while shaking.
-            if (_left <= 0 && _offset == Vector3.zero) return;
+            if (_left <= 0 && _offset == Vector3.zero) return; // idle: leave the transform to whoever else moves the camera
             transform.localPosition -= _offset; // undo last frame's offset, so a follow script keeps owning the rest position
             _offset = Vector3.zero;
             if (_left <= 0) return;

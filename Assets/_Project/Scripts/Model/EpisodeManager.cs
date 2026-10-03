@@ -63,6 +63,7 @@ namespace RLPlatform.Model
         private readonly ContactFilter2D _anyContact = new ContactFilter2D().NoFilter(); // triggers included
         private SessionSettings _s;
         private Vector2 _spawn, _exit;
+        private IProgressMetric _progress;
         private int _agentSteps;
 
         private void Awake()
@@ -83,6 +84,22 @@ namespace RLPlatform.Model
         {
             _spawn = GameObject.FindWithTag("Respawn").transform.position;
             _exit = GameObject.FindWithTag("Finish").transform.position;
+            _progress = null; // the level may have changed: rebuilt on first use
+        }
+
+        /// <summary>The progress measure for the current level (SessionSettings.Progress). Path distance needs the tiles and the motor's stats.</summary>
+        private IProgressMetric Progress(PlayerMotor m)
+        {
+            if (_progress != null) return _progress;
+            var ground = GameObject.Find("Ground")?.GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            var hazards = GameObject.Find("Hazards")?.GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            if (_s.Progress == ProgressMetric.Path && ground != null && hazards != null && m.Stats != null)
+            {
+                var grid = LevelGrid.FromTilemaps(ground, hazards, _spawn, _exit);
+                var col = m.GetComponent<CapsuleCollider2D>();
+                return _progress = new PathProgress(grid.DistancesToExit(m.Stats), col.offset.y - col.size.y / 2);
+            }
+            return _progress = new StraightProgress(_exit);
         }
 
         public Player Add(PlayerMotor motor, BrainType brain)
@@ -112,7 +129,7 @@ namespace RLPlatform.Model
                 if (p.Outcome != PlayerOutcome.Active) continue;
                 _agentSteps++;
 
-                float d = DistanceToExit(p.Motor);
+                float d = DistanceToExit(p.Motor, p.Distance);
                 p.Reward += Rewards.Step(_s, p.Distance - d, dt);
                 p.Distance = d;
 
@@ -186,7 +203,6 @@ namespace RLPlatform.Model
             return false;
         }
 
-        // ponytail: straight-line distance; switch to path distance from the reachability checker when levels need detours.
-        private float DistanceToExit(PlayerMotor m) => Vector2.Distance(m.transform.position, _exit);
+        private float DistanceToExit(PlayerMotor m, float last = 0) => Progress(m).DistanceToExit(m.transform.position) ?? last;
     }
 }

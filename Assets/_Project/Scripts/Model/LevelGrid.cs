@@ -5,6 +5,9 @@ using UnityEngine.Tilemaps;
 
 namespace RLPlatform.Model
 {
+    /// <summary>Which way a spike tile points. Up = on the floor (the art's default), Down = hanging from a ceiling, Left/Right = on a wall.</summary>
+    public enum HazardFacing : byte { Up, Down, Left, Right }
+
     /// <summary>
     /// A level as tiles: what the generator produces, the Mastermind edits, and <see cref="Solvable"/> checks.
     /// Cell (x, y) covers world [x, x+1] x [y, y+1] (1 tile = 1 unit); <see cref="Origin"/> is the world cell of index (0, 0).
@@ -14,6 +17,7 @@ namespace RLPlatform.Model
         public readonly int Width, Height;
         public Vector2Int Origin;
         public readonly bool[,] Solid, Hazard;
+        public readonly HazardFacing[,] Facing; // per hazard cell; Up unless set
         public Vector2Int Spawn, Exit; // world cells: Spawn = the player's feet cell, Exit = the Exit object's cell (trigger spans it and the cell below)
 
         public LevelGrid(int width, int height, Vector2Int origin)
@@ -21,6 +25,23 @@ namespace RLPlatform.Model
             Width = width; Height = height; Origin = origin;
             Solid = new bool[width, height];
             Hazard = new bool[width, height];
+            Facing = new HazardFacing[width, height];
+        }
+
+        /// <summary>Places a spike pointing <paramref name="facing"/> at grid index (x, y).</summary>
+        public void SetHazard(int x, int y, HazardFacing facing = HazardFacing.Up)
+        {
+            Hazard[x, y] = true;
+            Facing[x, y] = facing;
+        }
+
+        // The spike art points up; the tilemap rotates it per cell (z degrees, counter-clockwise).
+        public static float Angle(HazardFacing f) => f switch { HazardFacing.Down => 180, HazardFacing.Left => 90, HazardFacing.Right => 270, _ => 0 };
+
+        public static HazardFacing FacingFromAngle(float degrees)
+        {
+            int a = ((Mathf.RoundToInt(degrees / 90f) % 4) + 4) % 4;
+            return a switch { 1 => HazardFacing.Left, 2 => HazardFacing.Down, 3 => HazardFacing.Right, _ => HazardFacing.Up };
         }
 
         public bool IsSolid(int x, int y) => !InBounds(x, y) ? y >= Origin.y : Solid[x - Origin.x, y - Origin.y]; // walls/ceiling outside, open below (falls are deaths)
@@ -35,14 +56,14 @@ namespace RLPlatform.Model
             foreach (var c in b.allPositionsWithin)
             {
                 g.Solid[c.x - b.xMin, c.y - b.yMin] = ground.HasTile(c);
-                g.Hazard[c.x - b.xMin, c.y - b.yMin] = hazards.HasTile(c);
+                if (hazards.HasTile(c)) g.SetHazard(c.x - b.xMin, c.y - b.yMin, FacingFromAngle(hazards.GetTransformMatrix(c).rotation.eulerAngles.z));
             }
             g.Spawn = (Vector2Int)ground.WorldToCell(spawn);
             g.Exit = (Vector2Int)ground.WorldToCell(exit);
             return g;
         }
 
-        /// <summary>ASCII, top row first: '#' solid, '^' hazard, 'S' spawn, 'E' exit, anything else empty. Bottom row sits at <paramref name="originY"/>.</summary>
+        /// <summary>ASCII, top row first: '#' solid, spikes '^' (up) 'v' (down) '<' '>' (on walls), 'S' spawn, 'E' exit, anything else empty. Bottom row sits at <paramref name="originY"/>.</summary>
         public static LevelGrid Parse(string[] rows, int originX = 0, int originY = 0)
         {
             var g = new LevelGrid(rows[0].Length, rows.Length, new Vector2Int(originX, originY));
@@ -52,12 +73,15 @@ namespace RLPlatform.Model
                 int y = rows.Length - 1 - r;
                 char ch = rows[r][x];
                 g.Solid[x, y] = ch == '#';
-                g.Hazard[x, y] = ch == '^';
+                int f = HazardChars.IndexOf(ch);
+                if (f >= 0) g.SetHazard(x, y, (HazardFacing)f);
                 if (ch == 'S') g.Spawn = new Vector2Int(originX + x, originY + y);
                 if (ch == 'E') g.Exit = new Vector2Int(originX + x, originY + y);
             }
             return g;
         }
+
+        private const string HazardChars = "^v<>"; // indexed by HazardFacing
 
         public override string ToString()
         {
@@ -67,7 +91,7 @@ namespace RLPlatform.Model
                 for (int x = 0; x < Width; x++)
                 {
                     var c = new Vector2Int(Origin.x + x, Origin.y + y);
-                    sb.Append(c == Spawn ? 'S' : c == Exit ? 'E' : Hazard[x, y] ? '^' : Solid[x, y] ? '#' : '.');
+                    sb.Append(c == Spawn ? 'S' : c == Exit ? 'E' : Hazard[x, y] ? HazardChars[(int)Facing[x, y]] : Solid[x, y] ? '#' : '.');
                 }
                 sb.Append('\n');
             }
@@ -88,6 +112,14 @@ namespace RLPlatform.Model
             }
             ground.SetTilesBlock(bounds, groundTiles);
             hazards.SetTilesBlock(bounds, hazardTiles);
+            for (int y = 0; y < Height; y++)
+            for (int x = 0; x < Width; x++)
+            {
+                if (!Hazard[x, y]) continue;
+                var cell = new Vector3Int(Origin.x + x, Origin.y + y, 0);
+                hazards.SetTileFlags(cell, TileFlags.None); // tiles lock their transform by default
+                hazards.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, Angle(Facing[x, y]))));
+            }
             foreach (var map in new[] { ground, hazards })
             {
                 if (map.TryGetComponent(out TilemapCollider2D tc)) tc.ProcessTilemapChanges();
@@ -125,6 +157,63 @@ namespace RLPlatform.Model
                 }
             }
             return false;
+        }
+
+        /// <summary>
+        /// Cost-to-exit for every standing cell reachable from Spawn, along the same simulated moves <see cref="Solvable"/> searches:
+        /// each move costs the tiles it covers (|dx| + |dy|), cheapest route wins (Dijkstra over the reversed move graph).
+        /// Cells that can't reach the exit are left out. Progress shaping uses it so detours and climbs pay as progress.
+        /// </summary>
+        public Dictionary<Vector2Int, float> DistancesToExit(PlayerMotorStats stats)
+        {
+            var incoming = new Dictionary<Vector2Int, List<(Vector2Int from, float cost)>>();
+            var dist = new Dictionary<Vector2Int, float>();
+            var frontier = new SortedSet<(float d, int x, int y)>();
+            var seen = new HashSet<Vector2Int> { Spawn };
+            var queue = new Queue<Vector2Int>();
+            queue.Enqueue(Spawn);
+            while (queue.Count > 0)
+            {
+                var cell = queue.Dequeue();
+                foreach (var dir in Dirs)
+                foreach (var run in Runs)
+                {
+                    if (run && !Standable(cell.x - dir, cell.y)) continue;
+                    foreach (var (hold, steer) in Moves)
+                    {
+                        var r = Simulate(stats, cell, dir, run, hold, steer);
+                        if (r.Exit) Relax(cell, Mathf.Abs(Exit.x - cell.x) + Mathf.Abs(Exit.y - cell.y));
+                        else if (r.Landed is { } next && next != cell)
+                        {
+                            if (!incoming.TryGetValue(next, out var list)) incoming[next] = list = new List<(Vector2Int, float)>();
+                            list.Add((cell, Mathf.Abs(next.x - cell.x) + Mathf.Abs(next.y - cell.y)));
+                            if (seen.Add(next)) queue.Enqueue(next);
+                        }
+                    }
+                }
+            }
+
+            var done = new HashSet<Vector2Int>();
+            while (frontier.Count > 0)
+            {
+                var (d, x, y) = frontier.Min;
+                frontier.Remove(frontier.Min);
+                var cell = new Vector2Int(x, y);
+                if (!done.Add(cell) || !incoming.TryGetValue(cell, out var sources)) continue;
+                foreach (var (from, cost) in sources) Relax(from, d + cost);
+            }
+            return dist;
+
+            void Relax(Vector2Int cell, float d)
+            {
+                if (dist.TryGetValue(cell, out var old))
+                {
+                    if (old <= d) return;
+                    frontier.Remove((old, cell.x, cell.y));
+                }
+                dist[cell] = d;
+                frontier.Add((d, cell.x, cell.y));
+            }
         }
 
         private static readonly int[] Dirs = { -1, 1 };
@@ -225,8 +314,21 @@ namespace RLPlatform.Model
             int y0 = Mathf.FloorToInt(feetY + Eps), y1 = Mathf.FloorToInt(feetY + BodyHeight - Eps);
             for (int x = x0; x <= x1; x++)
             for (int y = y0; y <= y1; y++)
-                if (solid ? IsSolid(x, y) : IsHazard(x, y) && feetY < y + HazardHeight) return true;
+                if (solid ? IsSolid(x, y) : IsHazard(x, y) && HitsSpike(x, y, cx, feetY)) return true;
             return false;
+        }
+
+        // The spike's collider fills HazardHeight of its cell on the side it's mounted on (measured for Up; rotated for the others).
+        private bool HitsSpike(int x, int y, float cx, float feetY)
+        {
+            float left = cx - HalfWidth, right = cx + HalfWidth, bottom = feetY, top = feetY + BodyHeight;
+            return Facing[x - Origin.x, y - Origin.y] switch
+            {
+                HazardFacing.Down => top > y + 1 - HazardHeight,
+                HazardFacing.Right => left < x + HazardHeight,
+                HazardFacing.Left => right > x + 1 - HazardHeight,
+                _ => bottom < y + HazardHeight,
+            };
         }
 
         // The Exit's 1x2 trigger is centered on the bottom edge of its cell: cells Exit and Exit - 1 in y.
