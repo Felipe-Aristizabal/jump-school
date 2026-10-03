@@ -69,7 +69,11 @@ namespace RLPlatform.Controller.Brains
 
         public RLBrain(IPolicySource policies) => _policies = policies;
 
-        public void Attach(GameObject player, in BrainContext context) =>
-            PlayerAgent.AddTo(player, context.Episode, context.Record, _policies.Find(context.Session.Policy));
+        public void Attach(GameObject player, in BrainContext context)
+        {
+            var s = context.Session;
+            string policy = context.Record.Team == Team.Antagonist ? s.AntagonistPolicy : s.Policy;
+            PlayerAgent.AddTo(player, context.Episode, context.Record, _policies.Find(policy));
+        }
     }
 }

@@ -31,8 +31,8 @@ namespace RLPlatform.Controller
             _ground = GameObject.Find("Ground").GetComponent<Tilemap>();
             _hazards = GameObject.Find("Hazards").GetComponent<Tilemap>();
             // ponytail: the template level's own tiles are the palette, so no asset wiring; every level is painted from the template.
-            _groundTile = FirstTile(_ground);
-            _hazardTile = FirstTile(_hazards);
+            _groundTile = LevelGrid.FirstTile(_ground);
+            _hazardTile = LevelGrid.FirstTile(_hazards);
             _spawn = GameObject.FindWithTag("Respawn").transform;
             _exit = GameObject.FindWithTag("Finish").transform;
             var authored = LevelGrid.FromTilemaps(_ground, _hazards, _spawn.position, _exit.position);
@@ -43,17 +43,13 @@ namespace RLPlatform.Controller
         {
             int seed = _s.LevelCount > 0 ? _s.LevelSeedBase + episode % _s.LevelCount : _s.LevelSeedBase + _rng.Next(SeedRange);
             var level = LevelGenerator.Generate(seed, _s.Difficulty, _frame, _stats);
+            // Same seed, same flip: the mirror decision comes from the level seed, so evaluation sets stay fixed.
+            bool mirrored = _s.MirrorChance > 0 && new System.Random(seed ^ 0x5bd1e995).NextDouble() < _s.MirrorChance;
+            if (mirrored) level = level.Mirrored();
             level.Paint(_ground, _hazards, _groundTile, _hazardTile);
             _spawn.position = new Vector3(level.Spawn.x + 0.5f, level.Spawn.y + 0.7f); // body center just above the floor
             _exit.position = new Vector3(level.Exit.x + 0.5f, level.Exit.y);             // its 1x2 trigger stands on the floor
-            Name = "gen:" + seed;
-        }
-
-        private static TileBase FirstTile(Tilemap map)
-        {
-            foreach (var c in map.cellBounds.allPositionsWithin)
-                if (map.GetTile(c) is { } t) return t;
-            throw new MissingReferenceException($"{map.name} has no tiles to reuse as the generated level's palette");
+            Name = "gen:" + seed + (mirrored ? "m" : "");
         }
     }
 }

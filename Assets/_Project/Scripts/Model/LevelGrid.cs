@@ -28,6 +28,45 @@ namespace RLPlatform.Model
             Facing = new HazardFacing[width, height];
         }
 
+        /// <summary>The level's own tiles are the palette: the first ground / spike tile painted in the scene.</summary>
+        public static TileBase FirstTile(Tilemap map)
+        {
+            foreach (var c in map.cellBounds.allPositionsWithin)
+                if (map.GetTile(c) is { } t) return t;
+            throw new MissingReferenceException($"{map.name} has no tiles to reuse as the palette for generated levels and edits");
+        }
+
+        /// <summary>
+        /// The level flipped left-right inside the same frame: spawn and exit swap sides, wall spikes swap facing.
+        /// Physics and the checker are symmetric, so a mirrored solvable level is solvable.
+        /// </summary>
+        public LevelGrid Mirrored()
+        {
+            var g = new LevelGrid(Width, Height, Origin);
+            for (int x = 0; x < Width; x++)
+            for (int y = 0; y < Height; y++)
+            {
+                int mx = Width - 1 - x;
+                g.Solid[mx, y] = Solid[x, y];
+                if (!Hazard[x, y]) continue;
+                var f = Facing[x, y];
+                g.SetHazard(mx, y, f == HazardFacing.Left ? HazardFacing.Right : f == HazardFacing.Right ? HazardFacing.Left : f);
+            }
+            Vector2Int Flip(Vector2Int c) => new(Origin.x + Width - 1 - (c.x - Origin.x), c.y);
+            g.Spawn = Flip(Spawn);
+            g.Exit = Flip(Exit);
+            return g;
+        }
+
+        public LevelGrid Clone()
+        {
+            var g = new LevelGrid(Width, Height, Origin) { Spawn = Spawn, Exit = Exit };
+            System.Array.Copy(Solid, g.Solid, Solid.Length);
+            System.Array.Copy(Hazard, g.Hazard, Hazard.Length);
+            System.Array.Copy(Facing, g.Facing, Facing.Length);
+            return g;
+        }
+
         /// <summary>Places a spike pointing <paramref name="facing"/> at grid index (x, y).</summary>
         public void SetHazard(int x, int y, HazardFacing facing = HazardFacing.Up)
         {
@@ -99,21 +138,32 @@ namespace RLPlatform.Model
         }
 
         /// <summary>Writes the grid into the scene's tilemaps and rebuilds their colliders now, so the next physics step sees the new level.</summary>
-        public void Paint(Tilemap ground, Tilemap hazards, TileBase groundTile, TileBase hazardTile)
+        public void Paint(Tilemap ground, Tilemap hazards, TileBase groundTile, TileBase hazardTile) =>
+            Paint(ground, hazards, groundTile, hazardTile, new RectInt(0, 0, Width, Height));
+
+        /// <summary>Repaints only <paramref name="area"/> (grid indices, grown by one tile so the ground's rule tiles re-pick their edges).</summary>
+        public void Paint(Tilemap ground, Tilemap hazards, TileBase groundTile, TileBase hazardTile, RectInt area)
         {
-            var bounds = new BoundsInt(Origin.x, Origin.y, 0, Width, Height, 1);
-            var groundTiles = new TileBase[Width * Height];
-            var hazardTiles = new TileBase[Width * Height];
-            for (int y = 0; y < Height; y++)
-            for (int x = 0; x < Width; x++)
+            int x0 = Mathf.Max(0, area.xMin - 1), y0 = Mathf.Max(0, area.yMin - 1);
+            int x1 = Mathf.Min(Width, area.xMax + 1), y1 = Mathf.Min(Height, area.yMax + 1);
+            PaintBlock(ground, hazards, groundTile, hazardTile, x0, y0, x1 - x0, y1 - y0);
+        }
+
+        private void PaintBlock(Tilemap ground, Tilemap hazards, TileBase groundTile, TileBase hazardTile, int bx, int by, int bw, int bh)
+        {
+            var bounds = new BoundsInt(Origin.x + bx, Origin.y + by, 0, bw, bh, 1);
+            var groundTiles = new TileBase[bw * bh];
+            var hazardTiles = new TileBase[bw * bh];
+            for (int y = 0; y < bh; y++)
+            for (int x = 0; x < bw; x++)
             {
-                groundTiles[x + y * Width] = Solid[x, y] ? groundTile : null;
-                hazardTiles[x + y * Width] = Hazard[x, y] ? hazardTile : null;
+                groundTiles[x + y * bw] = Solid[bx + x, by + y] ? groundTile : null;
+                hazardTiles[x + y * bw] = Hazard[bx + x, by + y] ? hazardTile : null;
             }
             ground.SetTilesBlock(bounds, groundTiles);
             hazards.SetTilesBlock(bounds, hazardTiles);
-            for (int y = 0; y < Height; y++)
-            for (int x = 0; x < Width; x++)
+            for (int y = by; y < by + bh; y++)
+            for (int x = bx; x < bx + bw; x++)
             {
                 if (!Hazard[x, y]) continue;
                 var cell = new Vector3Int(Origin.x + x, Origin.y + y, 0);

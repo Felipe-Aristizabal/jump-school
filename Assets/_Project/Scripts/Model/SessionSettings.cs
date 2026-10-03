@@ -5,9 +5,9 @@ using UnityEngine;
 namespace RLPlatform.Model
 {
     public enum BrainType { Human, ScriptedFSM, RL } // RL: ML-Agents policy; the network (MLP, FlyBrain) is chosen in the trainer config
-    public enum MastermindMode { Off, Scripted, FlyBrainRL }
-    public enum MastermindGoal { Adversarial, Cooperative }
+    public enum MastermindMode { Off, Scripted, RL } // RL: the regret-trained level editor (M5); FlyBrain variants come later via the trainer config
     public enum LevelSource { Scene, Generated }
+    public enum VersusDifficulty { Easy, Normal, Hard }
 
     /// <summary>
     /// One play/training session: edited by the Play Setup screen, read by the level on load.
@@ -33,6 +33,7 @@ namespace RLPlatform.Model
         public float Difficulty = 0.5f; // generator: 0 easy .. 1 hard
         public int LevelSeedBase;       // training uses [0, 1e6); held-out evaluation sets start at 1,000,000
         public int LevelCount;          // 0 = a fresh random level seed every episode; N = cycle LevelSeedBase .. +N-1
+        public float MirrorChance;      // generated levels: chance to flip left-right (exit on the left), so agents learn both directions
 
         // Simulation
         public float TimeScale = 1f;      // menu/scripted sessions; under the ML-Agents trainer its --time-scale wins
@@ -47,10 +48,15 @@ namespace RLPlatform.Model
         public float TimePenalty = 0.001f;   // per second alive
         public ProgressMetric Progress = ProgressMetric.Path; // Path: along the checker's moves (M4); Straight: line to the exit (runs before M4)
 
-        // Mastermind (master plan §0 and §2.3), applied from roadmap phase 3
-        public MastermindGoal MastermindGoal = MastermindGoal.Adversarial;
-        public float MastermindInterval = 2f; // seconds between decisions
-        public int MaxGadgets = 5;            // per episode
+        // Mastermind (M5): edits the level during the episode; reward = antagonist return − protagonist return (regret, PAIRED-style).
+        // With it on, the PlayerCount agents split in half: Protagonist and Antagonist behaviors. The human (Versus) is a protagonist.
+        public float MastermindInterval = 2f;   // seconds between decisions
+        public int MaxGadgets = 5;              // edits per episode
+        public float MastermindTelegraph = 1f;  // seconds an edit is shown before the tiles change
+        public int MastermindMinDistance = 3;   // no edit within this many tiles of a player
+        public string AntagonistPolicy = "AntagonistPolicy_v1"; // catalog ids for running without a trainer (Versus)
+        public string MastermindPolicy = "MastermindPolicy_v1";
+        public VersusDifficulty VersusDifficulty = VersusDifficulty.Normal; // Versus: edit budget and warning time (VersusMode)
 
         private const string PrefsKey = "RLPlatform.Session";
         private static SessionSettings _current;

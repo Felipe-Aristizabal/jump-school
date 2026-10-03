@@ -28,6 +28,7 @@ A 2D platformer where reinforcement-learning agents learn to reach the exit whil
 | M3 | Title, mode select (Race / Watch / Versus locked / Lab), level select, HUD per mode, 3-2-1 start countdown with input locked, Race respawns and results, pause, Cinemachine follow camera, gamepad menus | ✅ |
 | v0.1 | First itch.io web release: Race + Watch (page text ready; upload pending) | ⏳ |
 | M4 | Content: generator with towers, stairs, overhangs and ceiling/wall/platform spikes; 6 new hand-made levels (Level_01–06); path-distance progress shaping; retrain overnight | 🔄 |
+| M5 | Mastermind: edits the level mid-episode (telegraphed, never near a player, always solvable), regret reward, protagonist/antagonist teams; mirrored levels + switchbacks so players go both ways; Versus mode (unlocks when a Mastermind policy is installed) | 🔄 |
 
 ### Results so far
 Success rate = share of agent attempts that reach the exit. Held-out levels use seeds training never sees.
@@ -60,7 +61,7 @@ Clone, then open the folder in Unity Hub (**Add ▸ Add project from disk**). Th
 |---|---|
 | **Race** | You against 5 trained agents (translucent ghosts) on the level you pick. A 3-2-1-GO countdown locks everyone's input first, so nobody gets a head start. Dying sends you back to the start (deaths count); the results screen shows your time, deaths and place |
 | **Watch** | 8 trained agents play episode after episode; the HUD shows the episode, agents home and the running success rate |
-| **Versus** | Locked until the Mastermind ships (you against an AI that edits the level) |
+| **Versus** | You against the Mastermind, an AI that edits the level while you play: a blinking warning, then the tiles change (never next to you, never making the level impossible). Two antagonist agents race as ghosts. Difficulty sets its edit budget and warning time. Unlocks once `MastermindPolicy_v1` is installed (see `Training/README.md`) |
 | **Lab** | Every knob by hand (the research setup, below) |
 
 Race and Watch then ask for a level: any hand-made `Level_*`, or **Random level** (a new generated level, with a difficulty slider). In a level: **Esc** / gamepad **Start** pauses (Resume, Restart, Main menu). Settings has *Show FPS in levels*.

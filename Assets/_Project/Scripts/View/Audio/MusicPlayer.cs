@@ -1,3 +1,4 @@
+using RLPlatform.Model;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -54,6 +55,7 @@ namespace RLPlatform.View
         {
             if (Override != null) return Override;
             if (scene.name == "MainMenu") return bank.MenuMusic;
+            if (SessionSettings.Current.Mode == GameMode.Versus && bank.VersusMusic != null) return bank.VersusMusic;
             if (bank.LevelMusic == null || bank.LevelMusic.Length == 0) return null;
             // Stable per level, so replaying a level keeps its tune.
             return bank.LevelMusic[(scene.name.GetHashCode() & int.MaxValue) % bank.LevelMusic.Length];

@@ -34,7 +34,6 @@ namespace RLPlatform.View
 
         private const int SortingOrder = 20; // above players (10)
         private static PixelBurst _instance;
-        private static Sprite _pixel;
         private readonly List<Particle> _live = new();
         private readonly Stack<SpriteRenderer> _free = new();
         // Own stream: drawing from UnityEngine.Random would shift the seeded game randomness and break run reproducibility.
@@ -73,16 +72,9 @@ namespace RLPlatform.View
 
         private SpriteRenderer CreateRenderer()
         {
-            if (_pixel == null)
-            {
-                var tex = new Texture2D(1, 1) { filterMode = FilterMode.Point };
-                tex.SetPixel(0, 0, Color.white);
-                tex.Apply();
-                _pixel = Sprite.Create(tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1); // 1 unit; scaled per burst
-            }
             var r = new GameObject("Pixel").AddComponent<SpriteRenderer>();
             r.transform.SetParent(transform, false);
-            r.sprite = _pixel;
+            r.sprite = PixelSprite.White;
             r.sortingOrder = SortingOrder;
             return r;
         }

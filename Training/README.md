@@ -16,6 +16,7 @@ Training/
     eval.py            evaluate a run on fixed sets (sessions/eval_*.json): no learning, writes results/<run>/eval_<set>[suffix].json (--suffix keeps older results)
     bench.py           headless throughput from the build's [perf] line
     progress.py        a running (or finished) run at a glance: latest checkpoint, recent success / death / timeout, mean reward
+    install_policy.py  copy a run's final <behavior>.onnx into the game (Data/Resources/Policies/<id>.onnx)
     _common.py         shared paths (repo root, Unity editor, build path)
   config/              trainer YAMLs (network, PPO hyperparameters, env count, time scale)
   sessions/            -session JSONs for the build: level, players, brain, rewards, episode limits
@@ -40,6 +41,26 @@ Training/.venv/Scripts/python Training/scripts/bench.py
 - **Generator v2 (M4, 2026-10-02):** towers, stairs to plateaus, overhangs, ceiling/wall/platform spikes, spike pits. The held-out seeds now produce different levels than before M4, so pre-M4 eval numbers are not comparable with post-M4 ones; re-evaluate old policies on the new sets for a baseline.
 - **Progress shaping:** `SessionSettings.Progress` = `Path` (default from M4: distance along the checker's moves) or `Straight` (line to the exit, every run before M4).
 - **Eval runs** are their own mlagents runs, `results/<run>__<set>/`, initialized from the run's final checkpoint. They use port 5105, so you can evaluate while a training run (port 5005) is going.
+
+## Mastermind (M5): regret training
+Three behaviors share the same episodes: `Protagonist` and `Antagonist` (8 players each, the usual player network) and `Mastermind`
+(one level editor per env). Every `MastermindInterval` s the Mastermind picks a 2×2 cell and an edit (place/remove ground or spikes).
+`LevelEditor` accepts it only if the budget allows, it's not near the spawn, exit or a player, and the level stays `Solvable`; it is
+shown for `MastermindTelegraph` s, re-checked, then painted. Mastermind reward per episode = mean antagonist return − mean protagonist
+return (`Regret.Of`). The same rules run in Versus, so the trained Mastermind behaves there as it trained.
+
+```bash
+# 0. Players that go both ways first (the Mastermind starts from them): player_mlp256_mirror_s1, see config/player_ppo_mirror.yaml
+Training/.venv/Scripts/python Training/scripts/build.py --tests                                   # Editor closed
+Training/.venv/Scripts/python Training/scripts/train.py Training/config/mastermind_paired.yaml --run-id mastermind_paired_s1 --seed 1
+Training/.venv/Scripts/python Training/scripts/progress.py mastermind_paired_s1                   # any time
+Training/.venv/Scripts/tensorboard --logdir Training/results                                     # Mastermind/Environment/Cumulative Reward = regret
+Training/.venv/Scripts/python Training/scripts/install_policy.py mastermind_paired_s1 Mastermind MastermindPolicy_v1
+Training/.venv/Scripts/python Training/scripts/install_policy.py mastermind_paired_s1 Antagonist AntagonistPolicy_v1
+```
+Installing `MastermindPolicy_v1` unlocks **Versus** in the menu. Does the regret signal learn? Watch the Mastermind's cumulative reward:
+it should rise above 0 and stay there while both player teams keep high success (a Mastermind that just wrecks levels can't, since every
+edit keeps the level solvable for the antagonists too).
 
 ## Throughput (2026-09-30)
 One headless instance with 16 players at `timeScale` 100: **~79k agent-steps/s** scripted, ~78k for RL agents without a trainer or model. **2026-10-02:** RL agents now run the stored policy (`PlayerPolicy_Gen_v1`) in-process, so `bench_rl` measures inference too: ~49k agent-steps/s. That's the `timeScale` cap (16 × 50 Hz × 100), not the CPU's, so more players per env raises it. Under PPO training (4 envs × 16 agents, time scale 20) it runs about 2.8k decisions/s (one decision = 5 physics steps), so the Python side sets the pace.

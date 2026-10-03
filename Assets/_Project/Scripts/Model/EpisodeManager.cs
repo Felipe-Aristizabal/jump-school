@@ -5,6 +5,8 @@ using UnityEngine;
 namespace RLPlatform.Model
 {
     public enum PlayerOutcome { Active, Finished, Dead, TimedOut }
+    /// <summary>Mastermind sessions split players in two (PAIRED): its reward is the antagonists' return minus the protagonists'.</summary>
+    public enum Team { None, Protagonist, Antagonist }
 
     public static class Rewards
     {
@@ -35,6 +37,7 @@ namespace RLPlatform.Model
         {
             public PlayerMotor Motor;
             public BrainType Brain; // who drives it: presentation (ghosts, camera) and per-brain stats
+            public Team Team;
             public Rigidbody2D Body;
             public PlayerOutcome Outcome;
             public float Reward; // accumulated this episode; brains read deltas from here
@@ -202,6 +205,9 @@ namespace RLPlatform.Model
             foreach (var c in _contacts) if (c.CompareTag(tag)) return true;
             return false;
         }
+
+        /// <summary>The tiles changed mid-episode (a Mastermind edit): progress distances are rebuilt on next use.</summary>
+        public void LevelChanged() => _progress = null;
 
         private float DistanceToExit(PlayerMotor m, float last = 0) => Progress(m).DistanceToExit(m.transform.position) ?? last;
     }

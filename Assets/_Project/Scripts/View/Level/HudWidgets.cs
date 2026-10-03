@@ -92,6 +92,18 @@ namespace RLPlatform.View
             c.AttemptsDone == 0 ? "-" : $"{100f * c.FinishesDone / c.AttemptsDone:0}%";
     }
 
+    /// <summary>Versus: how many edits the Mastermind still has this run.</summary>
+    public sealed class EditsLeftWidget : HudStat
+    {
+        private LevelEditHost _host;
+        public EditsLeftWidget() : base("EDITS LEFT") { }
+        protected override string Value(HudContext c)
+        {
+            if (_host == null) _host = Object.FindAnyObjectByType<LevelEditHost>();
+            return _host != null ? _host.Editor.Remaining.ToString() : "-";
+        }
+    }
+
     public sealed class FpsWidget : HudStat
     {
         private float _smoothed = 60;
@@ -110,7 +122,8 @@ namespace RLPlatform.View
         {
             var widgets = mode switch
             {
-                GameMode.Race or GameMode.Versus => new IHudWidget[] { new LevelWidget(), new TimeWidget(), new DeathsWidget(), new AgentsHomeWidget() },
+                GameMode.Race => new IHudWidget[] { new LevelWidget(), new TimeWidget(), new DeathsWidget(), new AgentsHomeWidget() },
+                GameMode.Versus => new IHudWidget[] { new LevelWidget(), new TimeWidget(), new DeathsWidget(), new EditsLeftWidget() },
                 _ /* Watch, Lab */ => new IHudWidget[] { new LevelWidget(), new EpisodeWidget(), new TimeWidget(), new AgentsHomeWidget(), new SuccessRateWidget() },
             };
             return showFps ? widgets.Append(new FpsWidget()) : widgets;

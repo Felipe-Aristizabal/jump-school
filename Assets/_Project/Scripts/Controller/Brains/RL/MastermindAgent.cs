@@ -1,0 +1,127 @@
+using RLPlatform.Model;
+using Unity.InferenceEngine;
+using Unity.MLAgents;
+using Unity.MLAgents.Actuators;
+using Unity.MLAgents.Policies;
+using Unity.MLAgents.Sensors;
+using UnityEngine;
+
+namespace RLPlatform.Controller.Brains
+{
+    /// <summary>
+    /// The Mastermind (ML-Agents behavior "Mastermind"): every SessionSettings.MastermindInterval seconds it picks a coarse cell
+    /// and an edit (place/remove a block or spikes) for the <see cref="LevelEditor"/>, which enforces the budget, fairness and
+    /// solvability rules. Reward, once per episode: <see cref="Regret.Of"/> (antagonists' return − protagonists').
+    /// Observations: per coarse cell the share of ground and spikes and where each team is, plus time, budget and team progress.
+    /// </summary>
+    public class MastermindAgent : Agent
+    {
+        public const string Behavior = "Mastermind";
+        private const float RejectedPenalty = 0.01f; // nudges it toward edits the rules accept
+
+        private EpisodeManager _episode;
+        private LevelEditHost _host;
+        private float _nextDecision;
+        private int _cw, _ch;
+
+        private LevelEditor Editor => _host.Editor;
+
+        public static void AddTo(GameObject go, EpisodeManager episode, LevelEditHost host, ModelAsset policy)
+        {
+            var editor = host.Editor;
+            var bp = go.AddComponent<BehaviorParameters>();
+            bp.BehaviorName = Behavior;
+            bp.Model = policy; // no model and no trainer: the heuristic, which never edits
+            bp.BrainParameters.VectorObservationSize = ObservationSize(editor.CoarseWidth, editor.CoarseHeight);
+            bp.BrainParameters.ActionSpec = ActionSpec.MakeDiscrete(editor.CoarseWidth, editor.CoarseHeight, 5); // x, y, EditKind
+
+            var agent = go.AddComponent<MastermindAgent>();
+            agent._episode = episode;
+            agent._host = host;
+            agent._cw = editor.CoarseWidth;
+            agent._ch = editor.CoarseHeight;
+            episode.EpisodeEnded += agent.OnEpisodeEnded;
+        }
+
+        public static int ObservationSize(int coarseWidth, int coarseHeight) => coarseWidth * coarseHeight * 4 + 5;
+
+        public override void OnEpisodeBegin() => _nextDecision = SessionSettings.Current.MastermindInterval;
+
+        private void FixedUpdate()
+        {
+            if (_episode == null || _episode.CountingDown || _episode.Elapsed < _nextDecision) return;
+            _nextDecision = _episode.Elapsed + SessionSettings.Current.MastermindInterval;
+            RequestDecision();
+        }
+
+        public override void CollectObservations(VectorSensor sensor)
+        {
+            var g = Editor.Grid;
+            int cell = Editor.Rules.CoarseCell;
+            var pro = new float[_cw, _ch];
+            var anta = new float[_cw, _ch];
+            int nPro = 0, nAnta = 0, proHome = 0, antaHome = 0;
+            foreach (var p in _episode.Players)
+            {
+                if (p.Team == Team.Protagonist) { nPro++; if (p.Outcome == PlayerOutcome.Finished) proHome++; }
+                if (p.Team == Team.Antagonist) { nAnta++; if (p.Outcome == PlayerOutcome.Finished) antaHome++; }
+                if (p.Outcome != PlayerOutcome.Active) continue;
+                var c = Vector2Int.FloorToInt((Vector2)p.Motor.transform.position) - g.Origin;
+                int cx = Mathf.Clamp(c.x / cell, 0, _cw - 1), cy = Mathf.Clamp(c.y / cell, 0, _ch - 1);
+                if (p.Team == Team.Protagonist) pro[cx, cy] += 1;
+                else if (p.Team == Team.Antagonist) anta[cx, cy] += 1;
+            }
+
+            for (int cy = 0; cy < _ch; cy++)
+            for (int cx = 0; cx < _cw; cx++)
+            {
+                int solid = 0, hazard = 0, n = 0;
+                for (int x = cx * cell; x < Mathf.Min(g.Width, (cx + 1) * cell); x++)
+                for (int y = cy * cell; y < Mathf.Min(g.Height, (cy + 1) * cell); y++)
+                {
+                    n++;
+                    if (g.Solid[x, y]) solid++;
+                    if (g.Hazard[x, y]) hazard++;
+                }
+                sensor.AddObservation(n == 0 ? 0 : solid / (float)n);
+                sensor.AddObservation(n == 0 ? 0 : hazard / (float)n);
+                sensor.AddObservation(nPro == 0 ? 0 : pro[cx, cy] / nPro);
+                sensor.AddObservation(nAnta == 0 ? 0 : anta[cx, cy] / nAnta);
+            }
+
+            var s = SessionSettings.Current;
+            sensor.AddObservation(s.EpisodeTimeLimit > 0 ? _episode.Elapsed / s.EpisodeTimeLimit : 0);
+            sensor.AddObservation(Editor.Rules.Budget > 0 ? Editor.Remaining / (float)Editor.Rules.Budget : 0);
+            sensor.AddObservation(Editor.Pending != null);
+            sensor.AddObservation(nPro == 0 ? 0 : proHome / (float)nPro);
+            sensor.AddObservation(nAnta == 0 ? 0 : antaHome / (float)nAnta);
+        }
+
+        // Out of budget or an edit still pending: only "no edit" is possible.
+        public override void WriteDiscreteActionMask(IDiscreteActionMask mask)
+        {
+            if (Editor.Remaining > 0 && Editor.Pending == null) return;
+            for (int k = 1; k < 5; k++) mask.SetActionEnabled(2, k, false);
+        }
+
+        public override void OnActionReceived(ActionBuffers actions)
+        {
+            var a = actions.DiscreteActions;
+            var result = Editor.Request((EditKind)a[2], new Vector2Int(a[0], a[1]), _episode.Elapsed);
+            if (result is not (EditResult.Scheduled or EditResult.NoEdit)) AddReward(-RejectedPenalty);
+        }
+
+        public override void Heuristic(in ActionBuffers actionsOut)
+        {
+            var a = actionsOut.DiscreteActions;
+            a[2] = (int)EditKind.None;
+        }
+
+        private void OnEpisodeEnded(EpisodeSummary _)
+        {
+            // EpisodeEnded fires before the players reset, so their returns are still this episode's.
+            AddReward(Regret.Of(_episode.Players));
+            EndEpisode();
+        }
+    }
+}

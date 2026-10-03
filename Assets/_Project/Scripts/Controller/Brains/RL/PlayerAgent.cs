@@ -19,6 +19,13 @@ namespace RLPlatform.Controller.Brains
     public class PlayerAgent : Agent
     {
         public const string Behavior = "Player";
+        /// <summary>Behavior name per team: Mastermind sessions train two player policies side by side (PAIRED).</summary>
+        public static string BehaviorFor(Team team) => team switch
+        {
+            Team.Protagonist => "Protagonist",
+            Team.Antagonist => "Antagonist",
+            _ => Behavior,
+        };
         private const float VelocityScale = 25f, DistanceScale = 40f; // ~MaxFallSpeed, ~level width
 
         private EpisodeManager.Player _me;
@@ -34,7 +41,7 @@ namespace RLPlatform.Controller.Brains
         public static void AddTo(GameObject player, EpisodeManager episode, EpisodeManager.Player record, ModelAsset policy)
         {
             var bp = player.AddComponent<BehaviorParameters>();
-            bp.BehaviorName = Behavior;
+            bp.BehaviorName = BehaviorFor(record.Team);
             bp.Model = policy; // BehaviorType.Default: the trainer if connected, else this model, else the heuristic
             bp.BrainParameters.VectorObservationSize = 5;
             bp.BrainParameters.ActionSpec = ActionSpec.MakeDiscrete(3, 2);

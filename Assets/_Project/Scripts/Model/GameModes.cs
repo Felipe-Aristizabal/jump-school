@@ -80,18 +80,32 @@ namespace RLPlatform.Model
         }
     }
 
+    /// <summary>
+    /// You against the Mastermind: it edits the level while you play, after a warning, never near you, never making it impossible.
+    /// Two antagonist agents run as ghosts (its regret is their return minus yours). Unlocked once a Mastermind policy is stored.
+    /// </summary>
     public sealed class VersusMode : IGameModeDefinition
     {
         public GameMode Mode => GameMode.Versus;
         public string Title => "Versus";
         public string Description => "You against the Mastermind, an AI that rebuilds the level while you play.";
-        public bool Locked => true;
+        public bool Locked => !System.Linq.Enumerable.Contains(PolicyCatalogs.Current.Ids, new SessionSettings().MastermindPolicy);
 
         public void Configure(SessionSettings s)
         {
             s.Mode = Mode;
             GameModes.HumanRules(s);
-            s.PlayerCount = 0;
+            s.Mastermind = MastermindMode.RL;
+            s.PlayerBrain = BrainType.RL;
+            s.PlayerCount = 2;
+            s.EpisodeTimeLimit = 90;
+            s.MaxEpisodes = 0;
+            (s.MaxGadgets, s.MastermindTelegraph) = s.VersusDifficulty switch
+            {
+                VersusDifficulty.Easy => (3, 1.5f),
+                VersusDifficulty.Hard => (8, 0.6f),
+                _ => (5, 1f),
+            };
         }
     }
 

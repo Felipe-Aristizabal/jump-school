@@ -1,0 +1,39 @@
+"""Copy a trained policy into the game, so it runs without a trainer (menus, web build, Versus).
+
+    python Training/scripts/install_policy.py mastermind_paired_s1 Mastermind MastermindPolicy_v1
+    python Training/scripts/install_policy.py mastermind_paired_s1 Antagonist AntagonistPolicy_v1
+    python Training/scripts/install_policy.py player_mlp256_mirror_s1 Player PlayerPolicy_Mirror_v1
+
+Takes Training/results/<run>/<behavior>.onnx (the final export) and writes Assets/_Project/Data/Resources/Policies/<id>.onnx
+(Git LFS). The policy catalog lists every file there by name: Versus unlocks once MastermindPolicy_v1 exists.
+Refuses to overwrite an installed id: bump the version instead (v1 -> v2) so old results stay reproducible.
+Unity imports the file the next time the Editor opens or a build runs.
+"""
+import argparse
+import shutil
+import sys
+
+from _common import RESULTS, ROOT
+
+POLICIES = ROOT / "Assets" / "_Project" / "Data" / "Resources" / "Policies"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("run_id")
+    ap.add_argument("behavior", help="Player, Protagonist, Antagonist or Mastermind")
+    ap.add_argument("policy_id", help="catalog id, versioned: <Name>Policy_<Variant>_vN")
+    args = ap.parse_args()
+
+    src = RESULTS / args.run_id / f"{args.behavior}.onnx"
+    dst = POLICIES / f"{args.policy_id}.onnx"
+    if not src.exists():
+        sys.exit(f"No final export at {src} (has the run finished?)")
+    if dst.exists():
+        sys.exit(f"{dst.name} is already installed; use a new version number")
+    shutil.copyfile(src, dst)
+    print(f"installed {src.relative_to(ROOT)} -> {dst.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -102,5 +102,42 @@ namespace RLPlatform.Tests
             Assert.Greater(ceiling, 0);
             Assert.Greater(wall, 0);
         }
+
+        // Exit on the left: the flipped level is the same level, so it stays solvable, with the spawn and exit swapped.
+        [Test]
+        public void MirroredLevelsAreSolvableWithTheExitOnTheLeft()
+        {
+            for (int seed = 0; seed < 30; seed++)
+            {
+                var g = LevelGenerator.Generate(seed, 1f, Frame, _stats);
+                var m = g.Mirrored();
+                Assert.Less(m.Exit.x, m.Spawn.x, $"seed {seed}: exit should be left of the spawn");
+                Assert.IsTrue(m.Solvable(_stats), $"seed {seed}: mirrored level unsolvable\n{m}");
+                Assert.AreEqual(g.ToString(), m.Mirrored().ToString(), "mirroring twice is the identity");
+            }
+        }
+
+        // The switchback can only be climbed by going back left: from the near stair the wall is out of reach.
+        [Test]
+        public void SwitchbackForcesBacktracking()
+        {
+            var b = new LevelBuilder(new LevelGrid(30, 22, Vector2Int.zero), new System.Random(1)) { X = 5 };
+            for (int x = 0; x < 30; x++) b.Grid.Solid[x, 21] = true;
+            for (int y = 0; y < 22; y++) b.Grid.Solid[0, y] = b.Grid.Solid[29, y] = true;
+            for (int x = 1; x < 5; x++) b.Floor(x);
+            new SwitchbackFeature().Build(b, 0.5f);
+            for (; b.X < 29; b.X++) b.Floor(b.X);
+            var g = b.Grid;
+            g.Spawn = new Vector2Int(2, LevelBuilder.BaseTop);
+            g.Exit = new Vector2Int(27, b.Top + 1);
+            Debug.Log($"[test] switchback:\n{g}");
+            Assert.IsTrue(g.Solvable(_stats), "the climb must be possible");
+
+            var toExit = g.DistancesToExit(_stats);
+            var nearStair = new Vector2Int(5 + 4, LevelBuilder.BaseTop + 3);
+            var backStair = new Vector2Int(5 + 2, LevelBuilder.BaseTop + 6);
+            Assert.IsTrue(toExit.ContainsKey(nearStair) && toExit.ContainsKey(backStair));
+            Assert.Less(toExit[backStair], toExit[nearStair], "the stair further left is closer to the exit along the path");
+        }
     }
 }

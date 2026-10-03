@@ -71,6 +71,7 @@ namespace RLPlatform.View
             else
             {
                 _root.Q<Label>("levelScreenTitle").text = $"{mode.Title}: choose a level";
+                _root.Q("versusDifficulty").EnableInClassList("hidden", mode.Mode != GameMode.Versus);
                 Go("levelScreen");
             }
         }
@@ -95,7 +96,7 @@ namespace RLPlatform.View
         private void StartLab()
         {
             var s = SessionSettings.Current;
-            string error = s.Mastermind != MastermindMode.Off ? "The Mastermind isn't built yet. Set it to Off." : null;
+            string error = s.Mastermind == MastermindMode.Scripted ? "The scripted Mastermind isn't built yet (paper baseline). Use Off or RL." : null;
             _root.Q<Label>("setupError").text = error ?? "";
             if (error != null) return;
             s.Mode = GameMode.Lab;
@@ -105,6 +106,7 @@ namespace RLPlatform.View
         private static void Launch()
         {
             var s = SessionSettings.Current;
+            GameModes.Get(s.Mode).Configure(s); // again: options picked on the level screen (Versus difficulty) feed the preset
             s.Save();
             AppSettings.Current.Save();
             SceneFlow.Load(s.Level);

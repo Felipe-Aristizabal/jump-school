@@ -51,16 +51,30 @@ namespace RLPlatform.Controller
             // All players are identical and don't collide with each other, so they share the one spawn point.
             var brains = BrainRegistry.CreateDefault(ResourcesPolicyCatalog.Shared);
             var spawn = GameObject.FindWithTag("Respawn").transform.position;
-            void Spawn(BrainType brain, string name)
+            bool mastermind = session.Mastermind == MastermindMode.RL;
+            void Spawn(BrainType brain, string name, Team team)
             {
                 var player = Instantiate(_playerPrefab, spawn, Quaternion.identity);
                 player.name = name;
                 var record = episode.Add(player.GetComponent<PlayerMotor>(), brain);
                 record.RespawnsOnDeath = brain == BrainType.Human && session.HumanRespawns;
+                record.Team = team;
                 brains.Attach(brain, player, new BrainContext(session, episode, record));
             }
-            if (session.HumanPlayer) Spawn(BrainType.Human, "Player_Human");
-            for (int i = 0; i < session.PlayerCount; i++) Spawn(session.PlayerBrain, "Player_" + i);
+            // With a Mastermind: the human is the protagonist (Versus) and every agent an antagonist; without a human the
+            // agents split in half, protagonists first (PAIRED training).
+            if (session.HumanPlayer) Spawn(BrainType.Human, "Player_Human", mastermind ? Team.Protagonist : Team.None);
+            for (int i = 0; i < session.PlayerCount; i++)
+            {
+                var team = !mastermind ? Team.None : session.HumanPlayer || i >= session.PlayerCount / 2 ? Team.Antagonist : Team.Protagonist;
+                Spawn(session.PlayerBrain, $"Player_{i}{(team == Team.None ? "" : "_" + team)}", team);
+            }
+
+            if (mastermind)
+            {
+                var host = LevelEditHost.AddTo(new GameObject("Mastermind"), episode, session, _playerPrefab.GetComponent<PlayerMotor>().Stats);
+                MastermindAgent.AddTo(host.gameObject, episode, host, ResourcesPolicyCatalog.Shared.Find(session.MastermindPolicy));
+            }
         }
     }
 }

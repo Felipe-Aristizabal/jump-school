@@ -37,6 +37,11 @@
             <ui:VisualElement class="card card--narrow">
                 <ui:Label name="levelScreenTitle" text="Choose a level" class="card__title" />
                 <ui:ScrollView class="card__body">
+                    <ui:EnumField name="versusDifficulty" label="Mastermind" type="RLPlatform.Model.VersusDifficulty, RLPlatform.Model" class="hidden">
+                        <Bindings>
+                            <ui:DataBinding property="value" data-source-path="VersusDifficulty" binding-mode="TwoWay" />
+                        </Bindings>
+                    </ui:EnumField>
                     <ui:VisualElement name="levelList" class="level-list" />
                     <ui:VisualElement class="section">
                         <ui:Label text="Random levels" class="section__title" />
@@ -183,21 +188,26 @@
 
                             <ui:VisualElement class="section">
                                 <ui:Label text="Mastermind" class="section__title" />
-                                <ui:Label text="used from phase 3" class="section__badge" />
+                                <ui:Label text="regret: antagonists minus protagonists" class="section__badge" />
                             </ui:VisualElement>
-                            <ui:EnumField label="Goal" type="RLPlatform.Model.MastermindGoal, RLPlatform.Model">
-                                <Bindings>
-                                    <ui:DataBinding property="value" data-source-path="MastermindGoal" binding-mode="TwoWay" />
-                                </Bindings>
-                            </ui:EnumField>
                             <ui:Slider label="Decision interval (s)" low-value="0.5" high-value="10" show-input-field="true">
                                 <Bindings>
                                     <ui:DataBinding property="value" data-source-path="MastermindInterval" binding-mode="TwoWay" />
                                 </Bindings>
                             </ui:Slider>
-                            <ui:SliderInt label="Max gadgets per episode" low-value="0" high-value="20" show-input-field="true">
+                            <ui:SliderInt label="Edits per episode" low-value="0" high-value="20" show-input-field="true">
                                 <Bindings>
                                     <ui:DataBinding property="value" data-source-path="MaxGadgets" binding-mode="TwoWay" />
+                                </Bindings>
+                            </ui:SliderInt>
+                            <ui:Slider label="Edit warning (s)" low-value="0" high-value="3" show-input-field="true">
+                                <Bindings>
+                                    <ui:DataBinding property="value" data-source-path="MastermindTelegraph" binding-mode="TwoWay" />
+                                </Bindings>
+                            </ui:Slider>
+                            <ui:SliderInt label="No edits within (tiles)" low-value="0" high-value="8" show-input-field="true">
+                                <Bindings>
+                                    <ui:DataBinding property="value" data-source-path="MastermindMinDistance" binding-mode="TwoWay" />
                                 </Bindings>
                             </ui:SliderInt>
 

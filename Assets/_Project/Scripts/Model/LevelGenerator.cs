@@ -19,6 +19,7 @@ namespace RLPlatform.Model
             new PitFeature(), new SpikeRunFeature(), new StepFeature(), new FloatingPlatformFeature(),
             new TowerFeature(), new StackedPlatformsFeature(), new OverhangFeature(),
             new SpikedPlatformFeature(), new TeethCorridorFeature(), new SpikePitFeature(),
+            new SwitchbackFeature(),
         };
 
         public static LevelGrid Generate(int seed, float difficulty, RectInt frame, PlayerMotorStats stats, IReadOnlyList<ILevelFeature> features = null)
@@ -277,6 +278,27 @@ namespace RLPlatform.Model
                 b.Grid.Solid[b.X, 0] = true;
                 b.Spike(b.X, 1, HazardFacing.Up);
             }
+        }
+    }
+
+    /// <summary>
+    /// A wall too tall to climb from the front: the only stair goes back the way you came (up and to the left) before a last
+    /// jump right onto the top. Teaches backtracking: progress sometimes means moving away from the exit first.
+    /// </summary>
+    public sealed class SwitchbackFeature : ILevelFeature
+    {
+        public float Weight(float d) => 0.06f + 0.08f * d;
+        public void Build(LevelBuilder b, float d)
+        {
+            const int rise = 7;     // wall top above the floor: more than two jumps' worth from the near stair
+            if (b.X + 9 >= b.End || b.Top + rise > b.MaxTop + 2 || b.Top + rise >= b.Grid.Height - 4) return;
+            int floor = b.Top, x0 = b.X;
+            b.Ground(7);                                          // the run-up, under the stairs
+            b.Solid(x0 + 4, floor + 2); b.Solid(x0 + 5, floor + 2); // stair 1, near the wall: stand at +3
+            b.Solid(x0 + 2, floor + 5); b.Solid(x0 + 3, floor + 5); // stair 2, back to the left: stand at +6
+            b.Top = floor + rise;                                 // the wall, from x0 + 7 on
+            b.Ground(b.Range(2, 4));
+            b.Top = Mathf.Max(LevelBuilder.BaseTop, floor + b.Range(0, 3)); // and down the far side
         }
     }
 }
