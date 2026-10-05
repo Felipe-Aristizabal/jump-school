@@ -3,9 +3,11 @@
     python Training/scripts/build.py              # this OS's training/bench player (Builds/Train or Builds/Linux)
     python Training/scripts/build.py --tests      # also run the PlayMode tests first; abort the build if they fail
     python Training/scripts/build.py --web        # the web (WebGL) player in Builds/Web instead; play it with serve_web.py
+    python Training/scripts/build.py --web --zip  # also pack it as Builds/RL-2DPlatform-web.zip (index.html at the root: the itch.io upload)
 """
 import argparse
 import platform
+import shutil
 import subprocess
 import sys
 
@@ -25,6 +27,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tests", action="store_true", help="run PlayMode tests before building")
     ap.add_argument("--web", action="store_true", help="build the web player instead of the training player")
+    ap.add_argument("--zip", action="store_true", help="with --web: zip the build for itch.io")
     args = ap.parse_args()
     logs = BUILDS / "logs"
 
@@ -46,6 +49,9 @@ def main():
         folder = out if args.web else out.parent
         size = sum(f.stat().st_size for f in folder.rglob("*") if f.is_file())
         print(f"build: ok -> {out} ({size / 1e6:.1f} MB)")
+        if args.web and args.zip:
+            archive = shutil.make_archive(str(BUILDS / "RL-2DPlatform-web"), "zip", root_dir=out)
+            print(f"zip: {archive}")
     else:
         print(f"build: FAILED (see {log})")
     sys.exit(code)

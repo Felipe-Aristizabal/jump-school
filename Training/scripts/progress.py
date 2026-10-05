@@ -24,6 +24,7 @@ def main():
 
     finished = dead = timed_out = 0
     rewards = []
+    by_direction = {"normal (exit right)": [0, 0], "mirrored (exit left)": [0, 0]}  # generated level names end in "m" when mirrored
     for log in sorted((run / "run_logs").glob("Player-*.log")):
         episodes = [json.loads(m) for m in re.findall(r"\[episode\] (\{.*\})", log.read_text(errors="replace"))][-args.last:]
         for e in episodes:
@@ -31,12 +32,18 @@ def main():
             dead += e["Dead"]
             timed_out += e["TimedOut"]
             rewards.append(e["MeanReward"])
+            d = by_direction["mirrored (exit left)" if e["Level"].endswith("m") else "normal (exit right)"]
+            d[0] += e["Finished"]
+            d[1] += e["Finished"] + e["Dead"] + e["TimedOut"]
     total = finished + dead + timed_out
     if not total:
         print("no [episode] lines yet")
         return
     print(f"last {args.last} episodes/env: success {finished / total:.1%}, death {dead / total:.1%}, timeout {timed_out / total:.1%}, "
           f"mean reward {sum(rewards) / len(rewards):.2f} ({total:,} agent-episodes)")
+    for name, (f, n) in by_direction.items():
+        if n:
+            print(f"  {name} levels: success {f / n:.1%} ({n:,} agent-episodes)")
 
 
 if __name__ == "__main__":

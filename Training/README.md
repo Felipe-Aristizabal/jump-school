@@ -16,7 +16,7 @@ Training/
     eval.py            evaluate a run on fixed sets (sessions/eval_*.json): no learning, writes results/<run>/eval_<set>[suffix].json (--suffix keeps older results)
     bench.py           headless throughput from the build's [perf] line
     progress.py        a running (or finished) run at a glance: latest checkpoint, recent success / death / timeout, mean reward
-    install_policy.py  copy a run's final <behavior>.onnx into the game (Data/Resources/Policies/<id>.onnx)
+    install_policy.py  copy a run's final <behavior>.onnx (or, --checkpoint, its newest checkpoint) into the game (Data/Resources/Policies/<id>.onnx)
     after.py           start a train.py run when another run has finished (overnight chains)
     _common.py         shared paths (repo root, Unity editor, build path)
   config/              trainer YAMLs (network, PPO hyperparameters, env count, time scale)
