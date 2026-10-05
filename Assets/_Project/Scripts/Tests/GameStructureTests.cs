@@ -80,7 +80,11 @@ namespace RLPlatform.Tests
             var watch = Configured(GameMode.Watch);
             Assert.IsFalse(watch.HumanPlayer);
             Assert.AreEqual(0f, watch.StartCountdown);
-            Assert.IsTrue(GameModes.Get(GameMode.Versus).Locked, "Versus waits for the Mastermind");
+            bool hasMastermind = PolicyCatalogs.Current.Ids.Contains(new SessionSettings().MastermindPolicy);
+            Assert.AreEqual(!hasMastermind, GameModes.Get(GameMode.Versus).Locked, "Versus is locked exactly while no Mastermind policy is installed");
+            var versus = Configured(GameMode.Versus);
+            Assert.IsTrue(versus.HumanPlayer && versus.Mastermind == MastermindMode.RL && versus.PlayerCount > 0, "human protagonist + antagonist ghosts + Mastermind");
+            Assert.Greater(versus.StartCountdown, 0);
 
             var lab = new SessionSettings { PlayerCount = 7 };
             GameModes.Get(GameMode.Lab).Configure(lab);

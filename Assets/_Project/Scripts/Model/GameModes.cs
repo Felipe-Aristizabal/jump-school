@@ -16,6 +16,8 @@ namespace RLPlatform.Model
         string Description { get; }
         /// <summary>Shown but not selectable yet (Versus until the Mastermind ships).</summary>
         bool Locked { get; }
+        /// <summary>A short tag on the mode card (e.g. BETA); null for none.</summary>
+        string Badge { get; }
         /// <summary>Writes the mode's rules into the session; the level choice is applied afterwards.</summary>
         void Configure(SessionSettings s);
     }
@@ -45,6 +47,7 @@ namespace RLPlatform.Model
         public string Title => "Race";
         public string Description => "Beat the trained agents to the flag. They run as ghosts beside you.";
         public bool Locked => false;
+        public string Badge => null;
 
         public void Configure(SessionSettings s)
         {
@@ -64,6 +67,7 @@ namespace RLPlatform.Model
         public string Title => "Watch";
         public string Description => "Sit back and watch the agents play, with live stats.";
         public bool Locked => false;
+        public string Badge => null;
 
         public void Configure(SessionSettings s)
         {
@@ -90,6 +94,7 @@ namespace RLPlatform.Model
         public string Title => "Versus";
         public string Description => "You against the Mastermind, an AI that rebuilds the level while you play.";
         public bool Locked => !System.Linq.Enumerable.Contains(PolicyCatalogs.Current.Ids, new SessionSettings().MastermindPolicy);
+        public string Badge => "BETA"; // v0.1 ships a Mastermind stopped mid-training (mastermind_asym_s1, 160k steps)
 
         public void Configure(SessionSettings s)
         {
@@ -116,6 +121,7 @@ namespace RLPlatform.Model
         public string Title => "Lab";
         public string Description => "Every setting by hand: brains, rewards, levels, speed.";
         public bool Locked => false;
+        public string Badge => null;
 
         public void Configure(SessionSettings s) => s.Mode = Mode;
     }

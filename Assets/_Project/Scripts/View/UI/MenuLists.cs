@@ -21,7 +21,11 @@ namespace RLPlatform.View
                     card.AddToClassList("mode-card--locked");
                     card.Add(Text("COMING SOON", "mode-card__badge"));
                 }
-                else card.clicked += () => picked(mode);
+                else
+                {
+                    if (mode.Badge != null) card.Add(Text(mode.Badge, "mode-card__badge"));
+                    card.clicked += () => picked(mode);
+                }
                 list.Add(card);
             }
         }

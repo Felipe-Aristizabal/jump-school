@@ -22,7 +22,7 @@ namespace RLPlatform.Model
         public string Level = "Level_00";
         public int PlayerCount = 1;
         public BrainType PlayerBrain = BrainType.Human;
-        public string Policy = "PlayerPolicy_Gen_v1"; // RL brain without a trainer: a policy catalog id; "" = keyboard heuristic
+        public string Policy = "PlayerPolicy_Mirror_v1"; // RL brain without a trainer: a policy catalog id; "" = keyboard heuristic
         public bool HumanPlayer;                      // one extra keyboard player alongside the PlayerCount others (Race)
         public bool HumanRespawns;                    // the human goes back to the spawn on death instead of resolving (counts deaths)
         public float StartCountdown;                  // seconds every player waits, input locked, before each episode (0 = none, training)
