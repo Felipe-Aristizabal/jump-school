@@ -4,6 +4,8 @@ using RLPlatform.Model;
 using UnityEngine;
 using UnityEngine.UIElements;
 
+#pragma warning disable CS0618 // MastermindMode.Scripted is [Obsolete] on purpose: hidden from the dropdown, still handled here
+
 namespace RLPlatform.View
 {
     /// <summary>
@@ -42,6 +44,8 @@ namespace RLPlatform.View
             policyField.choices = PolicyCatalogs.Current.Ids.Prepend(NoPolicy).ToList();
             policyField.formatListItemCallback = policyField.formatSelectedValueCallback = id => id == NoPolicy ? "None (keyboard)" : id;
             root.Q<DropdownField>("resolutionField").choices = AppSettings.ResolutionChoices.ToList();
+            if (session.Mastermind == MastermindMode.Scripted) session.Mastermind = MastermindMode.Off; // unbuilt: not in the dropdown, so a saved one must not linger
+            if (AppSettings.IsWeb) HideWebOnly(root);
 
             root.Q<Button>("pressStartButton").clicked += () => Go("mainScreen", remember: false);
             root.Q("titleScreen").RegisterCallback<KeyDownEvent>(_ => { if (_screen == FirstScreen) Go("mainScreen", remember: false); });
@@ -60,6 +64,14 @@ namespace RLPlatform.View
 
             Show(_pastTitle ? "mainScreen" : FirstScreen);
             if (!_pastTitle) Blink(root.Q("pressStartButton"));
+        }
+
+        // Controls that do nothing in a browser tab: Quit, window resolution, VSync. Hidden in code so the UXML stays as authored.
+        private static void HideWebOnly(VisualElement root)
+        {
+            root.Q("quitButton").AddToClassList("hidden");
+            root.Q("resolutionField").AddToClassList("hidden");
+            root.Query<Toggle>().Where(t => t.label == "VSync").ForEach(t => t.AddToClassList("hidden"));
         }
 
         private void PickMode(IGameModeDefinition mode)

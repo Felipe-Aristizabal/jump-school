@@ -22,6 +22,13 @@ namespace RLPlatform.View
 
         public void Tick(HudContext c)
         {
+            // The results card holds the pause. When the human is the last to resolve, the episode has already reset (and started
+            // its countdown) in that same fixed step, but nothing runs behind the card: no number and no beep over it.
+            if (GamePause.Paused && !GamePause.UserCanToggle)
+            {
+                _label.AddToClassList("hidden");
+                return;
+            }
             if (c.Episode.CountingDown)
             {
                 int n = Mathf.CeilToInt(c.Episode.CountdownLeft);

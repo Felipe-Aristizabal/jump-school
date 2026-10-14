@@ -33,16 +33,19 @@ namespace RLPlatform.Model
 
         public void Save() => PlayerPrefs.SetString(PrefsKey, JsonUtility.ToJson(this));
 
+        /// <summary>The browser build: no window to resize, no quit, and the page owns VSync (the Settings screen hides those).</summary>
+        public static bool IsWeb => Application.platform == RuntimePlatform.WebGLPlayer;
+
         public void Apply()
         {
             var mode = Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
             var size = Resolution.Split('x');
-            if (size.Length == 2 && int.TryParse(size[0], out var w) && int.TryParse(size[1], out var h))
+            if (!IsWeb && size.Length == 2 && int.TryParse(size[0], out var w) && int.TryParse(size[1], out var h))
                 Screen.SetResolution(w, h, mode);
             else
                 Screen.fullScreenMode = mode;
 #if !UNITY_EDITOR // in the Editor this would write into the project's QualitySettings
-            QualitySettings.vSyncCount = VSync ? 1 : 0;
+            if (!IsWeb) QualitySettings.vSyncCount = VSync ? 1 : 0;
 #endif
             AudioListener.volume = MasterVolume;
         }

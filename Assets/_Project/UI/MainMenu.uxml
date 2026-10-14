@@ -10,14 +10,14 @@
         <ui:VisualElement name="titleScreen" class="screen">
             <ui:VisualElement class="hero" />
             <ui:Label text="RL PLATFORMER" class="title" />
-            <ui:Label text="Race the AI. Watch it learn." class="subtitle" />
+            <ui:Label text="Race the AI. Watch it play." class="subtitle" />
             <ui:Button name="pressStartButton" text="Press any key" class="press-start" />
         </ui:VisualElement>
 
         <ui:VisualElement name="mainScreen" class="screen hidden">
             <ui:VisualElement class="hero" />
             <ui:Label text="RL PLATFORMER" class="title" />
-            <ui:Label text="Race the AI. Watch it learn." class="subtitle" />
+            <ui:Label text="Race the AI. Watch it play." class="subtitle" />
             <ui:Button name="playButton" text="Play" class="menu-button menu-button--primary" />
             <ui:Button name="settingsButton" text="Settings" class="menu-button" />
             <ui:Button name="quitButton" text="Quit" class="menu-button" />
@@ -146,7 +146,6 @@
 
                             <ui:VisualElement class="section">
                                 <ui:Label text="Episodes" class="section__title" />
-                                <ui:Label text="used from phase 2" class="section__badge" />
                             </ui:VisualElement>
                             <ui:SliderInt label="Time limit (s, 0 = none)" low-value="0" high-value="300" show-input-field="true">
                                 <Bindings>
@@ -163,7 +162,6 @@
                         <ui:VisualElement class="column">
                             <ui:VisualElement class="section">
                                 <ui:Label text="Player rewards" class="section__title" />
-                                <ui:Label text="used from phase 2" class="section__badge" />
                             </ui:VisualElement>
                             <ui:FloatField label="Reach exit">
                                 <Bindings>
@@ -211,7 +209,7 @@
                                 </Bindings>
                             </ui:SliderInt>
 
-                            <ui:Label class="hint" text="Speed runs the simulation faster than real time. With the Human brain every player follows the keyboard. PPO hyperparameters live in Training/config, not here." />
+                            <ui:Label class="hint" text="Speed plays the match faster than normal. With the Human brain, every player follows your keyboard." />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:ScrollView>

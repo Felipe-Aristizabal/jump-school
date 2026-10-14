@@ -62,7 +62,11 @@ namespace RLPlatform.Controller.Brains
         public void Attach(GameObject player, in BrainContext context) => player.AddComponent<ScriptedBrain>();
     }
 
-    /// <summary>ML-Agents player running SessionSettings.Policy. No policy and no trainer: the keyboard heuristic drives it.</summary>
+    /// <summary>
+    /// ML-Agents player running SessionSettings.Policy (AntagonistPolicy for antagonists). An id that is not installed falls
+    /// back to the role's default, then the mode's default, then the scripted brain (<see cref="PolicyFallback"/>; with a trainer connected the agent is kept, model-less, for it to drive); never the keyboard.
+    /// Only an explicit empty Policy in Lab means "no model": the keyboard heuristic drives the agents.
+    /// </summary>
     public sealed class RLBrain : IPlayerBrain
     {
         private readonly IPolicySource _policies;
@@ -72,8 +76,26 @@ namespace RLPlatform.Controller.Brains
         public void Attach(GameObject player, in BrainContext context)
         {
             var s = context.Session;
-            string policy = context.Record.Team == Team.Antagonist ? s.AntagonistPolicy : s.Policy;
-            PlayerAgent.AddTo(player, context.Episode, context.Record, _policies.Find(policy));
+            bool antagonist = context.Record.Team == Team.Antagonist;
+            string requested = antagonist ? s.AntagonistPolicy : s.Policy;
+            string modeDefault = GameModes.Get(s.Mode).DefaultPolicy;
+            string roleDefault = antagonist ? SessionSettings.DefaultAntagonistPolicy : modeDefault;
+            string id = PolicyFallback.Resolve(_policies, requested, !antagonist && s.Mode == GameMode.Lab, roleDefault, modeDefault); // (catalog, id, "" means keyboard, fallbacks...)
+
+            if (id == null && Unity.MLAgents.Academy.Instance.IsCommunicatorOn)
+            {
+                // A trainer is connected: the agent must exist for it to drive (the scripted fallback is for inference only).
+                PlayerAgent.AddTo(player, context.Episode, context.Record, null);
+                return;
+            }
+            if (id == null)
+            {
+                Debug.LogWarning($"[policy] '{requested}' and its defaults are not installed; {player.name} plays the scripted brain");
+                new ScriptedFSMBrain().Attach(player, context);
+                return;
+            }
+            if (id != requested) Debug.LogWarning($"[policy] '{requested}' is not installed; {player.name} runs '{id}'");
+            PlayerAgent.AddTo(player, context.Episode, context.Record, _policies.Find(id));
         }
     }
 }

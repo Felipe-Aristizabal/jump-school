@@ -22,9 +22,13 @@ namespace RLPlatform.View
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
         {
-            SceneManager.sceneLoaded += (_, _) => InstallInScene();
+            // Domain reload is off in the Editor: this runs again on every Play, so unsubscribe first or handlers pile up.
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
             InstallInScene();
         }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => InstallInScene();
 
         private static void InstallInScene()
         {

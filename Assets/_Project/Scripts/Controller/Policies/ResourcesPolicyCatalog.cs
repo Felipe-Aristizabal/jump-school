@@ -31,7 +31,7 @@ namespace RLPlatform.Controller.Policies
         {
             if (string.IsNullOrEmpty(id)) return null;
             if (_models.TryGetValue(id, out var model)) return model;
-            Debug.LogWarning($"[policy] '{id}' is not in Resources/{Folder}; agents fall back to the keyboard heuristic");
+            Debug.LogWarning($"[policy] '{id}' is not in Resources/{Folder}");
             return null;
         }
 

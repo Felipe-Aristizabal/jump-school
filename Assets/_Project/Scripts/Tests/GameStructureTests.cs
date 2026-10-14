@@ -80,15 +80,84 @@ namespace RLPlatform.Tests
             var watch = Configured(GameMode.Watch);
             Assert.IsFalse(watch.HumanPlayer);
             Assert.AreEqual(0f, watch.StartCountdown);
-            bool hasMastermind = PolicyCatalogs.Current.Ids.Contains(new SessionSettings().MastermindPolicy);
-            Assert.AreEqual(!hasMastermind, GameModes.Get(GameMode.Versus).Locked, "Versus is locked exactly while no Mastermind policy is installed");
             var versus = Configured(GameMode.Versus);
+            bool hasPolicies = PolicyCatalogs.Current.Ids.Contains(versus.MastermindPolicy) && PolicyCatalogs.Current.Ids.Contains(versus.AntagonistPolicy);
+            Assert.AreEqual(!hasPolicies, GameModes.Get(GameMode.Versus).Locked, "Versus is locked exactly while a policy it will use is not installed");
             Assert.IsTrue(versus.HumanPlayer && versus.Mastermind == MastermindMode.RL && versus.PlayerCount > 0, "human protagonist + antagonist ghosts + Mastermind");
             Assert.Greater(versus.StartCountdown, 0);
 
             var lab = new SessionSettings { PlayerCount = 7 };
             GameModes.Get(GameMode.Lab).Configure(lab);
             Assert.AreEqual(7, lab.PlayerCount, "Lab keeps hand-tuned settings");
+        }
+
+        // Race, Watch and Versus are presets: whatever the Lab (or a stale saved session) left behind must not leak into them.
+        [Test]
+        public void PresetsDropLabLeftoversButKeepTheLevelChoice()
+        {
+            foreach (var mode in new[] { GameMode.Race, GameMode.Watch, GameMode.Versus })
+            {
+                var s = new SessionSettings
+                {
+                    Policy = "", Seed = 7, Difficulty = 0.9f, LevelSeedBase = 5, LevelCount = 3, MirrorChance = 0.5f, TimeScale = 8,
+                    MastermindMinDistance = 9, MastermindInterval = 0.5f, ExitReward = 5, PlayerBrain = BrainType.ScriptedFSM,
+                    Level = "Level_03", Levels = LevelSource.Generated, VersusDifficulty = VersusDifficulty.Hard,
+                };
+                GameModes.Get(mode).Configure(s);
+
+                var d = new SessionSettings();
+                Assert.AreEqual("Level_03", s.Level, $"{mode}: the player's level survives");
+                Assert.AreEqual(LevelSource.Generated, s.Levels, mode.ToString());
+                Assert.AreEqual(VersusDifficulty.Hard, s.VersusDifficulty, mode.ToString());
+                Assert.AreEqual(GameModes.Get(mode).DefaultPolicy, s.Policy, $"{mode}: names its policy, never 'None (keyboard)'");
+                Assert.AreEqual(d.Seed, s.Seed, mode.ToString());
+                Assert.AreEqual(0.9f, s.Difficulty, 1e-6f, $"{mode}: the level screen's Random-levels slider survives");
+                Assert.AreEqual(d.LevelCount, s.LevelCount, mode.ToString());
+                Assert.AreEqual(d.LevelSeedBase, s.LevelSeedBase, mode.ToString());
+                Assert.AreEqual(0f, s.MirrorChance, mode.ToString());
+                Assert.AreEqual(1f, s.TimeScale, mode.ToString());
+                Assert.AreEqual(d.MastermindMinDistance, s.MastermindMinDistance, mode.ToString());
+                Assert.AreEqual(d.MastermindInterval, s.MastermindInterval, 1e-6f, mode.ToString());
+                Assert.AreEqual(d.ExitReward, s.ExitReward, 1e-6f, mode.ToString());
+                Assert.AreEqual(BrainType.RL, s.PlayerBrain, mode.ToString());
+                if (mode == GameMode.Versus) Assert.AreEqual(8, s.MaxGadgets, "Hard difficulty still picks the budget");
+            }
+
+            var lab = new SessionSettings { Seed = 7, Policy = "" };
+            GameModes.Get(GameMode.Lab).Configure(lab);
+            Assert.AreEqual(7, lab.Seed, "Lab keeps everything");
+            Assert.AreEqual("", lab.Policy);
+        }
+
+        // The motor's clock stops while a player is inactive, so a jump pressed just before dying used to stay "buffered"
+        // across the reset and fire on landing at the spawn.
+        [UnityTest]
+        public IEnumerator ResetStateClearsTheJumpBuffer()
+        {
+            GameObject prefab = null;
+#if UNITY_EDITOR
+            prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Player.prefab");
+#endif
+            Assert.NotNull(prefab);
+            yield return Load(s => { s.PlayerCount = 0; s.HumanPlayer = false; });
+            var spawn = (Vector2)GameObject.FindWithTag("Respawn").transform.position;
+            var motor = Object.Instantiate(prefab, spawn, Quaternion.identity).GetComponent<PlayerMotor>();
+            int jumps = 0;
+            float landedAfter = -1, resetAt = 0;
+            motor.Jumped += () => jumps++;
+            motor.Landed += _ => { if (landedAfter < 0) landedAfter = Time.fixedTime - resetAt; };
+
+            motor.SetInput(new FrameInput { JumpDown = true, JumpHeld = true }); // pressed an instant before the reset
+            motor.ResetState(spawn);
+            resetAt = Time.fixedTime;
+            for (int i = 0; i < 25; i++) yield return new WaitForFixedUpdate();
+
+            // The test only means something if the body lands inside the buffer window; otherwise the old bug could not show.
+            Assert.GreaterOrEqual(landedAfter, 0f, "the body never landed at the spawn");
+            Assert.Less(landedAfter, motor.Stats.JumpBuffer, "the spawn is too high: the landing falls outside the jump-buffer window, so this test cannot catch the bug");
+            Assert.IsTrue(motor.Grounded, "the body should be standing at the spawn");
+            Assert.AreEqual(0, jumps, "a stale buffered jump fired on landing");
+            Object.Destroy(motor.gameObject);
         }
 
         private static SessionSettings Configured(GameMode mode)

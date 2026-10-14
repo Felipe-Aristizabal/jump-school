@@ -5,7 +5,13 @@ using UnityEngine;
 namespace RLPlatform.Model
 {
     public enum BrainType { Human, ScriptedFSM, RL } // RL: ML-Agents policy; the network (MLP, FlyBrain) is chosen in the trainer config
-    public enum MastermindMode { Off, Scripted, RL } // RL: the regret-trained level editor (M5); FlyBrain variants come later via the trainer config
+    public enum MastermindMode
+    {
+        Off,
+        [Obsolete("Not built yet (paper baseline); kept so saved JSON still parses. Obsolete values are left out of the Lab dropdown.")]
+        Scripted,
+        RL, // the regret-trained level editor (M5); FlyBrain variants come later via the trainer config
+    }
     public enum LevelSource { Scene, Generated }
     public enum VersusDifficulty { Easy, Normal, Hard }
 
@@ -17,12 +23,20 @@ namespace RLPlatform.Model
     [Serializable]
     public class SessionSettings
     {
+        /// <summary>Bump when a saved session can no longer be trusted (renamed or re-meant fields). Saved settings with another version keep only the player's level choices.</summary>
+        public const int CurrentVersion = 1;
+        public const string DefaultPolicy = "PlayerPolicy_Mirror_v1";
+        public const string DefaultAntagonistPolicy = "AntagonistPolicy_v1";
+        public const string DefaultMastermindPolicy = "MastermindPolicy_v1";
+
+        public int SchemaVersion = CurrentVersion; // PlayerPrefs only: -session files and ?session= links are partial overrides and carry none
+
         // Match
         public GameMode Mode = GameMode.Lab; // which preset the menu applied (GameModes); Lab = hand-tuned
         public string Level = "Level_00";
         public int PlayerCount = 1;
         public BrainType PlayerBrain = BrainType.Human;
-        public string Policy = "PlayerPolicy_Mirror_v1"; // RL brain without a trainer: a policy catalog id; "" = keyboard heuristic
+        public string Policy = DefaultPolicy; // RL brain without a trainer: a policy catalog id; "" = keyboard heuristic (Lab only; elsewhere a missing id falls back, see PolicyFallback)
         public bool HumanPlayer;                      // one extra keyboard player alongside the PlayerCount others (Race)
         public bool HumanRespawns;                    // the human goes back to the spawn on death instead of resolving (counts deaths)
         public float StartCountdown;                  // seconds every player waits, input locked, before each episode (0 = none, training)
@@ -54,8 +68,8 @@ namespace RLPlatform.Model
         public int MaxGadgets = 5;              // edits per episode
         public float MastermindTelegraph = 1f;  // seconds an edit is shown before the tiles change
         public int MastermindMinDistance = 3;   // no edit within this many tiles of a player
-        public string AntagonistPolicy = "AntagonistPolicy_v1"; // catalog ids for running without a trainer (Versus)
-        public string MastermindPolicy = "MastermindPolicy_v1";
+        public string AntagonistPolicy = DefaultAntagonistPolicy; // catalog ids for running without a trainer (Versus)
+        public string MastermindPolicy = DefaultMastermindPolicy;
         public VersusDifficulty VersusDifficulty = VersusDifficulty.Normal; // Versus: edit budget and warning time (VersusMode)
 
         private const string PrefsKey = "RLPlatform.Session";
@@ -73,29 +87,96 @@ namespace RLPlatform.Model
             int i = Array.IndexOf(args, "-session");
             if (i >= 0 && i + 1 < args.Length)
             {
-                CommandLinePath = args[i + 1];
-                JsonUtility.FromJsonOverwrite(File.ReadAllText(CommandLinePath), settings); // a bad path or JSON should crash the run, not train on defaults
+                string path = args[i + 1];
+                if (Application.isBatchMode) // training and benchmarks: a bad path or JSON must crash the run, not train on defaults
+                {
+                    CommandLinePath = path;
+                    JsonUtility.FromJsonOverwrite(File.ReadAllText(path), settings);
+                    return settings;
+                }
+                try { JsonUtility.FromJsonOverwrite(File.ReadAllText(path), settings); }
+                catch (Exception e)
+                {
+                    Debug.LogWarning($"[session] could not read -session '{path}', using defaults: {e.Message}");
+                    return new SessionSettings();
+                }
+                CommandLinePath = path;
                 return settings;
             }
             // Web twin of -session: page.html?session=<url-encoded JSON> skips the menu (direct links, browser tests).
-            if (FromUrl(Application.absoluteURL, settings))
+            string url = Application.absoluteURL;
+            if (FromUrl(url, settings))
             {
                 CommandLinePath = "url";
                 return settings;
             }
+            if (HasUrlSession(url)) return new SessionSettings(); // malformed link: warned, defaults, the menu
+
             var json = PlayerPrefs.GetString(PrefsKey, "");
-            if (!string.IsNullOrEmpty(json)) JsonUtility.FromJsonOverwrite(json, settings);
+            if (string.IsNullOrEmpty(json)) return settings;
+            settings = FromSaved(json, out bool rewrite);
+            if (rewrite) settings.Save(); // so the warning shows once, not on every launch
             return settings;
         }
 
-        /// <summary>Overwrites <paramref name="into"/> from a URL's `session=` query value (URL-encoded JSON). False when there is none.</summary>
+        private static bool HasUrlSession(string url) => (url?.IndexOf("session=", StringComparison.Ordinal) ?? -1) >= 0;
+
+        /// <summary>
+        /// Settings from a PlayerPrefs JSON. Malformed JSON gives defaults; a <see cref="SchemaVersion"/> other than
+        /// <see cref="CurrentVersion"/> (including none) gives defaults plus only the player's level choices
+        /// (<see cref="KeepChoicesOf"/>). <paramref name="rewrite"/> says the caller should save the result. Never throws.
+        /// </summary>
+        public static SessionSettings FromSaved(string json, out bool rewrite)
+        {
+            var saved = new SessionSettings { SchemaVersion = 0 }; // a JSON without the field stays 0
+            rewrite = false;
+            if (!TryOverwrite(json, saved)) { rewrite = true; return new SessionSettings(); }
+            if (saved.SchemaVersion == CurrentVersion) return saved;
+            Debug.LogWarning($"[session] saved settings are version {saved.SchemaVersion}, expected {CurrentVersion}: keeping only the level and difficulty choices");
+            rewrite = true;
+            var fresh = new SessionSettings();
+            fresh.KeepChoicesOf(saved);
+            return fresh;
+        }
+
+        /// <summary>Overwrites <paramref name="into"/> from JSON. False (warning logged, <paramref name="into"/> back to defaults) when it is malformed.</summary>
+        public static bool TryOverwrite(string json, SessionSettings into)
+        {
+            try
+            {
+                JsonUtility.FromJsonOverwrite(json, into);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[session] malformed settings JSON, using defaults: {e.Message}");
+                into.ResetToDefaults();
+                return false;
+            }
+        }
+
+        /// <summary>Overwrites <paramref name="into"/> from a URL's `session=` query value (URL-encoded JSON). False when there is none, or when it is malformed (defaults then).</summary>
         public static bool FromUrl(string url, SessionSettings into)
         {
-            int q = url?.IndexOf("session=", StringComparison.Ordinal) ?? -1;
-            if (q < 0) return false;
+            if (!HasUrlSession(url)) return false;
+            int q = url.IndexOf("session=", StringComparison.Ordinal);
             var value = url.Substring(q + "session=".Length).Split('&', '#')[0];
-            JsonUtility.FromJsonOverwrite(Uri.UnescapeDataString(value), into);
-            return true;
+            try { return TryOverwrite(Uri.UnescapeDataString(value), into); }
+            catch (UriFormatException e)
+            {
+                Debug.LogWarning($"[session] malformed ?session= link, using defaults: {e.Message}");
+                into.ResetToDefaults();
+                return false;
+            }
+        }
+
+        /// <summary>The fields that are the player's own picks rather than a mode's rules or Lab tuning: the level (and where it comes from), the Random-levels difficulty slider and the Versus difficulty.</summary>
+        public void KeepChoicesOf(SessionSettings other)
+        {
+            Level = other.Level;
+            Levels = other.Levels;
+            Difficulty = other.Difficulty;
+            VersusDifficulty = other.VersusDifficulty;
         }
 
         public void Save() => PlayerPrefs.SetString(PrefsKey, JsonUtility.ToJson(this));

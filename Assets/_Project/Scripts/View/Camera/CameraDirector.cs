@@ -97,15 +97,22 @@ namespace RLPlatform.View
         }
     }
 
+    /// <summary>Marks a scene camera that already has its rig, so directing the same scene twice builds nothing twice.</summary>
+    public sealed class CameraRigApplied : MonoBehaviour { }
+
     /// <summary>Picks the camera rig when a level loads: follow the human if there is one, else the static full view.</summary>
     public static class CameraDirector
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
         {
-            SceneManager.sceneLoaded += (_, _) => Direct();
+            // Domain reload is off in the Editor: this runs again on every Play, so unsubscribe first or handlers pile up.
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
             Direct();
         }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Direct();
 
         private static void Direct()
         {
@@ -113,6 +120,8 @@ namespace RLPlatform.View
             var main = Camera.main;
             var episode = Object.FindAnyObjectByType<EpisodeManager>();
             if (main == null || episode == null) return;
+            if (main.TryGetComponent<CameraRigApplied>(out _)) return;
+            main.gameObject.AddComponent<CameraRigApplied>();
             var human = episode.Players.FirstOrDefault(p => p.Brain == BrainType.Human);
             ICameraRig rig = human != null ? new FollowRig(human.Motor.transform) : new StaticRig();
 

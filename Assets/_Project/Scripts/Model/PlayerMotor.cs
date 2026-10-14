@@ -56,6 +56,7 @@ namespace RLPlatform.Model
             _frameInput = default;
             _grounded = _jumpToConsume = _bufferedJumpUsable = _endedJumpEarly = _coyoteUsable = false;
             _frameLeftGrounded = float.MinValue;
+            _timeJumpWasPressed = float.MinValue; // the motor clock stops while inactive: a stale press would still count as "just pressed" and fire on landing
         }
 
         /// <summary>While true every driver's input is ignored (the start countdown): nobody, human or agent, gets a head start.</summary>
@@ -139,7 +140,7 @@ namespace RLPlatform.Model
         private bool _bufferedJumpUsable;
         private bool _endedJumpEarly;
         private bool _coyoteUsable;
-        private float _timeJumpWasPressed;
+        private float _timeJumpWasPressed = float.MinValue; // "never": a first landing must not count as a fresh press
 
         private bool HasBufferedJump => _bufferedJumpUsable && _time < _timeJumpWasPressed + _stats.JumpBuffer;
         private bool CanUseCoyote => _coyoteUsable && !_grounded && _time < _frameLeftGrounded + _stats.CoyoteTime;
@@ -158,7 +159,7 @@ namespace RLPlatform.Model
         private void ExecuteJump()
         {
             _endedJumpEarly = false;
-            _timeJumpWasPressed = 0;
+            _timeJumpWasPressed = float.MinValue;
             _bufferedJumpUsable = false;
             _coyoteUsable = false;
             _frameVelocity.y = _stats.JumpPower;

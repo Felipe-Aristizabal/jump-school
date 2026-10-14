@@ -103,6 +103,18 @@ namespace RLPlatform.Tests
         }
 
         [Test]
+        public void CancelledEditKeepsTheBudget()
+        {
+            var e = Editor(Flat());
+            Assert.AreEqual(EditResult.Scheduled, e.Request(EditKind.PlaceSpikes, new Vector2Int(5, 1), 0));
+            Assert.AreEqual(4, e.Remaining, "an accepted edit is reserved while it is telegraphed");
+            _players.Add(new Vector2(10.5f, 2)); // walked into the warned area
+            e.Tick(1f);
+            Assert.AreEqual(5, e.Remaining, "it never changed the level, so it is not spent");
+            Assert.IsNull(e.Pending);
+        }
+
+        [Test]
         public void BudgetRunsOut()
         {
             var e = Editor(Flat(), budget: 2, telegraph: 0);

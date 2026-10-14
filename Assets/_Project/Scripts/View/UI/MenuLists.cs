@@ -19,7 +19,7 @@ namespace RLPlatform.View
                 if (mode.Locked)
                 {
                     card.AddToClassList("mode-card--locked");
-                    card.Add(Text("COMING SOON", "mode-card__badge"));
+                    card.Add(Text("AI NOT INSTALLED", "mode-card__badge"));
                 }
                 else
                 {

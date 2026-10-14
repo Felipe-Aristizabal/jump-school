@@ -18,7 +18,12 @@ namespace RLPlatform.Model
         bool Locked { get; }
         /// <summary>A short tag on the mode card (e.g. BETA); null for none.</summary>
         string Badge { get; }
-        /// <summary>Writes the mode's rules into the session; the level choice is applied afterwards.</summary>
+        /// <summary>The player policy the mode runs, and the fallback when a session names one that is not installed (see <see cref="PolicyFallback"/>).</summary>
+        string DefaultPolicy { get; }
+        /// <summary>
+        /// Writes the mode's rules into the session; the level choice is applied afterwards. Race, Watch and Versus start from
+        /// defaults (keeping only <see cref="SessionSettings.KeepChoicesOf"/>), so Lab leftovers never leak into them.
+        /// </summary>
         void Configure(SessionSettings s);
     }
 
@@ -30,6 +35,15 @@ namespace RLPlatform.Model
         };
 
         public static IGameModeDefinition Get(GameMode mode) => All.First(m => m.Mode == mode);
+
+        /// <summary>A preset's starting point: every field back to its default except the player's own level picks.</summary>
+        internal static void StartFromDefaults(SessionSettings s)
+        {
+            var keep = new SessionSettings();
+            keep.KeepChoicesOf(s);
+            s.ResetToDefaults();
+            s.KeepChoicesOf(keep);
+        }
 
         /// <summary>Race and Versus: the human waits for the countdown with everyone else, and respawns after dying.</summary>
         internal static void HumanRules(SessionSettings s)
@@ -48,12 +62,15 @@ namespace RLPlatform.Model
         public string Description => "Beat the trained agents to the flag. They run as ghosts beside you.";
         public bool Locked => false;
         public string Badge => null;
+        public string DefaultPolicy => SessionSettings.DefaultPolicy;
 
         public void Configure(SessionSettings s)
         {
+            GameModes.StartFromDefaults(s);
             s.Mode = Mode;
             GameModes.HumanRules(s);
             s.PlayerBrain = BrainType.RL;
+            s.Policy = DefaultPolicy;
             s.PlayerCount = 5;
             s.Mastermind = MastermindMode.Off;
             s.EpisodeTimeLimit = 90;
@@ -68,14 +85,17 @@ namespace RLPlatform.Model
         public string Description => "Sit back and watch the agents play, with live stats.";
         public bool Locked => false;
         public string Badge => null;
+        public string DefaultPolicy => SessionSettings.DefaultPolicy;
 
         public void Configure(SessionSettings s)
         {
+            GameModes.StartFromDefaults(s);
             s.Mode = Mode;
             s.HumanPlayer = false;
             s.HumanRespawns = false;
             s.StartCountdown = 0;
             s.PlayerBrain = BrainType.RL;
+            s.Policy = DefaultPolicy;
             s.PlayerCount = 8;
             s.Mastermind = MastermindMode.Off;
             s.EpisodeTimeLimit = 20;
@@ -93,15 +113,30 @@ namespace RLPlatform.Model
         public GameMode Mode => GameMode.Versus;
         public string Title => "Versus";
         public string Description => "You against the Mastermind, an AI that rebuilds the level while you play.";
-        public bool Locked => !System.Linq.Enumerable.Contains(PolicyCatalogs.Current.Ids, new SessionSettings().MastermindPolicy);
+        /// <summary>Locked unless the Mastermind and antagonist policies this mode sets (the ids a session will actually use) are installed.</summary>
+        public bool Locked
+        {
+            get
+            {
+                var s = new SessionSettings();
+                Configure(s);
+                var ids = PolicyCatalogs.Current.Ids;
+                return !ids.Contains(s.MastermindPolicy) || !ids.Contains(s.AntagonistPolicy);
+            }
+        }
         public string Badge => "BETA"; // v0.1 ships a Mastermind stopped mid-training (mastermind_asym_s1, 160k steps)
+        public string DefaultPolicy => SessionSettings.DefaultPolicy;
 
         public void Configure(SessionSettings s)
         {
+            GameModes.StartFromDefaults(s);
             s.Mode = Mode;
             GameModes.HumanRules(s);
             s.Mastermind = MastermindMode.RL;
             s.PlayerBrain = BrainType.RL;
+            s.Policy = DefaultPolicy;
+            s.AntagonistPolicy = SessionSettings.DefaultAntagonistPolicy;
+            s.MastermindPolicy = SessionSettings.DefaultMastermindPolicy;
             s.PlayerCount = 2;
             s.EpisodeTimeLimit = 90;
             s.MaxEpisodes = 0;
@@ -122,6 +157,7 @@ namespace RLPlatform.Model
         public string Description => "Every setting by hand: brains, rewards, levels, speed.";
         public bool Locked => false;
         public string Badge => null;
+        public string DefaultPolicy => SessionSettings.DefaultPolicy;
 
         public void Configure(SessionSettings s) => s.Mode = Mode;
     }

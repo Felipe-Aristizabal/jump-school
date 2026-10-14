@@ -171,7 +171,12 @@ namespace RLPlatform.Model
             var p = Pending;
             Pending = null;
             var check = Validate(p.Edit, p.Area);
-            if (check != EditResult.Scheduled) { Cancelled?.Invoke(p, check); return; }
+            if (check != EditResult.Scheduled)
+            {
+                Remaining = Mathf.Min(Rules.Budget, Remaining + 1); // nothing changed, so the edit was never spent
+                Cancelled?.Invoke(p, check);
+                return;
+            }
             p.Edit.Apply(Grid, p.Area);
             Applied?.Invoke(p);
         }

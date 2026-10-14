@@ -13,7 +13,8 @@ namespace RLPlatform.Controller
     public class GeneratedLevels
     {
         public const int SeedRange = 1_000_000;
-        public string Name { get; private set; }
+        public const int MaxAttempts = 5;
+        public string Name { get; private set; } // the level on screen: the scene's own until the first one is painted
 
         private readonly SessionSettings _s;
         private readonly PlayerMotorStats _stats;
@@ -27,6 +28,7 @@ namespace RLPlatform.Controller
         {
             _s = s;
             _stats = stats;
+            Name = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
             _rng = new System.Random(sessionSeed); // own stream: level order doesn't shift when other code draws randoms
             _ground = GameObject.Find("Ground").GetComponent<Tilemap>();
             _hazards = GameObject.Find("Hazards").GetComponent<Tilemap>();
@@ -39,7 +41,28 @@ namespace RLPlatform.Controller
             _frame = new RectInt(authored.Origin, new Vector2Int(authored.Width, authored.Height));
         }
 
+        /// <summary>
+        /// Paints the level for an episode. This runs inside the episode reset, so a throwing generator must not stop the reset:
+        /// it retries with the next seed up to <see cref="MaxAttempts"/> times, then keeps the level already on screen.
+        /// </summary>
         public void Build(int episode)
+        {
+            for (int attempt = 0; attempt < MaxAttempts; attempt++)
+            {
+                try
+                {
+                    BuildOnce(episode + attempt);
+                    return;
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogWarning($"[levels] generating a level for episode {episode} failed (attempt {attempt + 1}/{MaxAttempts}): {e}");
+                }
+            }
+            Debug.LogError($"[levels] no level could be generated for episode {episode}; keeping '{Name}'");
+        }
+
+        private void BuildOnce(int episode)
         {
             int seed = _s.LevelCount > 0 ? _s.LevelSeedBase + episode % _s.LevelCount : _s.LevelSeedBase + _rng.Next(SeedRange);
             var level = LevelGenerator.Generate(seed, _s.Difficulty, _frame, _stats);
