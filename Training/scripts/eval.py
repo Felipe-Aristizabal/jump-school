@@ -15,10 +15,12 @@ dropped and the copy is written to Training/results/<run>/eval_config.yaml. Afte
 compared with the run's (max abs diff must be 0); a mismatch writes eval_<set>.invalid.json and exits 1.
 The JSON records `complete` (episodes == the session's MaxEpisodes), `weights_verified` and a `provenance` block.
 Output of mlagents goes to Training/results/<eval_id>/eval.log.
+Also in the JSON: `levelset_sha1` (which levels, in order), and in `provenance` the session file's contents, the config md5,
+the training manifest's commit / seed / dirty flags (`trained`), a digest of the generator sources on disk, library versions.
+Not recorded: the generator version of the *build* (needs a C# log line), see work/audit S5.
 """
 import argparse
 import copy
-import datetime
 import hashlib
 import json
 import os
@@ -30,7 +32,7 @@ import time
 
 import yaml
 
-from _common import RESULTS, ROOT, git_state
+from _common import RESULTS, ROOT, env_provenance, generator_digest, git_provenance, kill_tree, md5, tool_versions
 
 BEHAVIOR = "Player"  # the behavior name of every eval session's agents (PlayerAgent.AddTo)
 SMALL_BUDGET = 1000  # agent-episodes (MaxEpisodes x PlayerCount) at or under which a set is "short"
@@ -58,6 +60,7 @@ def summarize(log_dir):
         "levels": len(per_level),
         "levels_solved_by_majority": sum(r > 0.5 for r in level_rates) / len(level_rates),
         "level_success_quartiles": [level_rates[int(q * (len(level_rates) - 1))] for q in (0, 0.25, 0.5, 0.75, 1)],
+        "levelset_sha1": hashlib.sha1(",".join(e["Level"] for e in episodes).encode()).hexdigest()[:12],  # which levels, in order (not which generator)
     }
 
 
@@ -81,6 +84,18 @@ def sanitize_config(cfg, checkpoint_interval=None):
     return cfg, dropped
 
 
+def trained_provenance(run):
+    """What the run's manifest says about the code and seed that trained the weights (None for a run without one)."""
+    path = run / "manifest.json"
+    if not path.exists():
+        return None
+    m = json.loads(path.read_text())
+    last = (m.get("resumes") or [m])[-1]
+    return {"run_started": m.get("started"), "seed": m.get("seed"), "config_file": m.get("config_file"), "commit": m.get("commit"),
+            "dirty": m.get("dirty"), "dirty_code": m.get("dirty_code"), "resumes": len(m.get("resumes", [])),
+            "last_segment_commit": last.get("commit"), "last_segment_dirty_code": last.get("dirty_code")}
+
+
 def load_run_config(run):
     # mlagents writes its resolved config copy only when a run ends; mid-run, use the config the manifest recorded.
     path = run / "configuration.yaml"
@@ -90,14 +105,6 @@ def load_run_config(run):
 
 
 # ---- weights ---------------------------------------------------------------------------------------------------------
-
-def md5(path):
-    h = hashlib.md5()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
 
 def load_checkpoint(path):
     """(policy tensors, global step) of an mlagents checkpoint.pt."""
@@ -144,14 +151,6 @@ def verify_weights(reference, eval_dir, behaviors):
 
 # ---- running mlagents ------------------------------------------------------------------------------------------------
 
-def kill_tree(proc):
-    if os.name == "nt":
-        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
-    else:
-        os.killpg(proc.pid, 9)
-    proc.wait()
-
-
 def run_mlagents(cmd, log_path, timeout_s):
     """Run cmd with all output appended to log_path. Returns (exit code or None on timeout, seconds)."""
     start = time.time()
@@ -162,19 +161,6 @@ def run_mlagents(cmd, log_path, timeout_s):
         except subprocess.TimeoutExpired:
             kill_tree(proc)
             return None, time.time() - start
-
-
-def utc(mtime):
-    return datetime.datetime.fromtimestamp(mtime, datetime.timezone.utc).isoformat(timespec="seconds")
-
-
-def env_provenance(cfg):
-    exe = ROOT / (cfg.get("env_settings", {}).get("env_path") or "Builds/Train/RL-2DPlatform.exe")
-    out = {"env_exe": str(exe.relative_to(ROOT)), "env_exe_mtime": utc(exe.stat().st_mtime) if exe.exists() else None}
-    # the launcher exe rarely changes; the game code is in the Managed dlls
-    dlls = list((exe.parent / f"{exe.stem}_Data" / "Managed").glob("RLPlatform.*.dll"))
-    out["env_game_dlls_mtime"] = utc(max(d.stat().st_mtime for d in dlls)) if dlls else None
-    return out
 
 
 # ---- main ------------------------------------------------------------------------------------------------------------
@@ -231,7 +217,7 @@ def main():
     if missing:
         sys.exit(f"No checkpoint to evaluate: {missing}")
     sessions = [ROOT / s for s in args.sessions] or sorted((ROOT / "Training" / "sessions").glob("eval_*.json"))
-    git = git_state()
+    git, _ = git_provenance()
     failed = []
 
     for session in sessions:
@@ -292,8 +278,12 @@ def main():
                 "dropped_init_path": dropped,
                 "eval_config": str(config.relative_to(ROOT)),
                 "checkpoint_interval": clean["behaviors"][BEHAVIOR].get("checkpoint_interval"),
-                "git_commit": git["commit"], "git_dirty": git["dirty"],
-                "session_md5": md5(session),
+                "git_commit": git["commit"], "git_dirty": git["dirty"], "git_dirty_code": git["dirty_code"],
+                "session_md5": md5(session), "session": spec,
+                "config_md5": md5(config),
+                "trained": trained_provenance(run),
+                "generator": generator_digest(),
+                "versions": tool_versions(),
                 **env_provenance(cfg),
             })
         valid = weights["weights_verified"]
