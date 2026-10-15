@@ -54,6 +54,7 @@ namespace RLPlatform.Model
         public int EpisodeTimeLimit = 60; // seconds, 0 = none
         public int MaxEpisodes;           // 0 = endless
         public int Seed;                  // 0 = random every run
+        public int ProbeSeconds;          // web-performance probe (View/Diagnostics/PerfProbe): 0 = off; N = measure N seconds after a warm-up. Set by benchmark links/files only, no menu control, presets leave it 0
 
         // Player rewards (master plan §3.3), applied by EpisodeManager from roadmap phase 2
         public float ExitReward = 1f;
@@ -80,24 +81,27 @@ namespace RLPlatform.Model
         /// <summary>The `-session` file this session was read from ("url" for a web `?session=` link), or null when it came from PlayerPrefs (the menu).</summary>
         public static string CommandLinePath { get; private set; }
 
+        /// <summary>Why the `-session` file could not be read (batch mode only), or null. SessionBootstrap logs it and exits 1: the Model only reports.</summary>
+        public static string LoadError { get; private set; }
+
         private static SessionSettings Load()
         {
             var settings = new SessionSettings();
+            LoadError = null;
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-session");
             if (i >= 0 && i + 1 < args.Length)
             {
                 string path = args[i + 1];
-                if (Application.isBatchMode) // training and benchmarks: a bad path or JSON must crash the run, not train on defaults
+                if (Application.isBatchMode) // training and benchmarks: a bad path or JSON must fail the run (SessionBootstrap exits 1), not train on defaults
                 {
                     CommandLinePath = path;
-                    JsonUtility.FromJsonOverwrite(File.ReadAllText(path), settings);
+                    if (!TryReadFile(path, settings, out string error)) LoadError = error; // defaults, so Current never throws
                     return settings;
                 }
-                try { JsonUtility.FromJsonOverwrite(File.ReadAllText(path), settings); }
-                catch (Exception e)
+                if (!TryReadFile(path, settings, out string reason))
                 {
-                    Debug.LogWarning($"[session] could not read -session '{path}', using defaults: {e.Message}");
+                    Debug.LogWarning($"[session] could not read -session, using defaults: {reason}");
                     return new SessionSettings();
                 }
                 CommandLinePath = path;
@@ -105,7 +109,7 @@ namespace RLPlatform.Model
             }
             // Web twin of -session: page.html?session=<url-encoded JSON> skips the menu (direct links, browser tests).
             string url = Application.absoluteURL;
-            if (FromUrl(url, settings))
+            if (ApplyUrl(url, settings))
             {
                 CommandLinePath = "url";
                 return settings;
@@ -119,7 +123,38 @@ namespace RLPlatform.Model
             return settings;
         }
 
-        private static bool HasUrlSession(string url) => (url?.IndexOf("session=", StringComparison.Ordinal) ?? -1) >= 0;
+        // Start of the value in `?session=` / `&session=` (not `mysession=`), or -1.
+        private static int UrlSessionValueStart(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return -1;
+            foreach (var key in new[] { "?session=", "&session=" })
+            {
+                int q = url.IndexOf(key, StringComparison.Ordinal);
+                if (q >= 0) return q + key.Length;
+            }
+            return -1;
+        }
+
+        private static bool HasUrlSession(string url) => UrlSessionValueStart(url) >= 0;
+
+        /// <summary>
+        /// A `?session=` link as the player means it: the link's fields, then the mode they name applies its preset (a link with just
+        /// <c>{"Mode":1}</c> is a Race), then the link's fields again so what it names explicitly wins. Lab's preset is a no-op.
+        /// Only links get presets: `-session` files are raw by design (training). False when there is no (valid) session.
+        /// </summary>
+        public static bool ApplyUrl(string url, SessionSettings into)
+        {
+            if (!FromUrl(url, into)) return false;
+            if (!Enum.IsDefined(typeof(GameMode), into.Mode)) // JsonUtility takes any int for an enum; a link must never throw out of Load
+            {
+                Debug.LogWarning($"[session] malformed ?session= link (Mode {(int)into.Mode} is not a mode), using defaults");
+                into.ResetToDefaults();
+                return false;
+            }
+            GameModes.Get(into.Mode).Configure(into);
+            FromUrl(url, into);
+            return true;
+        }
 
         /// <summary>
         /// Settings from a PlayerPrefs JSON. Malformed JSON gives defaults; a <see cref="SchemaVersion"/> other than
@@ -137,6 +172,35 @@ namespace RLPlatform.Model
             var fresh = new SessionSettings();
             fresh.KeepChoicesOf(saved);
             return fresh;
+        }
+
+        /// <summary>
+        /// Overwrites <paramref name="into"/> from a `-session` JSON file. Pure: no logging, never throws. False with a reason that names the path
+        /// when the file is missing, unreadable or malformed; <paramref name="into"/> is then back at defaults.
+        /// </summary>
+        public static bool TryReadFile(string path, SessionSettings into, out string error)
+        {
+            error = null;
+            string json;
+            try
+            {
+                if (!File.Exists(path)) { error = $"file not found: {path}"; into.ResetToDefaults(); return false; }
+                json = File.ReadAllText(path);
+            }
+            catch (Exception e)
+            {
+                error = $"cannot read {path}: {e.Message}";
+                into.ResetToDefaults();
+                return false;
+            }
+            try { JsonUtility.FromJsonOverwrite(json, into); }
+            catch (Exception e)
+            {
+                error = $"malformed JSON in {path}: {e.Message}";
+                into.ResetToDefaults();
+                return false;
+            }
+            return true;
         }
 
         /// <summary>Overwrites <paramref name="into"/> from JSON. False (warning logged, <paramref name="into"/> back to defaults) when it is malformed.</summary>
@@ -159,8 +223,7 @@ namespace RLPlatform.Model
         public static bool FromUrl(string url, SessionSettings into)
         {
             if (!HasUrlSession(url)) return false;
-            int q = url.IndexOf("session=", StringComparison.Ordinal);
-            var value = url.Substring(q + "session=".Length).Split('&', '#')[0];
+            var value = url.Substring(UrlSessionValueStart(url)).Split('&', '#')[0];
             try { return TryOverwrite(Uri.UnescapeDataString(value), into); }
             catch (UriFormatException e)
             {
@@ -179,7 +242,12 @@ namespace RLPlatform.Model
             VersusDifficulty = other.VersusDifficulty;
         }
 
-        public void Save() => PlayerPrefs.SetString(PrefsKey, JsonUtility.ToJson(this));
+        /// <summary>Saves to PlayerPrefs, except for a `-session` or `?session=` run, which never overwrites the player's saved menu settings.</summary>
+        public void Save()
+        {
+            if (CommandLinePath != null) return;
+            PlayerPrefs.SetString(PrefsKey, JsonUtility.ToJson(this));
+        }
 
         // In place, so UI bound to this instance picks the defaults up.
         public void ResetToDefaults() => JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new SessionSettings()), this);

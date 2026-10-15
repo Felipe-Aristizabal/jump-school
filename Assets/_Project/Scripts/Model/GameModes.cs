@@ -112,7 +112,11 @@ namespace RLPlatform.Model
     {
         public GameMode Mode => GameMode.Versus;
         public string Title => "Versus";
-        public string Description => "You against the Mastermind, an AI that rebuilds the level while you play.";
+        public string Description => "Beta: you against the Mastermind, an AI that changes the level while you play. Its training stopped early, so expect odd edits.";
+
+        // The conditions the shipped Mastermind was trained at (train_paired_asym.json): its observation includes Elapsed / EpisodeTimeLimit.
+        private const float TrainedInterval = 1f;
+        private const int TrainedTimeLimit = 20;
         /// <summary>Locked unless the Mastermind and antagonist policies this mode sets (the ids a session will actually use) are installed.</summary>
         public bool Locked
         {
@@ -138,7 +142,8 @@ namespace RLPlatform.Model
             s.AntagonistPolicy = SessionSettings.DefaultAntagonistPolicy;
             s.MastermindPolicy = SessionSettings.DefaultMastermindPolicy;
             s.PlayerCount = 2;
-            s.EpisodeTimeLimit = 90;
+            s.EpisodeTimeLimit = TrainedTimeLimit;
+            s.MastermindInterval = TrainedInterval;
             s.MaxEpisodes = 0;
             (s.MaxGadgets, s.MastermindTelegraph) = s.VersusDifficulty switch
             {

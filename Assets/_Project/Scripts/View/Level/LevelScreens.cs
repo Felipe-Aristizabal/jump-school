@@ -75,6 +75,9 @@ namespace RLPlatform.View
             root.Q<Button>("resumeButton").clicked += () => GamePause.Set(false);
             root.Q<Button>("restartButton").clicked += SceneFlow.Retry;
             root.Q<Button>("pauseMenuButton").clicked += SceneFlow.ToMenu;
+            // On the panel root, not the card: it fires whatever holds focus. Pad B / Esc through the UI resumes; Esc also reaches
+            // PauseControl, and TryToggle lets only the first of the two act in a frame.
+            root.RegisterCallback<NavigationCancelEvent>(_ => GamePause.TryToggle(false));
             GamePause.Changed += OnChanged;
         }
 
@@ -113,6 +116,7 @@ namespace RLPlatform.View
             root.Q<Button>("retryButton").clicked += SceneFlow.Retry;
             root.Q<Button>("nextButton").clicked += SceneFlow.Next;
             root.Q<Button>("resultsMenuButton").clicked += SceneFlow.ToMenu;
+            root.RegisterCallback<NavigationCancelEvent>(_ => { if (_shown) SceneFlow.ToMenu(); }); // B / Esc = Back: the main menu (on the root: no focus needed)
             _episode = episode;
             _episode.PlayerResolved += OnResolved;
         }
@@ -138,6 +142,37 @@ namespace RLPlatform.View
             _card.RemoveFromClassList("hidden");
             _card.Q<Button>("retryButton").Focus();
             if (r.Finished && r.Place == 1) Sfx.Play(SoundBank.Pick(SoundBank.Shared?.Finish), 0.9f, 0);
+        }
+    }
+
+    /// <summary>
+    /// How to play, in one static line naming keyboard and pad: over the level during the countdown (only with a human) and on the pause card.
+    /// Without a human (Watch, Lab) the pause card only says how to resume. The level line stays up for the whole countdown and a bit after GO.
+    /// </summary>
+    public sealed class ControlsHint : ILevelScreen
+    {
+        public const string PlayText = "Reach the flag. Move: arrows / A D. Jump: Space / W / Up (hold = higher). Pause: Esc. Pad: stick, A, Start";
+        public const string PausedText = "Resume: Esc / Start. Move: arrows / A D. Jump: Space / W / Up (hold = higher). Pad: stick, A";
+        public const string WatchText = "Resume: Esc / Start";
+        private const float AfterGoSeconds = 2f;
+        private readonly Label _levelHint;
+        private readonly bool _hasHuman;
+        private float _left; // real seconds the line stays after the countdown ends
+
+        public ControlsHint(VisualElement root, bool hasHuman)
+        {
+            _hasHuman = hasHuman;
+            _levelHint = root.Q<Label>("controlsHint");
+            _levelHint.text = PlayText;
+            root.Q<Label>("pauseHint").text = hasHuman ? PausedText : WatchText;
+        }
+
+        public void Tick(HudContext c)
+        {
+            bool resultsHold = GamePause.Paused && !GamePause.UserCanToggle;
+            if (c.Episode.CountingDown) _left = AfterGoSeconds;
+            else if (_left > 0) _left -= Time.unscaledDeltaTime;
+            _levelHint.EnableInClassList("hidden", !_hasHuman || _left <= 0 || resultsHold);
         }
     }
 

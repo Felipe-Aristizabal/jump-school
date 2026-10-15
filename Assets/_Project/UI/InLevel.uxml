@@ -5,6 +5,7 @@
         <ui:VisualElement name="hudStats" class="hud" picking-mode="Ignore" />
 
         <ui:Label name="countdown" class="countdown hidden" picking-mode="Ignore" />
+        <ui:Label name="controlsHint" class="controls-hint hidden" picking-mode="Ignore" />
 
         <ui:VisualElement name="pauseScreen" class="overlay hidden">
             <ui:VisualElement class="card card--small">
@@ -12,6 +13,7 @@
                 <ui:Button name="resumeButton" text="Resume" class="menu-button menu-button--primary" />
                 <ui:Button name="restartButton" text="Restart" class="menu-button" />
                 <ui:Button name="pauseMenuButton" text="Main menu" class="menu-button back-button" />
+                <ui:Label name="pauseHint" class="hint" />
             </ui:VisualElement>
         </ui:VisualElement>
 

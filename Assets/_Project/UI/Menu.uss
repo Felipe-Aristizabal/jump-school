@@ -7,6 +7,7 @@
     --muted: #AEB5C9;
     --grass: #23906A;
     --grass-light: #36E377;
+    --grass-dark: #1B6E50;
     --danger: #FF8A80;
     --radius: 10px;
 }
@@ -106,8 +107,12 @@
     background-color: var(--ink);
 }
 
-.menu-button:focus {
-    border-color: var(--grass-light);
+/* Keyboard / pad focus: cream border and a small grow, readable on every button and card. */
+.menu-button:focus,
+.mode-card:focus,
+.press-start:focus {
+    border-color: var(--text);
+    scale: 1.04 1.04;
 }
 
 .menu-button--primary {
@@ -118,9 +123,15 @@
     background-color: #2AA87B;
 }
 
+/* After :hover so a press shows while the pointer is over the button. */
+.menu-button--primary:active {
+    background-color: var(--grass-dark);
+}
+
 /* Cards (setup / settings) */
 .card {
     width: 1120px;
+    max-width: 94%;
     max-height: 92%;
     padding: 24px 32px;
     background-color: var(--panel);
@@ -170,7 +181,7 @@
 }
 
 .section__badge {
-    font-size: 15px;
+    font-size: 16px;
     color: var(--muted);
 }
 
@@ -216,6 +227,10 @@
     color: var(--grass-light);
 }
 
+.card .unity-base-field:focus > .unity-base-field__input {
+    border-color: var(--text);
+}
+
 .card .unity-base-slider__text-field {
     width: 72px;
 }
@@ -252,17 +267,18 @@
     color: var(--ink);
     background-color: rgba(0, 0, 0, 0);
     border-width: 0;
-    transition-property: opacity;
-    transition-duration: 0.6s;
+    transition-property: opacity, scale;
+    transition-duration: 0.6s, 0.1s;
 }
 
 .press-start--dim {
-    opacity: 0.25;
+    opacity: 0.5;
 }
 
 /* Mode select */
 .card--modes {
     width: 1240px;
+    max-width: 94%;
 }
 
 .mode-list {
@@ -272,9 +288,9 @@
 }
 
 .mode-card {
-    width: 270px;
-    height: 250px;
-    margin: 0 10px;
+    width: 258px;        /* 4 cards fit the 94% card of a 1280-wide reference screen */
+    min-height: 250px;
+    margin: 0 8px;
     padding: 16px;
     flex-direction: column;
     justify-content: flex-start;
@@ -291,8 +307,8 @@
     background-color: #4A526A;
 }
 
-.mode-card:focus {
-    border-color: var(--grass-light);
+.mode-card:active {
+    background-color: var(--panel);
 }
 
 .mode-card__title {
@@ -303,7 +319,7 @@
 
 .mode-card__text {
     white-space: normal;
-    font-size: 22px;
+    font-size: 18px;
     color: var(--muted);
 }
 
@@ -313,7 +329,7 @@
 
 .mode-card__badge {
     margin-top: auto;
-    font-size: 15px;
+    font-size: 16px;
     -unity-font-style: bold;
     color: var(--grass-light);
 }

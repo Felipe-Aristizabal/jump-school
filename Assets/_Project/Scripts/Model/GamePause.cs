@@ -16,11 +16,29 @@ namespace RLPlatform.Model
         public static bool UserCanToggle { get; private set; } = true;
         public static event Action<bool> Changed;
 
+        /// <summary>The <see cref="Time.frameCount"/> of the last real change, or -1 (see <see cref="TryToggle"/>).</summary>
+        public static int ChangedFrame { get; private set; } = -1;
+        public static bool ChangedThisFrame => ChangedFrame == Time.frameCount;
+
+        /// <summary>
+        /// The player's pause/resume press, from any input path (the pause control, the UI's Cancel). False and nothing happens when the results
+        /// hold the pause, when the pause already changed in this frame (the other path got there first with the same Esc), or when it is already
+        /// in the wanted state. <paramref name="to"/> null toggles.
+        /// </summary>
+        public static bool TryToggle(bool? to = null)
+        {
+            bool target = to ?? !Paused;
+            if (!UserCanToggle || ChangedThisFrame || target == Paused) return false;
+            Set(target);
+            return true;
+        }
+
         public static void Set(bool paused, bool userCanToggle = true)
         {
             UserCanToggle = userCanToggle;
             if (paused == Paused) return;
             Paused = paused;
+            ChangedFrame = Time.frameCount;
             if (paused)
             {
                 _resumeScale = Time.timeScale > 0 ? Time.timeScale : 1f;
@@ -36,6 +54,7 @@ namespace RLPlatform.Model
             if (Paused) Time.timeScale = _resumeScale;
             Paused = false;
             UserCanToggle = true;
+            ChangedFrame = -1;
         }
     }
 }

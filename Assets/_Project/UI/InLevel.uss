@@ -16,9 +16,10 @@
 }
 
 .hud-stat {
-    min-width: 130px;
+    width: 170px;
+    -unity-text-align: middle-center;
     margin: 0 6px 6px 6px;
-    padding: 6px 14px;
+    padding: 6px 10px;
     background-color: rgba(47, 52, 69, 0.82);
     border-width: 3px;
     border-color: var(--ink);
@@ -27,7 +28,7 @@
 }
 
 .hud-stat__caption {
-    font-size: 14px;
+    font-size: 16px;
     color: var(--muted);
     -unity-font-style: bold;
 }
@@ -87,4 +88,28 @@
 
 .result-row__value {
     -unity-font-style: bold;
+}
+
+/* Wide readouts (Time "0:12.3 / 0:20.0", Level "Random #906033"): fixed widths keep the neighbours from re-centring as digits change. */
+.hud-stat--wide {
+    width: 260px;
+}
+
+/* Controls line over the level during the countdown, and on the pause card. */
+.controls-hint {
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    bottom: 5%;
+    padding: 8px 16px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    font-size: 18px;
+    color: var(--text);
+    background-color: rgba(47, 52, 69, 0.82);
+    border-radius: var(--radius);
+}
+
+.card--small .hint {
+    -unity-text-align: upper-center;
 }

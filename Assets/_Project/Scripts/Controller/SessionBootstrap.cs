@@ -11,6 +11,12 @@ namespace RLPlatform.Controller
         private static void LoadSessionLevel()
         {
             var level = SessionSettings.Current.Level; // loading Current is what reads -session
+            if (SessionSettings.LoadError != null) // a bad -session file in batch mode: fail the run instead of training on defaults
+            {
+                Debug.LogError($"[session] could not read -session: {SessionSettings.LoadError}");
+                Application.Quit(1);
+                return;
+            }
             if (SessionSettings.CommandLinePath == null) return;
             if (SceneManager.GetActiveScene().name == level) return;
             if (!Application.CanStreamedLevelBeLoaded(level))

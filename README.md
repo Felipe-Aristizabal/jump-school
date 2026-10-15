@@ -61,7 +61,7 @@ Clone, then open the folder in Unity Hub (**Add ▸ Add project from disk**). Th
 |---|---|
 | **Race** | You against 5 trained agents (translucent ghosts) on the level you pick. A 3-2-1-GO countdown locks everyone's input first, so nobody gets a head start. Dying sends you back to the start (deaths count); the results screen shows your time, deaths and place |
 | **Watch** | 8 trained agents play episode after episode; the HUD shows the episode, agents home and the running success rate |
-| **Versus** | You against the Mastermind, an AI that edits the level while you play: a blinking warning, then the tiles change (never next to you, never making the level impossible). Two antagonist agents race as ghosts. Difficulty sets its edit budget and warning time. Unlocks once `MastermindPolicy_v1` and `AntagonistPolicy_v1` are installed, otherwise the card reads "AI NOT INSTALLED" (see `Training/README.md`) |
+| **Versus** | You against the Mastermind, an AI that edits the level while you play: a blinking warning, then the tiles change (never next to you, never making the level impossible for you or walling you in from where you stand). Two antagonist agents race as ghosts. Rounds are 20 s and the Mastermind decides once a second, the conditions it was trained at. Difficulty sets its edit budget and warning time. Unlocks once `MastermindPolicy_v1` and `AntagonistPolicy_v1` are installed, otherwise the card reads "AI NOT INSTALLED" (see `Training/README.md`) |
 | **Lab** | Every knob by hand (the research setup, below) |
 
 Race and Watch then ask for a level: any hand-made `Level_*`, or **Random level** (a new generated level, with a difficulty slider). In a level: **Esc** / gamepad **Start** pauses (Resume, Restart, Main menu). Settings has *Show FPS in levels*.
@@ -83,14 +83,14 @@ Race and Watch then ask for a level: any hand-made `Level_*`, or **Random level*
 | Time limit, Episodes | Per-episode limit in seconds; how many episodes before returning to the menu (0 = endless) |
 | Rewards | What the RL agents are paid: reaching the exit, dying, progress per unit, time. Progress is measured along the real route to the exit (`Progress: Path`, the checker's moves) or as a straight line (`Straight`, runs before M4) |
 
-3. **Controls:** arrows/WASD or the left stick to move, Space, W, Up or gamepad **A** to jump, Esc / **Start** to pause. Menus work with mouse, keyboard (arrows, Enter, Esc) and gamepad (D-pad, A, B).
+3. **Controls:** arrows/WASD or the left stick to move, Space, W, Up or gamepad **A** to jump, Esc / **Start** to pause. Menus work with mouse, keyboard (arrows, Enter, Esc) and gamepad (D-pad, A, B); the focused control has a cream outline. In a level the controls show during the countdown and on the pause card; Esc / B on the pause card resumes, and on the results card goes to the main menu. A Versus warning flashes at 2 Hz: hatched stripes mean spikes or digging, a solid outlined box means new ground. The UI is authored for a 1280x720 reference screen (text never below 16 reference px).
 
 An **episode** ends only when every player has reached the exit, died, or run out of time. Then everyone respawns (on a new level, if generated). Each episode writes an `[episode] {...}` line to the Unity console with its outcome.
 
-**In a browser:** with the Editor closed, `Training/.venv/Scripts/python Training/scripts/build.py --web` (about 12 minutes; output in `Builds/Web`), then `Training/.venv/Scripts/python Training/scripts/serve_web.py` and open http://localhost:8000. A `?session=` link skips the menu with any session fields as URL-encoded JSON, for example 8 trained agents racing you on Level_00:
+**In a browser:** with the Editor closed, `Training/.venv/Scripts/python Training/scripts/build.py --web` (12-40 minutes depending on free RAM, the wasm link needs 8+ GB; output in `Builds/Web`), then `Training/.venv/Scripts/python Training/scripts/serve_web.py` and open http://localhost:8000. A `?session=` link skips the menu with any session fields as URL-encoded JSON, for example 8 trained agents racing you on Level_00:
 `http://localhost:8000/?session=%7B%22PlayerBrain%22%3A2%2C%22PlayerCount%22%3A8%2C%22HumanPlayer%22%3Atrue%7D` (`{"PlayerBrain":2,"PlayerCount":8,"HumanPlayer":true}`).
 
-A malformed `?session=` link is ignored (warning in the log) and the menu opens with default settings. Saved menu settings carry a `SchemaVersion`; after an update that changes it, only the level and Versus difficulty picks are kept. An RL policy id that is not installed falls back to the mode's default policy, then to the scripted brain, never to the keyboard (only Lab's explicit "None (keyboard)" does that).
+A `?session=` link applies the preset of the mode it names first (`{"Mode":1}` is a full Race, `2` Watch, `3` Versus; Lab or no `Mode` changes nothing), and fields the link names explicitly win over the preset. `-session` files stay raw (training). A malformed `?session=` link is ignored (warning in the log) and the menu opens with default settings. Saved menu settings carry a `SchemaVersion`; after an update that changes it, only the level and Versus difficulty picks are kept. An RL policy id that is not installed falls back to the mode's default policy, then to the scripted brain, never to the keyboard (only Lab's explicit "None (keyboard)" does that).
 
 ### 3. Train an agent
 Every step is a script in `Training/scripts/`. Run them from the repo root with the venv's Python. **Close the Unity Editor before building.**
@@ -116,7 +116,7 @@ Training/.venv/Scripts/python Training/scripts/eval.py player_mlp_gen_s2
 This runs the policy, without learning, on every `Training/sessions/eval_*.json` set: 100 held-out generated levels at difficulty 0.5, the same at 1.0, and the hand-made Level_00. It prints the success, death and timeout rates, and saves them to `Training/results/<run-id>/eval_<set>.json`. You can evaluate while another run is training.
 
 ### 5. Test
-With the Editor closed: `Training/.venv/Scripts/python Training/scripts/build.py --tests` (47 PlayMode tests: episodes, brains, stored policies, a human joining agents, the View never changing the simulation, ghosts, URL sessions, the start countdown, Race respawns and placing, mode presets, generator, solvability checker, and a replay of the checker's moves in real physics). With the Editor open: **Window ▸ General ▸ Test Runner ▸ PlayMode ▸ Run All**.
+With the Editor closed: `Training/.venv/Scripts/python Training/scripts/build.py --tests` (50 tests, PlayMode and EditMode: episodes, brains, stored policies, a human joining agents, the View never changing the simulation, ghosts, URL sessions, the start countdown, Race respawns and placing, mode presets, generator, solvability checker, and a replay of the checker's moves in real physics). With the Editor open: **Window ▸ General ▸ Test Runner ▸ PlayMode ▸ Run All**.
 
 ### 6. Make a level by hand
 **File ▸ New Scene ▸ RL Level**, paint with the `Ground` and `Hazard` tiles (the ground picks its own edges; rotate a spike with the brush's rotate keys to hang it from a ceiling or mount it on a wall), move `Spawn` and `Exit`, save as `Scenes/Levels/Level_NN.unity`, and add it to Build Settings. It then shows up in the level select. Keep it inside the template's 40 × 22 frame so the Watch camera frames it.
@@ -133,6 +133,11 @@ Hand-made levels so far: Level_00 (overhang over a pit), Level_01 First Steps, L
 
 ### Known gaps
 - Generated levels are fairly flat; more vertical structure is planned.
+- **Web console: `MethodAccessException ... ITensorData.get_backendType` is harmless.** By a code trace it most likely comes from a finalizer in ML-Agents 4.1.0 (`TensorProxy`) that reads a tensor already disposed; on desktop that would be a swallowed `NullReferenceException`, on WebGL (exception support: explicit throws only) it would show as this message (not yet confirmed with a "Full Without Stacktrace" build). Inference is unaffected (agents move and win in the browser) and the count grows with garbage collection. `Assets/_Project/link.xml` is not the cause (the error persists with it). We do not patch the package.
+- The scripted (reflex) runner cannot solve generated levels (0 of 24), so Lab refuses "Scripted + Random levels"; use a scene level or the RL brain.
+- **Web performance** (Edge, 60 Hz, one PC): steady state holds 60 fps in Watch (8 agents), Race and Versus (p95 14 ms, main-thread CPU ~3.5 ms). The first start of a level can freeze the page for a few seconds while the policy loads. Measure with `Training/scripts/bench_web.py` (see `Training/README.md`).
+- On the web build the Settings screen has no Fullscreen toggle: use the page's own fullscreen button.
+- No post-processing: `Renderer2D` has post-processing off and URP's upscaling filter is Bilinear (render scale 1), so the web console no longer shows the Bloom / FSR "shader stripped" warnings. Nothing in the game used post-processing; turn it on again only together with the shaders it needs in the build.
 
 ---
 

@@ -69,6 +69,7 @@ namespace RLPlatform.View
 
             _screens.Add(new HudBar(root, HudLayouts.For(c.Session.Mode, AppSettings.Current.ShowFps)));
             _screens.Add(new CountdownScreen(root));
+            _screens.Add(new ControlsHint(root, c.Human != null));
             _screens.Add(_pause = new PauseScreen(root));
             if (c.Human != null && c.Session.Mode is GameMode.Race or GameMode.Versus) _screens.Add(_results = new ResultsScreen(root, c.Episode));
             UiSounds.Attach(root);

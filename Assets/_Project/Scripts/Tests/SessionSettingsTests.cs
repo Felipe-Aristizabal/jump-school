@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using NUnit.Framework;
 using RLPlatform.Model;
 using UnityEngine;
@@ -37,6 +38,96 @@ namespace RLPlatform.Tests
             Assert.AreEqual("Level_00", s.Level, "fields the link omits keep their defaults");
         }
 
+        private static string Link(string json) => "http://x/?session=" + System.Uri.EscapeDataString(json);
+
+        [Test]
+        public void UrlSessionAppliesItsModePresetAndExplicitFieldsWin()
+        {
+            var watch = new SessionSettings();
+            Assert.IsTrue(SessionSettings.ApplyUrl(Link("{\"Mode\":2}"), watch));
+            Assert.AreEqual(GameMode.Watch, watch.Mode);
+            Assert.AreEqual(8, watch.PlayerCount, "the Watch preset");
+            Assert.AreEqual(20, watch.EpisodeTimeLimit);
+
+            var custom = new SessionSettings();
+            Assert.IsTrue(SessionSettings.ApplyUrl(Link("{\"Mode\":2,\"PlayerCount\":3,\"EpisodeTimeLimit\":45}"), custom));
+            Assert.AreEqual(3, custom.PlayerCount, "a field the link names beats the preset");
+            Assert.AreEqual(45, custom.EpisodeTimeLimit, "also one the preset sets itself (20)");
+            Assert.AreEqual(BrainType.RL, custom.PlayerBrain, "the rest still comes from the preset (the default is Human)");
+
+            var versus = new SessionSettings();
+            Assert.IsTrue(SessionSettings.ApplyUrl(Link("{\"Mode\":3}"), versus));
+            Assert.AreEqual(20, versus.EpisodeTimeLimit);
+            Assert.AreEqual(1f, versus.MastermindInterval, 1e-6f);
+        }
+
+        [Test]
+        public void UrlSessionWithAnUnknownModeIsMalformedAndNeverThrows()
+        {
+            var s = new SessionSettings { PlayerCount = 9 };
+            bool ok = true;
+            Assert.DoesNotThrow(() => ok = SessionSettings.ApplyUrl(Link("{\"Mode\":9}"), s));
+            Assert.IsFalse(ok);
+            Assert.AreEqual(new SessionSettings().PlayerCount, s.PlayerCount, "defaults");
+            Assert.IsFalse(SessionSettings.ApplyUrl("http://x/?session=%7Bnot%20json", new SessionSettings()), "plain malformed JSON too");
+        }
+
+        [Test]
+        public void LabLinkKeepsTheDefaults()
+        {
+            var s = new SessionSettings();
+            Assert.IsTrue(SessionSettings.ApplyUrl(Link("{\"Mode\":0,\"PlayerCount\":3}"), s));
+            var d = new SessionSettings();
+            Assert.AreEqual(3, s.PlayerCount);
+            Assert.AreEqual(d.EpisodeTimeLimit, s.EpisodeTimeLimit);
+            Assert.AreEqual(d.PlayerBrain, s.PlayerBrain);
+            Assert.AreEqual(d.HumanPlayer, s.HumanPlayer);
+        }
+
+        [Test]
+        public void ProbeSecondsIsOffInEveryPresetAndSurvivesALinkThatNamesIt()
+        {
+            Assert.AreEqual(0, new SessionSettings().ProbeSeconds);
+            foreach (var mode in GameModes.All)
+            {
+                var s = new SessionSettings { ProbeSeconds = 7 };
+                mode.Configure(s);
+                if (mode.Mode != GameMode.Lab) Assert.AreEqual(0, s.ProbeSeconds, $"{mode.Mode} starts from defaults"); // Lab keeps whatever the session holds
+            }
+
+            var link = new SessionSettings();
+            Assert.IsTrue(SessionSettings.ApplyUrl(Link("{\"Mode\":2,\"ProbeSeconds\":10}"), link));
+            Assert.AreEqual(10, link.ProbeSeconds, "the second pass restores what the preset reset");
+            Assert.AreEqual(8, link.PlayerCount);
+
+            var plain = new SessionSettings();
+            Assert.IsTrue(SessionSettings.ApplyUrl(Link("{\"Mode\":2}"), plain));
+            Assert.AreEqual(0, plain.ProbeSeconds);
+        }
+
+        [Test]
+        public void ProbeSecondsDoesNotTouchSavedSettingsHandling()
+        {
+            var saved = new SessionSettings { ProbeSeconds = 5, PlayerCount = 3 }; // schema version is current
+            var back = SessionSettings.FromSaved(JsonUtility.ToJson(saved), out bool rewrite);
+            Assert.IsFalse(rewrite);
+            Assert.AreEqual(3, back.PlayerCount);
+
+            var old = SessionSettings.FromSaved("{\"PlayerCount\":3,\"ProbeSeconds\":5}", out rewrite); // no SchemaVersion
+            Assert.IsTrue(rewrite);
+            Assert.AreEqual(0, old.ProbeSeconds, "a stale save keeps only the level choices");
+        }
+
+        [Test]
+        public void OnlyTheSessionQueryKeyCounts()
+        {
+            Assert.IsFalse(SessionSettings.FromUrl("http://x/?mysession=%7B%22PlayerCount%22%3A4%7D", new SessionSettings()));
+            Assert.IsFalse(SessionSettings.ApplyUrl("http://x/?a=1&mysession=%7B%22PlayerCount%22%3A4%7D", new SessionSettings()));
+            var s = new SessionSettings();
+            Assert.IsTrue(SessionSettings.ApplyUrl("http://x/?a=1&session=%7B%22PlayerCount%22%3A4%7D", s));
+            Assert.AreEqual(4, s.PlayerCount);
+        }
+
         [Test]
         public void NoSessionInUrl() => Assert.IsFalse(SessionSettings.FromUrl("http://localhost:8000/", new SessionSettings()));
 
@@ -48,6 +139,54 @@ namespace RLPlatform.Tests
             Assert.DoesNotThrow(() => ok = SessionSettings.FromUrl("http://x/?session=%7Bnot%20json", s));
             Assert.IsFalse(ok, "a broken link is not a session");
             Assert.AreEqual(new SessionSettings().PlayerCount, s.PlayerCount, "defaults, not half-applied");
+        }
+
+        [Test]
+        public void MissingSessionFileFailsWithTheDefaultsAndNamesThePath()
+        {
+            var s = new SessionSettings { PlayerCount = 9 };
+            string path = Path.Combine(Path.GetTempPath(), "rl_no_such_session_file.json");
+            bool ok = true;
+            string error = null;
+            Assert.DoesNotThrow(() => ok = SessionSettings.TryReadFile(path, s, out error));
+            Assert.IsFalse(ok);
+            StringAssert.Contains(path, error);
+            Assert.AreEqual(new SessionSettings().PlayerCount, s.PlayerCount, "defaults, not half-applied");
+        }
+
+        [Test]
+        public void MalformedSessionFileFailsWithoutThrowing()
+        {
+            string path = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllText(path, "{not json");
+                var s = new SessionSettings { PlayerCount = 9 };
+                bool ok = true;
+                string error = null;
+                Assert.DoesNotThrow(() => ok = SessionSettings.TryReadFile(path, s, out error));
+                Assert.IsFalse(ok);
+                StringAssert.Contains(path, error);
+                Assert.AreEqual(new SessionSettings().PlayerCount, s.PlayerCount);
+            }
+            finally { File.Delete(path); }
+        }
+
+        [Test]
+        public void PartialSessionFileSetsOnlyTheNamedFields()
+        {
+            string path = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllText(path, "{\"PlayerCount\":4,\"Level\":\"Level_03\"}");
+                var s = new SessionSettings();
+                Assert.IsTrue(SessionSettings.TryReadFile(path, s, out string error), error);
+                Assert.IsNull(error);
+                Assert.AreEqual(4, s.PlayerCount);
+                Assert.AreEqual("Level_03", s.Level);
+                Assert.AreEqual(new SessionSettings().EpisodeTimeLimit, s.EpisodeTimeLimit, "omitted fields keep their defaults");
+            }
+            finally { File.Delete(path); }
         }
 
         [Test]

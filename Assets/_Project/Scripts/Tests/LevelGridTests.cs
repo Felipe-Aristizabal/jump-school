@@ -29,6 +29,25 @@ namespace RLPlatform.Tests
             UnityEngine.Debug.Log($"[test] Level_00 solvability check: {watch.ElapsedMilliseconds} ms");
         }
 
+        [Test]
+        public void SolvableFromSpawnIsTheDefault()
+        {
+            var level = LevelGrid.Parse(Level00, -20, -11);
+            Assert.AreEqual(level.Solvable(_stats), level.Solvable(_stats, level.Spawn));
+            var wall = MakeCorridor(0, 5, 0);
+            Assert.AreEqual(wall.Solvable(_stats), wall.Solvable(_stats, wall.Spawn));
+            Assert.IsTrue(wall.Solvable(_stats, new Vector2Int(20, 1)), "right of the wall the way is open");
+        }
+
+        [Test]
+        public void LandingCellIsWhereAPlayerEndsUp()
+        {
+            var g = MakeCorridor(8, 0, 0); // floor at y = 0 except x 12-19
+            Assert.AreEqual(new Vector2Int(5, 1), g.LandingCell(new Vector2(5.5f, 1)), "already standing");
+            Assert.AreEqual(new Vector2Int(5, 1), g.LandingCell(new Vector2(5.5f, 4)), "mid-air: the first standable cell straight below");
+            Assert.IsNull(g.LandingCell(new Vector2(15.5f, 3)), "over the pit nothing is below");
+        }
+
         [TestCase(0, 0, 0, true)]
         [TestCase(4, 0, 0, true)]
         [TestCase(8, 0, 0, false)]

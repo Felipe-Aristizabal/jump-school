@@ -28,10 +28,11 @@ namespace RLPlatform.View
         private readonly Label _value;
         public VisualElement Element { get; }
 
-        protected HudStat(string caption)
+        protected HudStat(string caption, bool wide = false)
         {
             Element = new VisualElement();
             Element.AddToClassList("hud-stat");
+            if (wide) Element.AddToClassList("hud-stat--wide");
             var c = new Label(caption);
             c.AddToClassList("hud-stat__caption");
             _value = new Label();
@@ -46,14 +47,20 @@ namespace RLPlatform.View
 
     public sealed class TimeWidget : HudStat
     {
-        public TimeWidget() : base("TIME") { }
+        public TimeWidget() : base("TIME", wide: true) { }
         protected override string Value(HudContext c)
         {
             float t = c.Episode.Elapsed;
             int limit = c.Session.EpisodeTimeLimit;
             return limit > 0 ? $"{Clock(t)} / {Clock(limit)}" : Clock(t);
         }
-        public static string Clock(float seconds) => $"{(int)seconds / 60}:{seconds % 60:00.0}";
+        /// <summary>m:ss.t, truncated to tenths (rounding showed "0:60.0" for 59.97 s), culture-independent.</summary>
+        public static string Clock(float seconds)
+        {
+            int tenths = Mathf.FloorToInt(Mathf.Max(0f, seconds) * 10f);
+            int rest = tenths % 600;
+            return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}:{1:00}.{2}", tenths / 600, rest / 10, rest % 10);
+        }
     }
 
     public sealed class DeathsWidget : HudStat
@@ -74,7 +81,7 @@ namespace RLPlatform.View
 
     public sealed class LevelWidget : HudStat
     {
-        public LevelWidget() : base("LEVEL") { }
+        public LevelWidget() : base("LEVEL", wide: true) { }
         protected override string Value(HudContext c) => c.Episode.LevelName?.Replace("gen:", "Random #").Replace("_", " ");
     }
 

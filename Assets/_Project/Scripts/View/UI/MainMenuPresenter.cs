@@ -17,6 +17,7 @@ namespace RLPlatform.View
     {
         private const string NoPolicy = ""; // SessionSettings.Policy for "no model": RL agents take the keyboard
         private const string FirstScreen = "titleScreen";
+        private const long TitleKeyDelayMs = 50; // key/submit leave the title this much later, so the same press can't also click Play
         private static bool _pastTitle; // the title shows once per run; coming back from a level lands on the main screen
         private VisualElement _root;
         private string _screen;
@@ -47,8 +48,14 @@ namespace RLPlatform.View
             if (session.Mastermind == MastermindMode.Scripted) session.Mastermind = MastermindMode.Off; // unbuilt: not in the dropdown, so a saved one must not linger
             if (AppSettings.IsWeb) HideWebOnly(root);
 
-            root.Q<Button>("pressStartButton").clicked += () => Go("mainScreen", remember: false);
-            root.Q("titleScreen").RegisterCallback<KeyDownEvent>(_ => { if (_screen == FirstScreen) Go("mainScreen", remember: false); });
+            // "Press any key": any click, key or pad submit leaves the title, whatever holds focus (the browser only focuses the canvas after a first click).
+            var title = root.Q("titleScreen");
+            title.focusable = true;
+            root.Q<Button>("pressStartButton").clicked += LeaveTitle;
+            title.RegisterCallback<PointerDownEvent>(_ => LeaveTitle());
+            // Keys and submit leave one tick later: the same press also produces a Submit for whatever gets focus next, and it must not click Play.
+            root.RegisterCallback<KeyDownEvent>(_ => LeaveTitleSoon(root), TrickleDown.TrickleDown);
+            root.RegisterCallback<NavigationSubmitEvent>(_ => LeaveTitleSoon(root), TrickleDown.TrickleDown);
             root.Q<Button>("playButton").clicked += () => Go("modeScreen");
             root.Q<Button>("settingsButton").clicked += () => Go("settingsScreen");
             root.Q<Button>("quitButton").clicked += Quit;
@@ -66,12 +73,23 @@ namespace RLPlatform.View
             if (!_pastTitle) Blink(root.Q("pressStartButton"));
         }
 
-        // Controls that do nothing in a browser tab: Quit, window resolution, VSync. Hidden in code so the UXML stays as authored.
+        private void LeaveTitleSoon(VisualElement root)
+        {
+            if (_screen == FirstScreen) root.schedule.Execute(LeaveTitle).ExecuteLater(TitleKeyDelayMs);
+        }
+
+        private void LeaveTitle()
+        {
+            if (_screen == FirstScreen) Go("mainScreen", remember: false);
+        }
+
+        // Controls that do nothing in a browser tab: Quit, window resolution, VSync, Fullscreen (the page's own button owns it). Hidden in code so the UXML stays as authored.
         private static void HideWebOnly(VisualElement root)
         {
             root.Q("quitButton").AddToClassList("hidden");
             root.Q("resolutionField").AddToClassList("hidden");
-            root.Query<Toggle>().Where(t => t.label == "VSync").ForEach(t => t.AddToClassList("hidden"));
+            root.Query<Toggle>().Where(t => t.label == "VSync" || t.label == "Fullscreen").ForEach(t => { t.AddToClassList("hidden"); t.RemoveFromClassList("initial-focus"); });
+            root.Query<Toggle>().Where(t => t.label == "Show FPS in levels").ForEach(t => t.AddToClassList("initial-focus")); // the first toggle left on the web
         }
 
         private void PickMode(IGameModeDefinition mode)
@@ -109,6 +127,8 @@ namespace RLPlatform.View
         {
             var s = SessionSettings.Current;
             string error = s.Mastermind == MastermindMode.Scripted ? "The scripted Mastermind isn't built yet (paper baseline). Use Off or RL." : null;
+            if (error == null && s.PlayerBrain == BrainType.ScriptedFSM && s.Levels == LevelSource.Generated) // reflex runner, no planner: finishes 0 of 24 generated levels
+                error = "The scripted runner can't solve random levels: pick a scene level or the RL brain";
             _root.Q<Label>("setupError").text = error ?? "";
             if (error != null) return;
             s.Mode = GameMode.Lab;
@@ -150,7 +170,8 @@ namespace RLPlatform.View
             _screen = screen;
             _root.Query(className: "screen").ForEach(s => s.EnableInClassList("hidden", s.name != screen));
             _root.Q<Label>("setupError").text = "";
-            _root.Q(screen).Q<Button>()?.Focus();
+            if (screen == FirstScreen) _root.Q(screen).Focus(); // focusable in C#: keys land on the title even before any click
+            else (_root.Q(screen).Q(className: "initial-focus") ?? _root.Q(screen).Q<Button>())?.Focus(); // Lab opens on Start, Settings on its first toggle, not on Back
         }
 
         // "Press any key" pulses until the player leaves the title.

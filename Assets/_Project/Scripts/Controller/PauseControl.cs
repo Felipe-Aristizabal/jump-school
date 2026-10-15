@@ -30,8 +30,8 @@ namespace RLPlatform.Controller
 
         private void Update()
         {
-            if (Application.isBatchMode || !_pause.WasPressedThisFrame() || !GamePause.UserCanToggle) return;
-            GamePause.Set(!GamePause.Paused);
+            if (Application.isBatchMode || !_pause.WasPressedThisFrame()) return;
+            GamePause.TryToggle(); // ignored if the UI's Cancel already resumed (or paused) on this same Esc
         }
     }
 }

@@ -19,6 +19,34 @@ namespace RLPlatform.Tests
             Time.timeScale = 1f;
         }
 
+        // One Esc reaches both PauseControl and the UI's Cancel (both call GamePause.TryToggle): the second one in a frame is ignored,
+        // and the next frame's press works again.
+        [UnityTest]
+        public IEnumerator PauseTogglesOncePerFrame()
+        {
+            GamePause.Clear();
+            Assert.IsFalse(GamePause.ChangedThisFrame, "nothing changed yet");
+
+            Assert.IsTrue(GamePause.TryToggle(), "pause");
+            int paused = GamePause.ChangedFrame;
+            Assert.AreEqual(Time.frameCount, paused);
+            Assert.IsFalse(GamePause.TryToggle(false), "the same Esc, second path, same frame: ignored");
+            Assert.IsTrue(GamePause.Paused);
+
+            yield return null;
+            Assert.IsFalse(GamePause.ChangedThisFrame, "a later frame is not 'this frame'");
+            Assert.IsFalse(GamePause.TryToggle(true), "already paused: nothing changes");
+            Assert.AreEqual(paused, GamePause.ChangedFrame, "a no-op keeps the frame of the real change");
+            Assert.IsTrue(GamePause.TryToggle(false), "next frame: resume works");
+            Assert.Greater(GamePause.ChangedFrame, paused);
+            Assert.IsFalse(GamePause.Paused);
+
+            GamePause.Set(true, userCanToggle: false); // the results card holds the pause
+            yield return null;
+            Assert.IsFalse(GamePause.TryToggle(false), "the player cannot undo the results hold");
+            Assert.IsTrue(GamePause.Paused);
+        }
+
         // Nobody gets a head start: during the countdown no player moves and the episode clock waits.
         [UnityTest]
         public IEnumerator CountdownLocksEveryoneUntilGo()
@@ -85,6 +113,8 @@ namespace RLPlatform.Tests
             Assert.AreEqual(!hasPolicies, GameModes.Get(GameMode.Versus).Locked, "Versus is locked exactly while a policy it will use is not installed");
             Assert.IsTrue(versus.HumanPlayer && versus.Mastermind == MastermindMode.RL && versus.PlayerCount > 0, "human protagonist + antagonist ghosts + Mastermind");
             Assert.Greater(versus.StartCountdown, 0);
+            Assert.AreEqual(1f, versus.MastermindInterval, 1e-6f, "Versus runs the Mastermind at its trained decision interval");
+            Assert.AreEqual(20, versus.EpisodeTimeLimit, "and at its trained round length");
 
             var lab = new SessionSettings { PlayerCount = 7 };
             GameModes.Get(GameMode.Lab).Configure(lab);
@@ -117,7 +147,7 @@ namespace RLPlatform.Tests
                 Assert.AreEqual(0f, s.MirrorChance, mode.ToString());
                 Assert.AreEqual(1f, s.TimeScale, mode.ToString());
                 Assert.AreEqual(d.MastermindMinDistance, s.MastermindMinDistance, mode.ToString());
-                Assert.AreEqual(d.MastermindInterval, s.MastermindInterval, 1e-6f, mode.ToString());
+                Assert.AreEqual(mode == GameMode.Versus ? 1f : d.MastermindInterval, s.MastermindInterval, 1e-6f, mode.ToString());
                 Assert.AreEqual(d.ExitReward, s.ExitReward, 1e-6f, mode.ToString());
                 Assert.AreEqual(BrainType.RL, s.PlayerBrain, mode.ToString());
                 if (mode == GameMode.Versus) Assert.AreEqual(8, s.MaxGadgets, "Hard difficulty still picks the budget");

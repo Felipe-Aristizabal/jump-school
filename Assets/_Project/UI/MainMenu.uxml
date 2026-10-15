@@ -217,7 +217,7 @@
                 <ui:VisualElement class="button-row">
                     <ui:Button text="Back" class="menu-button back-button" />
                     <ui:Button name="resetButton" text="Defaults" class="menu-button" />
-                    <ui:Button name="startButton" text="Start" class="menu-button menu-button--primary" />
+                    <ui:Button name="startButton" text="Start" class="menu-button menu-button--primary initial-focus" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
@@ -228,7 +228,7 @@
                 <ui:VisualElement class="section">
                     <ui:Label text="Display" class="section__title" />
                 </ui:VisualElement>
-                <ui:Toggle label="Fullscreen">
+                <ui:Toggle label="Fullscreen" class="initial-focus">
                     <Bindings>
                         <ui:DataBinding property="value" data-source-path="Fullscreen" binding-mode="TwoWay" />
                     </Bindings>

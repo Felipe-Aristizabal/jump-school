@@ -38,12 +38,15 @@ namespace RLPlatform.Model
 
         public void Apply()
         {
-            var mode = Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
-            var size = Resolution.Split('x');
-            if (!IsWeb && size.Length == 2 && int.TryParse(size[0], out var w) && int.TryParse(size[1], out var h))
-                Screen.SetResolution(w, h, mode);
-            else
-                Screen.fullScreenMode = mode;
+            if (!IsWeb) // in a browser the page's own fullscreen button owns the screen; a request without a user gesture only desyncs the toggle
+            {
+                var mode = Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+                var size = Resolution.Split('x');
+                if (size.Length == 2 && int.TryParse(size[0], out var w) && int.TryParse(size[1], out var h))
+                    Screen.SetResolution(w, h, mode);
+                else
+                    Screen.fullScreenMode = mode;
+            }
 #if !UNITY_EDITOR // in the Editor this would write into the project's QualitySettings
             if (!IsWeb) QualitySettings.vSyncCount = VSync ? 1 : 0;
 #endif

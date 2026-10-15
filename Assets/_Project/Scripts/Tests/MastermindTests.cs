@@ -126,6 +126,63 @@ namespace RLPlatform.Tests
             Assert.AreEqual(EditResult.OutOfBudget, e.Request(EditKind.PlaceBlock, new Vector2Int(9, 3), 0));
         }
 
+        // Edits must keep every live player's way out, not just the spawn's. 30 x 10, floor at y=0, spawn (20,1), exit (27,2).
+        // A 3-high wall at x=14 can be jumped; the edit used below (PlaceBlock on x 14-15, y 4-5) lifts it to 5, which cannot.
+        // So it hurts a player left of the wall and leaves the spawn (right of it) untouched.
+        private static LevelGrid WallWorld(int holeFrom = -1, int holeTo = -1)
+        {
+            var g = new LevelGrid(30, 10, Vector2Int.zero) { Spawn = new Vector2Int(20, 1), Exit = new Vector2Int(27, 2) };
+            for (int x = 0; x < 30; x++) g.Solid[x, 0] = x < holeFrom || x > holeTo;
+            for (int y = 1; y <= 3; y++) g.Solid[14, y] = true;
+            return g;
+        }
+
+        private static readonly Vector2Int WallLift = new(7, 2);
+
+        [Test]
+        public void EditThatWallsInALivePlayerIsRejectedEvenIfTheSpawnStaysSolvable()
+        {
+            var e = Editor(WallWorld(), telegraph: 0);
+            Assert.AreEqual(EditResult.Scheduled, e.Request(EditKind.PlaceBlock, WallLift, 0), "no player to strand: fine");
+
+            _players.Add(new Vector2(5.5f, 1)); // left of the wall, can jump it now
+            e = Editor(WallWorld(), telegraph: 0);
+            Assert.AreEqual(EditResult.Unsolvable, e.Request(EditKind.PlaceBlock, WallLift, 0));
+            Assert.AreEqual(5, e.Remaining, "a rejected request costs nothing");
+        }
+
+        [Test]
+        public void PlayerFallingIntoAPitDoesNotVetoAnEdit()
+        {
+            // A 2-wide hole at x 9-10 with a ledge beside it at x=8 (left of the wall, so a player there WOULD be stranded by the edit).
+            // The faller is over the middle of the hole: no landing cell, so no veto. A version that snapped to the nearest ledge would veto.
+            var g = WallWorld(9, 10);
+            _players.Add(new Vector2(9.5f, 3));
+            Assert.IsNull(g.LandingCell(new Vector2(9.5f, 3)));
+            var e = Editor(g, telegraph: 0);
+            Assert.AreEqual(EditResult.Scheduled, e.Request(EditKind.PlaceBlock, WallLift, 0));
+        }
+
+        [Test]
+        public void PlayerStraddlingALedgeEdgeLandsOnTheLedgeAndCountsAsStranded()
+        {
+            var g = WallWorld(9, 10);
+            _players.Add(new Vector2(9.0f, 3)); // half over the hole, half over the ledge at x=8: it lands on the ledge
+            Assert.AreEqual(new Vector2Int(8, 1), g.LandingCell(new Vector2(9.0f, 3)));
+            var e = Editor(g, telegraph: 0);
+            Assert.AreEqual(EditResult.Unsolvable, e.Request(EditKind.PlaceBlock, WallLift, 0));
+        }
+
+        [Test]
+        public void PlayerTheCheckerAlreadyRejectsDoesNotVetoAnEdit()
+        {
+            var g = WallWorld(6, 13); // an 8-wide gap: nobody left of it can get out anyway
+            _players.Add(new Vector2(3.5f, 1));
+            Assert.IsFalse(g.Solvable(_stats, new Vector2Int(3, 1)), "already doomed");
+            var e = Editor(g, telegraph: 0);
+            Assert.AreEqual(EditResult.Scheduled, e.Request(EditKind.PlaceBlock, WallLift, 0));
+        }
+
         [Test]
         public void RegretIsBestAntagonistMinusProtagonists()
         {

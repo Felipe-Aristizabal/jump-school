@@ -185,11 +185,28 @@ namespace RLPlatform.Model
         {
             if (!edit.Changes(Grid, area)) return EditResult.NoChange;
             if (Near(area, Grid.Spawn - Grid.Origin, Rules.ProtectedRadius) || Near(area, Grid.Exit - Grid.Origin, Rules.ProtectedRadius)) return EditResult.Protected;
-            foreach (var feet in _playerFeet())
+            var feetList = new List<Vector2>(_playerFeet());
+            foreach (var feet in feetList)
                 if (Near(area, Vector2Int.FloorToInt(feet) - Grid.Origin, Rules.MinPlayerDistance)) return EditResult.NearPlayer;
             var copy = Grid.Clone();
             edit.Apply(copy, area);
-            return copy.Solvable(_stats) ? EditResult.Scheduled : EditResult.Unsolvable;
+            if (!copy.Solvable(_stats)) return EditResult.Unsolvable;
+            return StrandsAPlayer(copy, feetList) ? EditResult.Unsolvable : EditResult.Scheduled;
+        }
+
+        // Landing cells come from the current grid. If the edit itself covers one (a block or spikes on it), Standable fails on the edited grid
+        // and the search finds no path: a false Unsolvable, accepted because it is the safe side (the player could have landed on the new block).
+        // A live player must keep the way out they had: if the edited level has no path from where they will stand but the current one has,
+        // the edit walled them in. Players the checker already rejects (doomed, or a false negative) veto nothing; no landing cell (a pit) either.
+        private bool StrandsAPlayer(LevelGrid edited, List<Vector2> feet)
+        {
+            var checkedCells = new HashSet<Vector2Int>();
+            foreach (var f in feet)
+            {
+                if (Grid.LandingCell(f) is not { } cell || cell == Grid.Spawn || !checkedCells.Add(cell)) continue; // the spawn was just checked on the copy
+                if (!edited.Solvable(_stats, cell) && Grid.Solvable(_stats, cell)) return true;
+            }
+            return false;
         }
 
         private static bool Near(RectInt area, Vector2Int cell, int radius) =>

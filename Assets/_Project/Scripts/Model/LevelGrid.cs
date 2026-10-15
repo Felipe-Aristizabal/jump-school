@@ -185,9 +185,12 @@ namespace RLPlatform.Model
         /// Errs toward "unsolvable": box body instead of capsule, no coyote time, at most a one-tile run-up.
         /// CheckerFidelityTest replays every edge in real physics: 0 cases where the sim survives and the real body dies.
         /// </summary>
-        public bool Solvable(PlayerMotorStats stats)
+        public bool Solvable(PlayerMotorStats stats) => Solvable(stats, Spawn);
+
+        /// <summary>Can a player standing in <paramref name="from"/> (a world cell) reach the Exit? Same search as <see cref="Solvable(PlayerMotorStats)"/>, from any start.</summary>
+        public bool Solvable(PlayerMotorStats stats, Vector2Int from)
         {
-            var start = Spawn;
+            var start = from;
             var seen = new HashSet<Vector2Int> { start };
             var queue = new Queue<Vector2Int>();
             queue.Enqueue(start);
@@ -345,6 +348,24 @@ namespace RLPlatform.Model
         {
             var center = new Vector2Int(Mathf.FloorToInt(feet.x), Mathf.RoundToInt(feet.y));
             return Standable(center.x, center.y) ? center : NearestStandable(feet);
+        }
+
+        /// <summary>
+        /// Where a player at <paramref name="feet"/> will be standing: <see cref="StandingCell"/>, otherwise the first standable cell straight
+        /// below the feet (a mid-air player lands there), looking at the body's centre column first, then the columns its width covers
+        /// (a body straddling a ledge edge lands on the ledge). Null when nothing is below (falling into a pit: that player is doomed anyway).
+        /// </summary>
+        public Vector2Int? LandingCell(Vector2 feet)
+        {
+            if (StandingCell(feet) is { } standing) return standing;
+            int center = Mathf.FloorToInt(feet.x), left = Mathf.FloorToInt(feet.x - HalfWidth), right = Mathf.FloorToInt(feet.x + HalfWidth);
+            for (int y = Mathf.RoundToInt(feet.y) - 1; y >= Origin.y; y--)
+            {
+                if (Standable(center, y)) return new Vector2Int(center, y);
+                if (left != center && Standable(left, y)) return new Vector2Int(left, y);
+                if (right != center && Standable(right, y)) return new Vector2Int(right, y);
+            }
+            return null;
         }
 
         private Vector2Int? NearestStandable(Vector2 feet)
