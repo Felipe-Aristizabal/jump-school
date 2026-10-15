@@ -222,16 +222,23 @@ namespace RLPlatform.Model
     public static class Regret
     {
         /// <returns>Best antagonist return − mean protagonist return; 0 when a team is empty.</returns>
-        public static float Of(IEnumerable<EpisodeManager.Player> players)
+        public static float Of(IEnumerable<EpisodeManager.Player> players) =>
+            Parts(players, out float bestAntagonist, out float meanProtagonist) ? bestAntagonist - meanProtagonist : 0;
+
+        /// <summary>The two terms of <see cref="Of"/>, for telemetry. False (both outputs 0) when a team is empty.</summary>
+        public static bool Parts(IEnumerable<EpisodeManager.Player> players, out float bestAntagonist, out float meanProtagonist)
         {
-            float pro = 0, bestAnta = float.MinValue;
+            float pro = 0, best = float.MinValue;
             int nPro = 0, nAnta = 0;
             foreach (var p in players)
             {
                 if (p.Team == Team.Protagonist) { pro += p.Reward; nPro++; }
-                else if (p.Team == Team.Antagonist) { bestAnta = System.Math.Max(bestAnta, p.Reward); nAnta++; }
+                else if (p.Team == Team.Antagonist) { best = System.Math.Max(best, p.Reward); nAnta++; }
             }
-            return nPro == 0 || nAnta == 0 ? 0 : bestAnta - pro / nPro;
+            bool both = nPro > 0 && nAnta > 0;
+            bestAntagonist = both ? best : 0;
+            meanProtagonist = both ? pro / nPro : 0;
+            return both;
         }
     }
 }

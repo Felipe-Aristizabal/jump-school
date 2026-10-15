@@ -58,6 +58,7 @@ Three behaviors share the same episodes: `Protagonist` and `Antagonist` (8 playe
 `LevelEditor` accepts it only if the budget allows, it's not near the spawn, exit or a player, and the level stays `Solvable`; it is
 shown for `MastermindTelegraph` s, re-checked, then painted. Mastermind reward per episode = **best** antagonist return − mean protagonist
 return (`Regret.Of`, as in PAIRED; `mastermind_paired_s1` used mean − mean), minus 0.01 per rejected request. The same rules run in Versus, so the trained Mastermind behaves there as it trained.
+An edit that lands re-measures every live player's path distance (`EpisodeManager.LevelChanged`), so it pays no shaping jump into the regret. With a trainer attached the Mastermind reports TensorBoard stats (read by `mm_readout.py`): `Mastermind/Edit/{Scheduled,NoEdit,Applied}`, `Mastermind/Edit/Rejected/<reason>`, `Mastermind/Edit/Cancelled/<reason>` (counts per summary) and `Mastermind/Regret/{Value,BestAntagonist,MeanProtagonist}` (means per episode).
 
 ```bash
 # 0. Players first (the Mastermind starts from them). player_mlp256_mirror_s1 does NOT go left (0.7% on mirrored levels), see the run log;
@@ -95,7 +96,7 @@ One headless instance with 16 players at `timeScale` 100: **~79k agent-steps/s**
 
 ## Run log
 Newest first. Results come from `run_logs` `[episode]` lines, `eval.py` and TensorBoard.
-**Level streams (measured with `runlog.py`, 2026-10-15):** every session has `Seed: 0`, which `PlayerSpawner` turns into `Environment.TickCount` per env, so envs started in the same tick share one level stream. Distinct level share over all episodes of a run: `vert_s1` 27% (all 4 envs one seed), `mirror_s1` 26% (one seed), `twoway_s1` / `mastermind_asym_s1` / `mastermind_paired_s1` 50-52% (2 seeds of 4). The nominal 4× data diversity of those runs was 1× to 2×. No eval leakage (training draws seeds below 1,000,000, evals use 1,000,000 and up). Not fixed in the game yet (a one-line change in `PlayerSpawner`, waiting for the owner); new manifests record the seeds each env logged under `ended.env_seeds`.
+**Level streams (measured with `runlog.py`, 2026-10-15):** every session has `Seed: 0`, which `PlayerSpawner` turned into `Environment.TickCount` per env at the time, so envs started in the same tick shared one level stream. Distinct level share over all episodes of a run: `vert_s1` 27% (all 4 envs one seed), `mirror_s1` 26% (one seed), `twoway_s1` / `mastermind_asym_s1` / `mastermind_paired_s1` 50-52% (2 seeds of 4). The nominal 4× data diversity of those runs was 1× to 2×. No eval leakage (training draws seeds below 1,000,000, evals use 1,000,000 and up). Fixed in the game (not yet re-measured): `PlayerSpawner` now turns `Seed: 0` into `Guid.NewGuid().GetHashCode()`, so envs started in the same millisecond get different streams (the `[session]` log still prints the seed used); new manifests record the seeds each env logged under `ended.env_seeds`.
 **Physics change (2026-10-01):** the player became frictionless (contact friction made it stick to walls and slowed starts). Runs from `player_mlp_gen_s1` on use the new physics; older runs are marked.
 
 | Run id | Change | Result |

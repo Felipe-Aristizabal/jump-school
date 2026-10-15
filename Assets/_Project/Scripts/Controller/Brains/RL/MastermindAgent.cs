@@ -19,6 +19,30 @@ namespace RLPlatform.Controller.Brains
         public const string Behavior = "Mastermind";
         private const float RejectedPenalty = 0.01f; // nudges it toward edits the rules accept
 
+        // Telemetry (TensorBoard tags, read by Training/scripts/mm_readout.py: any tag with "Edit" or "Regret"). Built once, so reporting allocates no strings.
+        private static readonly string[] RequestKeys = Keys(r => r switch
+        {
+            EditResult.Scheduled or EditResult.NoEdit => $"Mastermind/Edit/{r}",
+            _ => $"Mastermind/Edit/Rejected/{r}",
+        });
+        private static readonly string[] CancelledKeys = Keys(r => $"Mastermind/Edit/Cancelled/{r}");
+        private const string AppliedKey = "Mastermind/Edit/Applied";
+        private const string RegretKey = "Mastermind/Regret/Value", BestAntagonistKey = "Mastermind/Regret/BestAntagonist", MeanProtagonistKey = "Mastermind/Regret/MeanProtagonist";
+
+        private static string[] Keys(System.Func<EditResult, string> name)
+        {
+            var all = (EditResult[])System.Enum.GetValues(typeof(EditResult));
+            var keys = new string[all.Length];
+            foreach (var r in all) keys[(int)r] = name(r);
+            return keys;
+        }
+
+        /// <summary>Only with a trainer attached: without a communicator nobody drains the stats side channel, so the queue would only grow (Versus).</summary>
+        private static void Stat(string key, float value, StatAggregationMethod method)
+        {
+            if (Academy.IsInitialized && Academy.Instance.IsCommunicatorOn) Academy.Instance.StatsRecorder.Add(key, value, method);
+        }
+
         private EpisodeManager _episode;
         private LevelEditHost _host;
         private float _nextDecision;
@@ -41,6 +65,8 @@ namespace RLPlatform.Controller.Brains
             agent._cw = editor.CoarseWidth;
             agent._ch = editor.CoarseHeight;
             episode.EpisodeEnded += agent.OnEpisodeEnded;
+            editor.Applied += _ => Stat(AppliedKey, 1, StatAggregationMethod.Sum);
+            editor.Cancelled += (_, why) => Stat(CancelledKeys[(int)why], 1, StatAggregationMethod.Sum);
         }
 
         public static int ObservationSize(int coarseWidth, int coarseHeight) => coarseWidth * coarseHeight * 4 + 5;
@@ -108,6 +134,7 @@ namespace RLPlatform.Controller.Brains
         {
             var a = actions.DiscreteActions;
             var result = Editor.Request((EditKind)a[2], new Vector2Int(a[0], a[1]), _episode.Elapsed);
+            Stat(RequestKeys[(int)result], 1, StatAggregationMethod.Sum);
             if (result is not (EditResult.Scheduled or EditResult.NoEdit)) AddReward(-RejectedPenalty);
         }
 
@@ -120,7 +147,14 @@ namespace RLPlatform.Controller.Brains
         private void OnEpisodeEnded(EpisodeSummary _)
         {
             // EpisodeEnded fires before the players reset, so their returns are still this episode's.
-            AddReward(Regret.Of(_episode.Players));
+            float regret = Regret.Of(_episode.Players); // same value as best − mean below; Parts only feeds the telemetry
+            if (Regret.Parts(_episode.Players, out float bestAntagonist, out float meanProtagonist))
+            {
+                Stat(RegretKey, regret, StatAggregationMethod.Average);
+                Stat(BestAntagonistKey, bestAntagonist, StatAggregationMethod.Average);
+                Stat(MeanProtagonistKey, meanProtagonist, StatAggregationMethod.Average);
+            }
+            AddReward(regret);
             EndEpisode();
         }
     }

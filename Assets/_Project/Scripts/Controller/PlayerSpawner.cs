@@ -14,7 +14,8 @@ namespace RLPlatform.Controller
         private void Awake()
         {
             var session = SessionSettings.Current;
-            int seed = session.Seed != 0 ? session.Seed : System.Environment.TickCount;
+            // Seed 0 = random: a Guid, not TickCount, so parallel training envs started in the same millisecond get different level streams.
+            int seed = session.Seed != 0 ? session.Seed : System.Guid.NewGuid().GetHashCode();
             Random.InitState(seed);
             Time.timeScale = session.TimeScale;
             // Run manifest: the full config plus the seed actually used, so any run can be repeated.

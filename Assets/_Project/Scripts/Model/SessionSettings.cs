@@ -63,12 +63,12 @@ namespace RLPlatform.Model
         public float TimePenalty = 0.001f;   // per second alive
         public ProgressMetric Progress = ProgressMetric.Path; // Path: along the checker's moves (M4); Straight: line to the exit (runs before M4)
 
-        // Mastermind (M5): edits the level during the episode; reward = antagonist return − protagonist return (regret, PAIRED-style).
+        // Mastermind (M5): edits the level during the episode; reward = best antagonist return − mean protagonist return (regret, PAIRED-style), minus 0.01 per rejected request.
         // With it on, the PlayerCount agents split in half: Protagonist and Antagonist behaviors. The human (Versus) is a protagonist.
         public float MastermindInterval = 2f;   // seconds between decisions
         public int MaxGadgets = 5;              // edits per episode
         public float MastermindTelegraph = 1f;  // seconds an edit is shown before the tiles change
-        public int MastermindMinDistance = 3;   // no edit within this many tiles of a player
+        public int MastermindMinDistance = 3;   // no edit within this many tiles of any live player
         public string AntagonistPolicy = DefaultAntagonistPolicy; // catalog ids for running without a trainer (Versus)
         public string MastermindPolicy = DefaultMastermindPolicy;
         public VersusDifficulty VersusDifficulty = VersusDifficulty.Normal; // Versus: edit budget and warning time (VersusMode)

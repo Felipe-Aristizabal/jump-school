@@ -206,8 +206,16 @@ namespace RLPlatform.Model
             return false;
         }
 
-        /// <summary>The tiles changed mid-episode (a Mastermind edit): progress distances are rebuilt on next use.</summary>
-        public void LevelChanged() => _progress = null;
+        /// <summary>
+        /// The tiles changed mid-episode (a Mastermind edit): progress distances are rebuilt on next use, and every active
+        /// player's stored distance is re-measured on the new map so the next step pays no shaping jump for the edit itself.
+        /// </summary>
+        public void LevelChanged()
+        {
+            _progress = null;
+            foreach (var p in _players)
+                if (p.Outcome == PlayerOutcome.Active) p.Distance = DistanceToExit(p.Motor, p.Distance);
+        }
 
         private float DistanceToExit(PlayerMotor m, float last = 0) => Progress(m).DistanceToExit(m.transform.position) ?? last;
     }

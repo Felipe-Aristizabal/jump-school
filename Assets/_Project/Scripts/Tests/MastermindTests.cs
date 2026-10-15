@@ -191,5 +191,18 @@ namespace RLPlatform.Tests
             Assert.AreEqual(2f, Regret.Of(players), 1e-5f, "best antagonist (2) minus mean protagonist (0)");
             Assert.AreEqual(0f, Regret.Of(new[] { P(Team.Antagonist, 1f) }), "no protagonists: no signal");
         }
+
+        // The telemetry terms: Of is exactly best - mean, and an empty team reports nothing.
+        [Test]
+        public void RegretPartsAreTheTwoTermsOfRegret()
+        {
+            EpisodeManager.Player P(Team t, float r) => new() { Team = t, Reward = r };
+            var players = new[] { P(Team.Protagonist, 0.5f), P(Team.Protagonist, -0.5f), P(Team.Antagonist, 2f), P(Team.Antagonist, -1f) };
+            Assert.IsTrue(Regret.Parts(players, out float best, out float mean));
+            Assert.AreEqual(2f, best, 1e-5f);
+            Assert.AreEqual(0f, mean, 1e-5f);
+            Assert.IsFalse(Regret.Parts(new[] { P(Team.Antagonist, 1f) }, out best, out mean), "no protagonists: nothing to report");
+            Assert.AreEqual(0f, best);
+        }
     }
 }

@@ -190,6 +190,60 @@ namespace RLPlatform.Tests
             Object.Destroy(motor.gameObject);
         }
 
+        // Mastermind edit mid-episode: LevelChanged must re-measure each live player's path distance on the new tiles. If it keeps
+        // the stale one, the next step pays ProgressWeight x (old - new distance) although the player did nothing.
+        [UnityTest]
+        public IEnumerator EditThatChangesThePathPaysNoShapingJump()
+        {
+            yield return Load(s =>
+            {
+                s.HumanPlayer = true; s.HumanRespawns = false; s.PlayerCount = 0; // an idle body at the spawn
+                s.StartCountdown = 0; s.Progress = ProgressMetric.Path; s.ProgressWeight = 0.05f;
+            });
+            var episode = Object.FindAnyObjectByType<EpisodeManager>();
+            var p = episode.Players.Single();
+            for (int i = 0; i < 100 && (episode.Elapsed < 0.2f || p.Body.linearVelocity.sqrMagnitude > 1e-4f); i++) yield return new WaitForFixedUpdate();
+            Assert.Less(p.Body.linearVelocity.sqrMagnitude, 1e-4f, "the idle body should come to rest");
+
+            var ground = GameObject.Find("Ground").GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            var hazards = GameObject.Find("Hazards").GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            var grid = LevelGrid.FromTilemaps(ground, hazards, GameObject.FindWithTag("Respawn").transform.position, GameObject.FindWithTag("Finish").transform.position);
+            var col = p.Motor.GetComponent<CapsuleCollider2D>();
+            float? Dist(LevelGrid g) => new PathProgress(g.DistancesToExit(p.Motor.Stats), col.offset.y - col.size.y / 2).DistanceToExit(p.Motor.transform.position);
+
+            // Find a 2x2 edit away from the player that changes its path distance by at least a tile.
+            float? before = Dist(grid);
+            Assert.NotNull(before, "the player should have a path to the exit");
+            var playerCell = Vector2Int.FloorToInt(p.Motor.transform.position) - grid.Origin;
+            RectInt? found = null;
+            ILevelEdit chosen = null;
+            foreach (var kind in new[] { EditKind.PlaceBlock, EditKind.RemoveBlock })
+            {
+                var edit = LevelEdits.Get(kind);
+                for (int x = 1; x < grid.Width - 2 && found == null; x += 2)
+                for (int y = 0; y < grid.Height - 2 && found == null; y += 2)
+                {
+                    var area = new RectInt(x, y, 2, 2);
+                    if (Mathf.Abs(x - playerCell.x) <= 4 && Mathf.Abs(y - playerCell.y) <= 4) continue; // the body is not touched
+                    if (!edit.Changes(grid, area)) continue;
+                    var copy = grid.Clone();
+                    edit.Apply(copy, area);
+                    if (Dist(copy) is { } after && Mathf.Abs(after - before.Value) >= 1f) { found = area; chosen = edit; }
+                }
+                if (found != null) break;
+            }
+            Assert.NotNull(found, "Level_00 has no edit that changes the path length: pick another level for this test");
+
+            float rewardBefore = p.Reward;
+            chosen.Apply(grid, found.Value);
+            grid.Paint(ground, hazards, LevelGrid.FirstTile(ground), LevelGrid.FirstTile(hazards), found.Value);
+            episode.LevelChanged();
+            yield return new WaitForFixedUpdate(); // exactly one episode step on the edited level
+
+            // Stale distance: |delta| >= 0.05 x 1. Re-baselined: only the time penalty (0.001 x 0.02 s) and jitter.
+            Assert.Less(Mathf.Abs(p.Reward - rewardBefore), 0.005f, "the edit leaked a shaping jump into the player's reward");
+        }
+
         private static SessionSettings Configured(GameMode mode)
         {
             var s = new SessionSettings();
