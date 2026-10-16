@@ -91,8 +91,8 @@ namespace RLPlatform.Controller.Brains
             {
                 if (p.Team == Team.Protagonist) { nPro++; if (p.Outcome == PlayerOutcome.Finished) proHome++; }
                 if (p.Team == Team.Antagonist) { nAnta++; if (p.Outcome == PlayerOutcome.Finished) antaHome++; }
-                if (p.Outcome != PlayerOutcome.Active) continue;
-                var c = Vector2Int.FloorToInt((Vector2)p.Motor.transform.position) - g.Origin;
+                if (p.Outcome != PlayerOutcome.Active || p.Motor == null) continue; // explicit Unity null check: a scene unload destroys motors before Agent.OnDisable observes
+                var c =Vector2Int.FloorToInt((Vector2)p.Motor.transform.position) - g.Origin;
                 int cx = Mathf.Clamp(c.x / cell, 0, _cw - 1), cy = Mathf.Clamp(c.y / cell, 0, _ch - 1);
                 if (p.Team == Team.Protagonist) pro[cx, cy] += 1;
                 else if (p.Team == Team.Antagonist) anta[cx, cy] += 1;
