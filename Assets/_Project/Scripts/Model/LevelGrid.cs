@@ -212,6 +212,79 @@ namespace RLPlatform.Model
             return false;
         }
 
+        // Scratch for CellsThatReachExit, reused across calls (single-threaded; cleared on entry). Cells are numbered in discovery order,
+        // so the cell list doubles as the BFS queue; reverse edges are linked lists threaded through three int lists.
+        private static readonly Dictionary<Vector2Int, int> ReachIds = new();
+        private static readonly List<Vector2Int> ReachCells = new();
+        private static readonly List<int> ReachHead = new(), ReachEdgeFrom = new(), ReachEdgeNext = new(), ReachStack = new();
+        private static readonly List<bool> ReachDone = new();
+
+        /// <summary>
+        /// Which of the cells reachable from <paramref name="starts"/> can reach the Exit, in one pass instead of one <see cref="Solvable(PlayerMotorStats, Vector2Int)"/>
+        /// search per start: a single forward exploration from every start (same moves, run-up rule and <see cref="Simulate"/>) records the
+        /// reverse edges and the cells with a move that touches the Exit, then a backward search from those cells marks everything that leads to them.
+        /// For every start c: <c>result.Contains(c) == Solvable(stats, c)</c>.
+        /// </summary>
+        public HashSet<Vector2Int> CellsThatReachExit(PlayerMotorStats stats, IEnumerable<Vector2Int> starts)
+        {
+            ReachIds.Clear(); ReachCells.Clear(); ReachHead.Clear(); ReachEdgeFrom.Clear(); ReachEdgeNext.Clear(); ReachStack.Clear(); ReachDone.Clear();
+            foreach (var s in starts) Discover(s);
+
+            for (int i = 0; i < ReachCells.Count; i++) // ReachCells grows while we walk it: the queue
+            {
+                var cell = ReachCells[i];
+                foreach (var dir in Dirs)
+                foreach (var run in Runs)
+                {
+                    if (run && !Standable(cell.x - dir, cell.y)) continue;
+                    foreach (var (hold, steer) in Moves)
+                    {
+                        var r = Simulate(stats, cell, dir, run, hold, steer);
+                        if (r.Exit)
+                        {
+                            if (!ReachDone[i]) { ReachDone[i] = true; ReachStack.Add(i); }
+                        }
+                        else if (r.Landed is { } next && next != cell)
+                        {
+                            int n = Discover(next);
+                            ReachEdgeFrom.Add(i);
+                            ReachEdgeNext.Add(ReachHead[n]);
+                            ReachHead[n] = ReachEdgeFrom.Count - 1;
+                        }
+                    }
+                }
+            }
+
+            while (ReachStack.Count > 0) // backward: everything with a move into a cell that reaches the Exit reaches it too
+            {
+                int n = ReachStack[^1];
+                ReachStack.RemoveAt(ReachStack.Count - 1);
+                for (int e = ReachHead[n]; e >= 0; e = ReachEdgeNext[e])
+                {
+                    int from = ReachEdgeFrom[e];
+                    if (ReachDone[from]) continue;
+                    ReachDone[from] = true;
+                    ReachStack.Add(from);
+                }
+            }
+
+            var result = new HashSet<Vector2Int>();
+            for (int i = 0; i < ReachCells.Count; i++)
+                if (ReachDone[i]) result.Add(ReachCells[i]);
+            return result;
+
+            int Discover(Vector2Int c)
+            {
+                if (ReachIds.TryGetValue(c, out int id)) return id;
+                id = ReachCells.Count;
+                ReachIds[c] = id;
+                ReachCells.Add(c);
+                ReachHead.Add(-1);
+                ReachDone.Add(false);
+                return id;
+            }
+        }
+
         /// <summary>
         /// Cost-to-exit for every standing cell reachable from Spawn, along the same simulated moves <see cref="Solvable"/> searches:
         /// each move costs the tiles it covers (|dx| + |dy|), cheapest route wins (Dijkstra over the reversed move graph).

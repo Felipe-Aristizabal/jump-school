@@ -39,6 +39,51 @@ namespace RLPlatform.Tests
             Assert.IsTrue(wall.Solvable(_stats, new Vector2Int(20, 1)), "right of the wall the way is open");
         }
 
+        // The batched check the Mastermind's edit validation uses must agree with one Solvable search per start, on levels where
+        // some starts reach the exit and some do not (a wall column across the generated level cuts part of it off).
+        [Test]
+        public void CellsThatReachExitMatchesSolvableForEveryStandableCell()
+        {
+            int reaching = 0, cut = 0;
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var level = LevelGenerator.Generate(seed, 0.3f, new RectInt(-20, -11, 40, 22), _stats);
+                var walled = level.Clone();
+                int wx = walled.Width / 2;
+                for (int y = 0; y < walled.Height; y++) walled.Solid[wx, y] = true;
+                foreach (var g in new[] { level, walled })
+                {
+                    var starts = new System.Collections.Generic.List<Vector2Int> { g.Spawn };
+                    for (int x = 0; x < g.Width; x++)
+                    for (int y = 0; y < g.Height; y++)
+                    {
+                        var c = new Vector2Int(g.Origin.x + x, g.Origin.y + y);
+                        if (g.Standable(c.x, c.y)) starts.Add(c);
+                    }
+                    var reach = g.CellsThatReachExit(_stats, starts);
+                    foreach (var c in starts)
+                    {
+                        bool expected = g.Solvable(_stats, c);
+                        Assert.AreEqual(expected, reach.Contains(c), $"seed {seed} cell {c}");
+                        if (expected) reaching++; else cut++;
+                    }
+                }
+            }
+            Assert.Greater(reaching, 0, "the test must include cells that reach the exit");
+            Assert.Greater(cut, 0, "the test must include cells that do not");
+        }
+
+        [Test]
+        public void CellsThatReachExitFollowsAChainOfMoves()
+        {
+            var wall = MakeCorridor(0, 5, 0); // wall at x = 12 too tall to jump: nothing left of it reaches the exit
+            var reach = wall.CellsThatReachExit(_stats, new[] { new Vector2Int(2, 1), new Vector2Int(20, 1) });
+            Assert.IsFalse(reach.Contains(new Vector2Int(2, 1)));
+            Assert.IsTrue(reach.Contains(new Vector2Int(20, 1)));
+            var open = MakeCorridor(0, 0, 0);
+            Assert.IsTrue(open.CellsThatReachExit(_stats, new[] { new Vector2Int(2, 1) }).Contains(new Vector2Int(2, 1)), "several moves away from the exit");
+        }
+
         [Test]
         public void LandingCellIsWhereAPlayerEndsUp()
         {

@@ -204,5 +204,40 @@ namespace RLPlatform.Tests
             Assert.IsFalse(Regret.Parts(new[] { P(Team.Antagonist, 1f) }, out best, out mean), "no protagonists: nothing to report");
             Assert.AreEqual(0f, best);
         }
+
+        // Cost of a request's checks on training-size levels (Level_00's frame, d0.3), with 0, 3 and 16 live players standing on
+        // cells that reach the exit. Every kind at every coarse cell, 10 levels. Logs ms per request that reached the solvability search.
+        [Test, Explicit("measurement, ~50 s: run with -testFilter ValidateTiming")]
+        public void ValidateTiming()
+        {
+            var frame = new RectInt(-20, -11, 40, 22);
+            var report = new System.Text.StringBuilder("[timing] LevelEditor checks per searched request:");
+            foreach (int players in new[] { 0, 3, 16 })
+            {
+                var rng = new System.Random(1);
+                long ticks = 0; int searched = 0, total = 0;
+                for (int seed = 1; seed <= 10; seed++)
+                {
+                    var g = LevelGenerator.Generate(seed, 0.3f, frame, _stats);
+                    var cells = new List<Vector2Int>(g.DistancesToExit(_stats).Keys);
+                    _players.Clear();
+                    for (int i = 0; i < players; i++) { var c = cells[rng.Next(cells.Count)]; _players.Add(new Vector2(c.x + 0.5f, c.y)); }
+                    var e = Editor(g, budget: 1000);
+                    for (int x = 0; x < e.CoarseWidth; x++)
+                    for (int y = 0; y < e.CoarseHeight; y++)
+                    for (var kind = EditKind.PlaceBlock; kind <= EditKind.RemoveSpikes; kind++)
+                    {
+                        var w = System.Diagnostics.Stopwatch.StartNew();
+                        var r = e.Request(kind, new Vector2Int(x, y), now: 0);
+                        w.Stop(); total++;
+                        if (r == EditResult.Scheduled || r == EditResult.Unsolvable) { ticks += w.ElapsedTicks; searched++; }
+                        e.Reset(g);
+                    }
+                }
+                double ms = ticks * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                report.Append($"\n  {players,2} players: {ms / Mathf.Max(1, searched):F2} ms x {searched} searched of {total} requests");
+            }
+            Debug.Log(report);
+        }
     }
 }

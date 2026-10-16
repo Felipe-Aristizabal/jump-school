@@ -190,22 +190,27 @@ namespace RLPlatform.Model
                 if (Near(area, Vector2Int.FloorToInt(feet) - Grid.Origin, Rules.MinPlayerDistance)) return EditResult.NearPlayer;
             var copy = Grid.Clone();
             edit.Apply(copy, area);
-            if (!copy.Solvable(_stats)) return EditResult.Unsolvable;
-            return StrandsAPlayer(copy, feetList) ? EditResult.Unsolvable : EditResult.Scheduled;
+            // One exploration of the edited level covers the Spawn and every player's landing cell (it used to be one full search each).
+            _starts.Clear();
+            _starts.Add(Grid.Spawn);
+            foreach (var f in feetList)
+                if (Grid.LandingCell(f) is { } cell) _starts.Add(cell); // landing cells come from the current grid; the set drops duplicates
+            var reach = copy.CellsThatReachExit(_stats, _starts);
+            if (!reach.Contains(Grid.Spawn)) return EditResult.Unsolvable;
+            return StrandsAPlayer(reach) ? EditResult.Unsolvable : EditResult.Scheduled;
         }
 
-        // Landing cells come from the current grid. If the edit itself covers one (a block or spikes on it), Standable fails on the edited grid
-        // and the search finds no path: a false Unsolvable, accepted because it is the safe side (the player could have landed on the new block).
+        private readonly HashSet<Vector2Int> _starts = new(); // scratch for Validate
+
+        // If the edit itself covers a landing cell (a block or spikes on it), Standable fails on the edited grid and the search finds
+        // no path: a false Unsolvable, accepted because it is the safe side (the player could have landed on the new block).
         // A live player must keep the way out they had: if the edited level has no path from where they will stand but the current one has,
         // the edit walled them in. Players the checker already rejects (doomed, or a false negative) veto nothing; no landing cell (a pit) either.
-        private bool StrandsAPlayer(LevelGrid edited, List<Vector2> feet)
+        // The spawn was just checked on the copy, and is in _starts, so it is skipped here.
+        private bool StrandsAPlayer(HashSet<Vector2Int> reachesExit)
         {
-            var checkedCells = new HashSet<Vector2Int>();
-            foreach (var f in feet)
-            {
-                if (Grid.LandingCell(f) is not { } cell || cell == Grid.Spawn || !checkedCells.Add(cell)) continue; // the spawn was just checked on the copy
-                if (!edited.Solvable(_stats, cell) && Grid.Solvable(_stats, cell)) return true;
-            }
+            foreach (var cell in _starts)
+                if (cell != Grid.Spawn && !reachesExit.Contains(cell) && Grid.Solvable(_stats, cell)) return true; // current-grid search only in this rare case
             return false;
         }
 
