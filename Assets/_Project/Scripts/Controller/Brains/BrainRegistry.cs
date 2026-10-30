@@ -87,7 +87,7 @@ namespace RLPlatform.Controller.Brains
         {
             var s = context.Session;
             bool antagonist = context.Record.Team == Team.Antagonist;
-            string requested = antagonist ? s.AntagonistPolicy : s.Policy;
+            string requested = GameModes.PolicyFor(s, antagonist ? s.AntagonistPolicy : s.Policy); // Lab (training, frozen teams) is never overridden
             string modeDefault = GameModes.Get(s.Mode).DefaultPolicy;
             string roleDefault = antagonist ? SessionSettings.DefaultAntagonistPolicy : modeDefault;
             string id = PolicyFallback.Resolve(_policies, requested, !antagonist && s.Mode == GameMode.Lab, roleDefault, modeDefault); // (catalog, id, "" means keyboard, fallbacks...)

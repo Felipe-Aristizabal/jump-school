@@ -36,6 +36,20 @@ namespace RLPlatform.Model
 
         public static IGameModeDefinition Get(GameMode mode) => All.First(m => m.Mode == mode);
 
+        /// <summary>Share of Random levels the presets flip left-right (exit on the left): the default policy goes both ways.</summary>
+        public const float PresetMirrorChance = 0.5f;
+
+        /// <summary>Hand-made levels where another shipped policy plays clearly better than the default (eval at HEAD, 2026-10-30: Level_06 Mirror_v1 49%, TwoWay_v1 1%).</summary>
+        public static readonly IReadOnlyDictionary<string, string> LevelPolicies = new Dictionary<string, string>
+        {
+            ["Level_06"] = "PlayerPolicy_Mirror_v1",
+        };
+
+        /// <summary>The policy a preset's agent runs on this level: the level's override when it would run the default, else <paramref name="requested"/>. Lab and generated levels are never overridden.</summary>
+        public static string PolicyFor(SessionSettings s, string requested) =>
+            s.Mode != GameMode.Lab && s.Levels == LevelSource.Scene && requested == SessionSettings.DefaultPolicy
+            && LevelPolicies.TryGetValue(s.Level, out var id) ? id : requested;
+
         /// <summary>A preset's starting point: every field back to its default except the player's own level picks.</summary>
         internal static void StartFromDefaults(SessionSettings s)
         {
@@ -43,6 +57,7 @@ namespace RLPlatform.Model
             keep.KeepChoicesOf(s);
             s.ResetToDefaults();
             s.KeepChoicesOf(keep);
+            s.MirrorChance = PresetMirrorChance;
         }
 
         /// <summary>Race and Versus: the human waits for the countdown with everyone else, and respawns after dying.</summary>

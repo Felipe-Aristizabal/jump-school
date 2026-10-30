@@ -26,9 +26,9 @@ A 2D platformer where reinforcement-learning agents learn to reach the exit whil
 | M1 | Trained agents play in the game without a trainer (policy picker), a human + N agents in one level, web build | ✅ |
 | M2 | Game feel: run/jump/fall animation with squash and stretch, dust, death and respawn bursts, screen shake, sound effects and music; agents racing a human are translucent ghosts | ✅ |
 | M3 | Title, mode select (Race / Watch / Versus locked / Lab), level select, HUD per mode, 3-2-1 start countdown with input locked, Race respawns and results, pause, Cinemachine follow camera, gamepad menus | ✅ |
-| v0.1 | First itch.io web release: Race, Watch, Lab and **Versus (beta)**; agents run `PlayerPolicy_Mirror_v1` (best measured on the hand-made levels, 48.6% mean; right-exit levels only, it never learned mirrored ones); the Mastermind is the stopped `mastermind_asym_s1` (160k steps), hence beta. `build.py --web --zip` makes the upload | 🔄 |
+| v0.1 | First itch.io web release: Race, Watch, Lab and **Versus (beta)**; agents run `PlayerPolicy_TwoWay_v1` (both directions: 86.4% held-out, 86.9% held-out mirrored; 44.2% mean on the hand-made levels), except `PlayerPolicy_Mirror_v1` on Level_06 (49% vs 1%, `GameModes.LevelPolicies`); Random levels in Race, Watch and Versus exit on the left half the time (`GameModes.PresetMirrorChance`) and the Versus ghosts run TwoWay too; the Mastermind is the stopped `mastermind_asym_s1` (160k steps), hence beta. `build.py --web --zip` makes the upload | 🔄 |
 | M4 | Content: generator with towers, stairs, overhangs and ceiling/wall/platform spikes; 6 new hand-made levels (Level_01–06); path-distance progress shaping; retrain overnight | 🔄 |
-| M5 | Mastermind: edits the level mid-episode (telegraphed, never near a player, always solvable), regret reward, protagonist/antagonist teams; mirrored levels + switchbacks to teach players both ways (not learned yet: `player_mlp256_twoway_s1` is the attempt); Versus mode (unlocks when a Mastermind policy is installed) | 🔄 |
+| M5 | Mastermind: edits the level mid-episode (telegraphed, never near a player, always solvable), regret reward, protagonist/antagonist teams; mirrored levels + switchbacks to teach players both ways (learned by `player_mlp256_twoway_s1`, shipped as `PlayerPolicy_TwoWay_v1`); Versus mode (unlocks when a Mastermind policy is installed) | 🔄 |
 
 ### Results so far
 Success rate = share of agent attempts that reach the exit. Held-out levels use seeds training never sees.
@@ -73,7 +73,7 @@ Race and Watch then ask for a level: any hand-made `Level_*`, or **Random level*
 | Level | Which scene (any `Level_*` in Build Settings) |
 | Players | How many identical players spawn together (they don't collide) |
 | Player brain | `Human` (you), `ScriptedFSM` (a reflex bot that heads for the exit and jumps at walls, gaps and hazards), `RL` (a trained ML-Agents policy, picked under *Policy*) |
-| Policy (RL) | Which trained policy the `RL` players run: any `.onnx` in `Data/Resources/Policies`. `PlayerPolicy_Mirror_v1` (default) handles the vertical, hazard-rich levels best (48.6% mean over Level_00–06; nobody solves Level_04/05 yet), exits on the right only; `PlayerPolicy_Gen_v1` is the older right-only generalist; `PlayerPolicy_Shaped_v1` masters Level_00 only. *None* makes them follow your keyboard |
+| Policy (RL) | Which trained policy the `RL` players run: any `.onnx` in `Data/Resources/Policies`. `PlayerPolicy_TwoWay_v1` (default) goes both ways (exit left or right, switchbacks; 44.2% mean over Level_00–06, the only one past 0 on Level_04, nobody solves Level_05); `PlayerPolicy_Mirror_v1` is best on Level_06 (49%) but exits on the right only; `PlayerPolicy_Gen_v1` is the older right-only generalist; `PlayerPolicy_Shaped_v1` masters Level_00 only. *None* makes them follow your keyboard |
 | Add a human player | One extra keyboard player joins the others in the same level (race the agents) |
 | Human respawns on death, Start countdown | The Race rules: the human goes back to the start instead of dropping out; everyone waits, input locked, for N seconds before each episode |
 | Levels | `Scene` plays the level as built. `Generated` paints a new procedural level every episode into the scene's frame |
@@ -149,7 +149,7 @@ Assets/_Project/
   Scripts/View/         RLPlatform.View        rendering + menus (never writes game state): Players/ (animation, ghosts, feedback), Effects/ (pixel bursts, screen shake), Audio/ (SoundBank, Sfx, MusicPlayer), UI/ (menu, scene flow), Level/ (HUD widgets, countdown, pause, results), Camera/ (Cinemachine follow, clamp); EditWarningView (Mastermind edit warning) is in Level/
   Scripts/Editor/       RLPlatform.Editor      editor-only batch-mode build entry point (`BuildPlayer.Web`, run by `build.py --web`)
   Scripts/Tests/        PlayMode tests (incl. MastermindTests)
-  Data/Resources/Policies/  trained policies the game runs (ONNX, Git LFS): PlayerPolicy_Mirror_v1 = player_mlp256_mirror_s1 (default), PlayerPolicy_Gen_v1 = player_mlp_gen_s1, PlayerPolicy_Shaped_v1 = player_mlp_shaped_s1, AntagonistPolicy_v1 / MastermindPolicy_v1 = mastermind_asym_s1 checkpoints (stopped at 160k Mastermind steps)
+  Data/Resources/Policies/  trained policies the game runs (ONNX, Git LFS): PlayerPolicy_TwoWay_v1 = player_mlp256_twoway_s1 (default), PlayerPolicy_Mirror_v1 = player_mlp256_mirror_s1, PlayerPolicy_Gen_v1 = player_mlp_gen_s1, PlayerPolicy_Shaped_v1 = player_mlp_shaped_s1, AntagonistPolicy_v1 / MastermindPolicy_v1 = mastermind_asym_s1 checkpoints (stopped at 160k Mastermind steps)
   Art/ Data/ Prefabs/ Scenes/ UI/
 Training/               Python side, never shipped: scripts/, config/, sessions/, requirements.txt
 .github/images/         README screenshots
@@ -159,3 +159,6 @@ Model never depends on View, so training runs headless. The asmdefs enforce this
 
 ## Credits
 Art: Kenney *Pixel Platformer* (CC0). Sound: Kenney *Digital Audio*, *Impact Sounds*, *Interface Sounds*, *Music Jingles* (CC0). Music: *Chiptune Adventures* by Juhani Junkala and *Flowerbed Fields* by Zane Little Music (CC0). Character controller based on Tarodev's *Ultimate 2D Controller* (MIT). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Training uses Unity ML-Agents (Apache-2.0).
+
+## License
+MIT, see [`LICENSE`](LICENSE). Third-party code and assets keep their own licenses (above).

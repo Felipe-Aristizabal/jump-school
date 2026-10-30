@@ -26,8 +26,8 @@ namespace RLPlatform.Model
     {
         /// <summary>Bump when a saved session can no longer be trusted (renamed or re-meant fields). Saved settings with another version keep only the player's level choices.</summary>
         public const int CurrentVersion = 1;
-        public const string DefaultPolicy = "PlayerPolicy_Mirror_v1";
-        public const string DefaultAntagonistPolicy = "AntagonistPolicy_v1";
+        public const string DefaultPolicy = "PlayerPolicy_TwoWay_v1";
+        public const string DefaultAntagonistPolicy = DefaultPolicy; // Versus ghosts go both ways; AntagonistPolicy_v1 (mastermind_asym_s1) is right-only
         public const string DefaultMastermindPolicy = "MastermindPolicy_v1";
 
         public int SchemaVersion = CurrentVersion; // PlayerPrefs only: -session files and ?session= links are partial overrides and carry none

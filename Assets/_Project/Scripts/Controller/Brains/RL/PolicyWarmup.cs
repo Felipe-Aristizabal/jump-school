@@ -32,8 +32,8 @@ namespace RLPlatform.Controller.Brains
             if (SessionSettings.CommandLinePath != null || SceneManager.GetActiveScene().buildIndex != 0) return;
             _done = true;
             // ponytail: player-shaped policies only; the Mastermind's ActionSpec depends on the level grid, so Versus still pays its own load once
-            foreach (var id in new HashSet<string> { s.Policy, SessionSettings.DefaultPolicy, SessionSettings.DefaultAntagonistPolicy })
-                Warm(id);
+            var ids = new HashSet<string>(GameModes.LevelPolicies.Values) { s.Policy, SessionSettings.DefaultPolicy, SessionSettings.DefaultAntagonistPolicy };
+            foreach (var id in ids) Warm(id);
         }
 
         private static void Warm(string id)

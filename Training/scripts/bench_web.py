@@ -53,7 +53,7 @@ BROWSER_FLAGS = [
 WARMUP_SECONDS = 5          # PerfProbe.WarmupSeconds: not counted in ProbeSeconds, but in the wait
 WAIT_MARGIN_SECONDS = 60    # load + compile + slack on top of warm-up + ProbeSeconds
 GAME_MODES = {0: "Lab", 1: "Race", 2: "Watch", 3: "Versus"}  # GameMode enum order (GameModes.cs)
-DEFAULT_POLICY = "PlayerPolicy_Mirror_v1"                      # SessionSettings.DefaultPolicy
+DEFAULT_POLICY = "PlayerPolicy_TwoWay_v1"                      # SessionSettings.DefaultPolicy
 
 # The pass bar (architecture doc section 5, decision 2). Judged on full-load frames.
 MIN_FULL_FRAMES = 200  # about 3.3 s at 60 fps: in Race/Versus the agents resolve within ~5 s and the idle human keeps the episode open, so 250-270 is all a run can give

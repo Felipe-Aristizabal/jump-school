@@ -146,7 +146,7 @@ namespace RLPlatform.Tests
                 Assert.AreEqual(0.9f, s.Difficulty, 1e-6f, $"{mode}: the level screen's Random-levels slider survives");
                 Assert.AreEqual(d.LevelCount, s.LevelCount, mode.ToString());
                 Assert.AreEqual(d.LevelSeedBase, s.LevelSeedBase, mode.ToString());
-                Assert.AreEqual(0f, s.MirrorChance, mode.ToString());
+                Assert.AreEqual(GameModes.PresetMirrorChance, s.MirrorChance, 1e-6f, $"{mode}: Random levels exit left or right");
                 Assert.AreEqual(1f, s.TimeScale, mode.ToString());
                 Assert.AreEqual(d.MastermindMinDistance, s.MastermindMinDistance, mode.ToString());
                 Assert.AreEqual(mode == GameMode.Versus ? 1f : d.MastermindInterval, s.MastermindInterval, 1e-6f, mode.ToString());
@@ -173,13 +173,33 @@ namespace RLPlatform.Tests
             Assert.IsFalse(new SessionSettings().FrozenPlayers);
         }
 
+        // Level_06: Mirror_v1 49%, TwoWay_v1 1%. The override replaces only the preset default, only on that hand-made scene, never in Lab.
+        [Test]
+        public void LevelPolicyOverridesOnlyThePresetDefaultOnItsScene()
+        {
+            var race = new SessionSettings { Level = "Level_06" };
+            GameModes.Get(GameMode.Race).Configure(race);
+            Assert.AreEqual("PlayerPolicy_Mirror_v1", GameModes.PolicyFor(race, race.Policy));
+            Assert.AreEqual("PlayerPolicy_Gen_v1", GameModes.PolicyFor(race, "PlayerPolicy_Gen_v1"), "a non-default choice is kept");
+
+            race.Levels = LevelSource.Generated;
+            Assert.AreEqual(SessionSettings.DefaultPolicy, GameModes.PolicyFor(race, race.Policy), "generated levels can exit left");
+
+            var other = new SessionSettings { Level = "Level_03" };
+            GameModes.Get(GameMode.Watch).Configure(other);
+            Assert.AreEqual(SessionSettings.DefaultPolicy, GameModes.PolicyFor(other, other.Policy));
+
+            var lab = new SessionSettings { Level = "Level_06", Policy = SessionSettings.DefaultPolicy };
+            Assert.AreEqual(SessionSettings.DefaultPolicy, GameModes.PolicyFor(lab, lab.Policy), "Lab runs what it names");
+        }
+
         // B1b: with FrozenPlayers both teams run their catalog ONNX in Unity (InferenceOnly) even with a trainer connected; without it BehaviorType stays Default.
         [Test]
         public void RLBrainRunsInferenceOnlyOnlyWhenPlayersAreFrozen()
         {
             var catalog = new ResourcesPolicyCatalog();
             var asset = catalog.Find(SessionSettings.DefaultPolicy);
-            Assert.NotNull(asset, "Mirror_v1 must ship");
+            Assert.NotNull(asset, "the default policy must ship");
             var brain = new RLBrain(catalog);
             var host = new GameObject("episode-host");
             host.SetActive(false); // no Awake/OnEnable: the agents are only configured, never started
