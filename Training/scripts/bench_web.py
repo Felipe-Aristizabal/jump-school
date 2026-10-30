@@ -244,6 +244,15 @@ def kill_tree(proc):
         pass
 
 
+def kill_profile(profile):
+    """Stop every browser process using this temp profile (the launcher may have exited and left them running)."""
+    if platform.system() != "Windows":
+        return
+    ps = (f"Get-CimInstance Win32_Process | Where-Object {{ $_.CommandLine -like '*{profile}*' }} "
+          "| ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }")
+    subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True)
+
+
 def remove_dir(path):
     for _ in range(10):  # Edge may need a moment to release its profile files
         shutil.rmtree(path, ignore_errors=True)
@@ -261,7 +270,7 @@ def wait_for_report(server, proc, timeout):
             return server.inbox.get(timeout=1), None
         except queue.Empty:
             pass
-        if proc.poll() is not None:
+        if proc.poll() is not None and proc.returncode != 0:  # 0: Edge 156+ launcher handed off to the real browser, keep waiting
             exited_at = exited_at or time.time()
             if time.time() - exited_at > 3:  # grace for a POST that was in flight
                 return None, f"browser exited with code {proc.returncode} before the probe reported"
@@ -281,6 +290,7 @@ def measure_web(server, browser, name, session):
         report, err = wait_for_report(server, proc, probe + WARMUP_SECONDS + WAIT_MARGIN_SECONDS)
     finally:
         kill_tree(proc)
+        kill_profile(profile)
         remove_dir(profile)
     return report, err, url
 

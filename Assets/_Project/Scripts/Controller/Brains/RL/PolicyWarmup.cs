@@ -13,7 +13,8 @@ namespace RLPlatform.Controller.Brains
 {
     /// <summary>
     /// Pays the first-use cost of each player policy (ONNX load, CPU worker, first inference) while the web loader is still up,
-    /// instead of as a 2-4 s freeze when a level first starts. ML-Agents caches one ModelRunner per (model, device) in the
+    /// instead of as a hitch when a level first starts (measured 2026-10-30: ~125 ms for the first policy, which includes the
+    /// Academy's own setup, and 3 ms for each later one). ML-Agents caches one ModelRunner per (model, device) in the
     /// Academy for the whole session, so a throwaway agent deciding once here is all later levels need.
     /// </summary>
     internal static class PolicyWarmup
