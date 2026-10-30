@@ -52,7 +52,8 @@ namespace RLPlatform.Controller
             // All players are identical and don't collide with each other, so they share the one spawn point.
             var brains = BrainRegistry.CreateDefault(ResourcesPolicyCatalog.Shared);
             var spawn = GameObject.FindWithTag("Respawn").transform.position;
-            bool mastermind = session.Mastermind == MastermindMode.RL;
+            var masterminds = MastermindRegistry.CreateDefault(ResourcesPolicyCatalog.Shared);
+            bool mastermind = masterminds.Has(session.Mastermind);
             void Spawn(BrainType brain, string name, Team team)
             {
                 var player = Instantiate(_playerPrefab, spawn, Quaternion.identity);
@@ -71,11 +72,7 @@ namespace RLPlatform.Controller
                 Spawn(session.PlayerBrain, $"Player_{i}{(team == Team.None ? "" : "_" + team)}", team);
             }
 
-            if (mastermind)
-            {
-                var host = LevelEditHost.AddTo(new GameObject("Mastermind"), episode, session, _playerPrefab.GetComponent<PlayerMotor>().Stats);
-                MastermindAgent.AddTo(host.gameObject, episode, host, ResourcesPolicyCatalog.Shared.Find(session.MastermindPolicy));
-            }
+            masterminds.Install(session.Mastermind, new MastermindContext(session, episode, _playerPrefab.GetComponent<PlayerMotor>().Stats, levels?.Palette));
         }
     }
 }

@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using RLPlatform.Controller.Brains;
+using RLPlatform.Controller.Policies;
 using RLPlatform.Model;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -159,6 +161,62 @@ namespace RLPlatform.Tests
             Assert.AreEqual("", lab.Policy);
         }
 
+        [Test]
+        public void PresetsNeverFreezeThePlayers()
+        {
+            foreach (var mode in new[] { GameMode.Race, GameMode.Watch, GameMode.Versus })
+            {
+                var s = new SessionSettings { FrozenPlayers = true };
+                GameModes.Get(mode).Configure(s);
+                Assert.IsFalse(s.FrozenPlayers, $"{mode} is a preset: it starts from defaults");
+            }
+            Assert.IsFalse(new SessionSettings().FrozenPlayers);
+        }
+
+        // B1b: with FrozenPlayers both teams run their catalog ONNX in Unity (InferenceOnly) even with a trainer connected; without it BehaviorType stays Default.
+        [Test]
+        public void RLBrainRunsInferenceOnlyOnlyWhenPlayersAreFrozen()
+        {
+            var catalog = new ResourcesPolicyCatalog();
+            var asset = catalog.Find(SessionSettings.DefaultPolicy);
+            Assert.NotNull(asset, "Mirror_v1 must ship");
+            var brain = new RLBrain(catalog);
+            var host = new GameObject("episode-host");
+            host.SetActive(false); // no Awake/OnEnable: the agents are only configured, never started
+            var episode = host.AddComponent<EpisodeManager>();
+            var made = new List<GameObject> { host };
+            try
+            {
+                foreach (bool frozen in new[] { false, true })
+                foreach (var team in new[] { Team.Protagonist, Team.Antagonist })
+                {
+                    var s = new SessionSettings { FrozenPlayers = frozen, Mode = GameMode.Lab, Policy = SessionSettings.DefaultPolicy, AntagonistPolicy = SessionSettings.DefaultPolicy };
+                    var go = new GameObject($"p-{team}-{frozen}");
+                    go.SetActive(false);
+                    made.Add(go);
+                    brain.Attach(go, new BrainContext(s, episode, new EpisodeManager.Player { Team = team }));
+
+                    var bp = go.GetComponent<Unity.MLAgents.Policies.BehaviorParameters>();
+                    Assert.NotNull(bp, $"{team} frozen={frozen}: an agent");
+                    Assert.AreEqual(frozen ? Unity.MLAgents.Policies.BehaviorType.InferenceOnly : Unity.MLAgents.Policies.BehaviorType.Default, bp.BehaviorType, $"{team} frozen={frozen}");
+                    Assert.AreSame(asset, bp.Model, $"{team} frozen={frozen}: the requested asset");
+                    Assert.IsFalse(bp.DeterministicInference, "sampled, like the trainer (B1b D0)");
+                }
+            }
+            finally { foreach (var go in made) Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void FrozenPlayersAcceptNoFallback()
+        {
+            Assert.IsNull(RLBrain.FrozenProblem("PlayerPolicy_Mirror_v1", "PlayerPolicy_Mirror_v1", true));
+            Assert.IsNotNull(RLBrain.FrozenProblem("Gone_v9", "PlayerPolicy_Mirror_v1", true), "a fallback id is a different network");
+            Assert.IsNotNull(RLBrain.FrozenProblem("Gone_v9", null, false), "nothing installed");
+            Assert.IsNotNull(RLBrain.FrozenProblem("", "", false), "no id: Lab's keyboard meaning does not apply");
+            Assert.IsNotNull(RLBrain.FrozenProblem(null, "PlayerPolicy_Mirror_v1", true));
+            Assert.IsNotNull(RLBrain.FrozenProblem("PlayerPolicy_Mirror_v1", "PlayerPolicy_Mirror_v1", false), "listed but not loadable");
+        }
+
         // The motor's clock stops while a player is inactive, so a jump pressed just before dying used to stay "buffered"
         // across the reset and fire on landing at the spawn.
         [UnityTest]
@@ -242,6 +300,39 @@ namespace RLPlatform.Tests
 
             // Stale distance: |delta| >= 0.05 x 1. Re-baselined: only the time penalty (0.001 x 0.02 s) and jitter.
             Assert.Less(Mathf.Abs(p.Reward - rewardBefore), 0.005f, "the edit leaked a shaping jump into the player's reward");
+        }
+
+        // A generated level can have no spikes. LevelEditHost.AddTo used to take its tiles from the level on screen and threw
+        // MissingReferenceException there, killing the training env. The palette (template tiles) is now passed in.
+        [UnityTest]
+        public IEnumerator EditHostSurvivesHazardFreeLevelWithPalette()
+        {
+            yield return Load(s => { s.HumanPlayer = true; s.PlayerCount = 0; s.StartCountdown = 0; });
+            var episode = Object.FindAnyObjectByType<EpisodeManager>();
+            var ground = GameObject.Find("Ground").GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            var hazards = GameObject.Find("Hazards").GetComponent<UnityEngine.Tilemaps.Tilemap>();
+            var palette = (Ground: LevelGrid.FirstTile(ground), Hazard: LevelGrid.FirstTile(hazards)); // taken before the map is emptied
+            hazards.ClearAllTiles();
+            hazards.CompressBounds();
+
+            var stats = episode.Players.Single().Motor.Stats;
+            var go = new GameObject("EditHostUnderTest");
+            try
+            {
+                LevelEditHost host = null;
+                Assert.DoesNotThrow(() => host = LevelEditHost.AddTo(go, episode, SessionSettings.Current, stats, palette),
+                    "an explicit palette must make a spike-free level safe");
+                Assert.NotNull(host.Editor);
+
+                var bare = new GameObject("EditHostNoPalette");
+                try
+                {
+                    Assert.Throws<MissingReferenceException>(() => LevelEditHost.AddTo(bare, episode, SessionSettings.Current, stats),
+                        "without a palette the empty Hazards map has no tile to reuse");
+                }
+                finally { Object.Destroy(bare); }
+            }
+            finally { Object.Destroy(go); }
         }
 
         private static SessionSettings Configured(GameMode mode)

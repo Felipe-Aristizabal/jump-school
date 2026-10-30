@@ -73,6 +73,16 @@ namespace RLPlatform.Controller.Brains
 
         public RLBrain(IPolicySource policies) => _policies = policies;
 
+        /// <summary>Why FrozenPlayers cannot run the requested policy (no fallback is allowed: it would be a different network), or null when it can.</summary>
+        /// <param name="resolved">What <see cref="PolicyFallback.Resolve"/> returned; <paramref name="modelLoaded"/> says the catalog gave a ModelAsset for it.</param>
+        public static string FrozenProblem(string requested, string resolved, bool modelLoaded)
+        {
+            if (string.IsNullOrEmpty(requested)) return "FrozenPlayers needs an explicit policy id (Policy / AntagonistPolicy); an empty id is not allowed";
+            if (resolved != requested) return $"FrozenPlayers needs '{requested}' installed, but it resolved to '{resolved ?? "null"}'; no fallback allowed";
+            if (!modelLoaded) return $"FrozenPlayers: '{requested}' is listed but its ModelAsset could not be loaded";
+            return null;
+        }
+
         public void Attach(GameObject player, in BrainContext context)
         {
             var s = context.Session;
@@ -82,6 +92,20 @@ namespace RLPlatform.Controller.Brains
             string roleDefault = antagonist ? SessionSettings.DefaultAntagonistPolicy : modeDefault;
             string id = PolicyFallback.Resolve(_policies, requested, !antagonist && s.Mode == GameMode.Lab, roleDefault, modeDefault); // (catalog, id, "" means keyboard, fallbacks...)
 
+            if (s.FrozenPlayers)
+            {
+                // Frozen teams must run exactly the named network: a fallback would silently run another one, and a model-less agent would reach the trainer.
+                var model = id == requested ? _policies.Find(id) : null;
+                string problem = FrozenProblem(requested, id, model != null);
+                if (problem != null)
+                {
+                    Debug.LogError($"[policy] {(antagonist ? "antagonist" : "protagonist")} team: {problem}");
+                    if (Application.isBatchMode) Application.Quit(1); // the SessionBootstrap pattern: a training run must fail, not train the wrong network
+                    return;
+                }
+                PlayerAgent.AddTo(player, context.Episode, context.Record, model, inferenceOnly: true);
+                return;
+            }
             if (id == null && Unity.MLAgents.Academy.Instance.IsCommunicatorOn)
             {
                 // A trainer is connected: the agent must exist for it to drive (the scripted fallback is for inference only).

@@ -8,10 +8,11 @@ namespace RLPlatform.Model
     public enum MastermindMode
     {
         Off,
-        [Obsolete("Not built yet (paper baseline); kept so saved JSON still parses. Obsolete values are left out of the Lab dropdown.")]
-        Scripted,
+        Scripted, // the scripted director (B4): rule-based edits, no ML. Training/session files only: Lab refuses it, presets reset it
         RL, // the regret-trained level editor (M5); FlyBrain variants come later via the trainer config
     }
+    /// <summary>Where the scripted director aims its spikes (ScriptedDirector.cs). AheadOfProtagonist is a diagnostic (a timing exploit), not a difficulty lever.</summary>
+    public enum DirectorPlacement { Random, AheadOfLeader, AheadOfProtagonist }
     public enum LevelSource { Scene, Generated }
     public enum VersusDifficulty { Easy, Normal, Hard }
 
@@ -56,6 +57,8 @@ namespace RLPlatform.Model
         public int Seed;                  // 0 = random every run
         public int ProbeSeconds;          // web-performance probe (View/Diagnostics/PerfProbe): 0 = off; N = measure N seconds after a warm-up. Set by benchmark links/files only, no menu control, presets leave it 0
 
+        public bool FrozenPlayers;        // RL players run their catalog policy (Policy / AntagonistPolicy) inside Unity even with a trainer connected, so only the Mastermind talks to Python. Training session files only: no menu control, presets reset it, a missing policy is fatal. Additive: no SchemaVersion bump
+
         // Player rewards (master plan §3.3), applied by EpisodeManager from roadmap phase 2
         public float ExitReward = 1f;
         public float DeathPenalty = -1f;
@@ -72,6 +75,7 @@ namespace RLPlatform.Model
         public string AntagonistPolicy = DefaultAntagonistPolicy; // catalog ids for running without a trainer (Versus)
         public string MastermindPolicy = DefaultMastermindPolicy;
         public VersusDifficulty VersusDifficulty = VersusDifficulty.Normal; // Versus: edit budget and warning time (VersusMode)
+        public DirectorPlacement DirectorPlacement = DirectorPlacement.AheadOfLeader; // Mastermind = Scripted only. Session files only: no menu control, presets reset it. Additive: no SchemaVersion bump
 
         private const string PrefsKey = "RLPlatform.Session";
         private static SessionSettings _current;

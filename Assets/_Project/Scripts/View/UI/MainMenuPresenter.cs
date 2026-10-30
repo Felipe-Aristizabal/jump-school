@@ -4,8 +4,6 @@ using RLPlatform.Model;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-#pragma warning disable CS0618 // MastermindMode.Scripted is [Obsolete] on purpose: hidden from the dropdown, still handled here
-
 namespace RLPlatform.View
 {
     /// <summary>
@@ -45,7 +43,7 @@ namespace RLPlatform.View
             policyField.choices = PolicyCatalogs.Current.Ids.Prepend(NoPolicy).ToList();
             policyField.formatListItemCallback = policyField.formatSelectedValueCallback = id => id == NoPolicy ? "None (keyboard)" : id;
             root.Q<DropdownField>("resolutionField").choices = AppSettings.ResolutionChoices.ToList();
-            if (session.Mastermind == MastermindMode.Scripted) session.Mastermind = MastermindMode.Off; // unbuilt: not in the dropdown, so a saved one must not linger
+            if (session.Mastermind == MastermindMode.Scripted) session.Mastermind = MastermindMode.Off; // the director is training-only: a saved one must not linger
             if (AppSettings.IsWeb) HideWebOnly(root);
 
             // "Press any key": any click, key or pad submit leaves the title, whatever holds focus (the browser only focuses the canvas after a first click).
@@ -126,7 +124,7 @@ namespace RLPlatform.View
         private void StartLab()
         {
             var s = SessionSettings.Current;
-            string error = s.Mastermind == MastermindMode.Scripted ? "The scripted Mastermind isn't built yet (paper baseline). Use Off or RL." : null;
+            string error = s.Mastermind == MastermindMode.Scripted ? "The scripted director is training-only (session files). Use Off or RL." : null;
             if (error == null && s.PlayerBrain == BrainType.ScriptedFSM && s.Levels == LevelSource.Generated) // reflex runner, no planner: finishes 0 of 24 generated levels
                 error = "The scripted runner can't solve random levels: pick a scene level or the RL brain";
             _root.Q<Label>("setupError").text = error ?? "";

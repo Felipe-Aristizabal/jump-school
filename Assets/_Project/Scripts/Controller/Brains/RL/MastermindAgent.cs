@@ -29,6 +29,10 @@ namespace RLPlatform.Controller.Brains
         private const string AppliedKey = "Mastermind/Edit/Applied";
         private const string RegretKey = "Mastermind/Regret/Value", BestAntagonistKey = "Mastermind/Regret/BestAntagonist", MeanProtagonistKey = "Mastermind/Regret/MeanProtagonist";
 
+        // Per-team means once per episode: the FAIR gate source when the players run in Unity and no trainer behavior records their returns (B1b).
+        private const string ProtagonistRewardKey = "Mastermind/Team/ProtagonistReward", AntagonistRewardKey = "Mastermind/Team/AntagonistReward";
+        private const string ProtagonistSuccessKey = "Mastermind/Team/ProtagonistSuccess", AntagonistSuccessKey = "Mastermind/Team/AntagonistSuccess";
+
         private static string[] Keys(System.Func<EditResult, string> name)
         {
             var all = (EditResult[])System.Enum.GetValues(typeof(EditResult));
@@ -57,7 +61,7 @@ namespace RLPlatform.Controller.Brains
             bp.BehaviorName = Behavior;
             bp.Model = policy; // no model and no trainer: the heuristic, which never edits
             bp.BrainParameters.VectorObservationSize = ObservationSize(editor.CoarseWidth, editor.CoarseHeight);
-            bp.BrainParameters.ActionSpec = ActionSpec.MakeDiscrete(editor.CoarseWidth, editor.CoarseHeight, 5); // x, y, EditKind
+            bp.BrainParameters.ActionSpec = Actions(editor.CoarseWidth, editor.CoarseHeight);
 
             var agent = go.AddComponent<MastermindAgent>();
             agent._episode = episode;
@@ -68,6 +72,10 @@ namespace RLPlatform.Controller.Brains
             editor.Applied += _ => Stat(AppliedKey, 1, StatAggregationMethod.Sum);
             editor.Cancelled += (_, why) => Stat(CancelledKeys[(int)why], 1, StatAggregationMethod.Sum);
         }
+
+        /// <summary>Branches: coarse x, coarse y, EditKind (one per <see cref="EditKind"/> value). Pinned against the shipped policies by PolicyContractTests.</summary>
+        public static ActionSpec Actions(int coarseWidth, int coarseHeight) =>
+            ActionSpec.MakeDiscrete(coarseWidth, coarseHeight, System.Enum.GetValues(typeof(EditKind)).Length);
 
         public static int ObservationSize(int coarseWidth, int coarseHeight) => coarseWidth * coarseHeight * 4 + 5;
 
@@ -153,6 +161,16 @@ namespace RLPlatform.Controller.Brains
                 Stat(RegretKey, regret, StatAggregationMethod.Average);
                 Stat(BestAntagonistKey, bestAntagonist, StatAggregationMethod.Average);
                 Stat(MeanProtagonistKey, meanProtagonist, StatAggregationMethod.Average);
+            }
+            if (TeamStats.Of(_episode.Players, Team.Protagonist, out float proReward, out float proSuccess))
+            {
+                Stat(ProtagonistRewardKey, proReward, StatAggregationMethod.Average);
+                Stat(ProtagonistSuccessKey, proSuccess, StatAggregationMethod.Average);
+            }
+            if (TeamStats.Of(_episode.Players, Team.Antagonist, out float antaReward, out float antaSuccess))
+            {
+                Stat(AntagonistRewardKey, antaReward, StatAggregationMethod.Average);
+                Stat(AntagonistSuccessKey, antaSuccess, StatAggregationMethod.Average);
             }
             AddReward(regret);
             EndEpisode();

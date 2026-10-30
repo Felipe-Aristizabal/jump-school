@@ -246,4 +246,23 @@ namespace RLPlatform.Model
             return both;
         }
     }
+
+    /// <summary>Per-team episode summary for telemetry (the training FAIR gate reads the antagonist team's mean return and finished share).</summary>
+    public static class TeamStats
+    {
+        /// <returns>False (both outputs 0) when the team has no players. Otherwise the team's mean return and the share that Finished.</returns>
+        public static bool Of(IEnumerable<EpisodeManager.Player> players, Team team, out float meanReward, out float finishedShare)
+        {
+            float sum = 0; int n = 0, finished = 0;
+            foreach (var p in players)
+            {
+                if (p.Team != team) continue;
+                sum += p.Reward; n++;
+                if (p.Outcome == PlayerOutcome.Finished) finished++;
+            }
+            meanReward = n > 0 ? sum / n : 0;
+            finishedShare = n > 0 ? finished / (float)n : 0;
+            return n > 0;
+        }
+    }
 }

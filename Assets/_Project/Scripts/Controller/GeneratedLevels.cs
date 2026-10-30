@@ -21,6 +21,9 @@ namespace RLPlatform.Controller
         private readonly System.Random _rng;
         private readonly Tilemap _ground, _hazards;
         private readonly TileBase _groundTile, _hazardTile;
+
+        /// <summary>The template level's tiles, captured before the first generated level is painted (that level may have no spikes at all).</summary>
+        public (TileBase Ground, TileBase Hazard) Palette => (_groundTile, _hazardTile);
         private readonly Transform _spawn, _exit;
         private readonly RectInt _frame;
 

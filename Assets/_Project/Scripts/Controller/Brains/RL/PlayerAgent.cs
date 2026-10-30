@@ -26,6 +26,10 @@ namespace RLPlatform.Controller.Brains
             Team.Antagonist => "Antagonist",
             _ => Behavior,
         };
+        /// <summary>Vector observation width (velocity 2, grounded 1, vector to exit 2). Pinned against the shipped policies by PolicyContractTests.</summary>
+        public const int VectorObservationSize = 5;
+        /// <summary>Discrete branches: move {left, none, right}, jump {released, held}. Pinned against the shipped policies by PolicyContractTests.</summary>
+        public static ActionSpec Actions => ActionSpec.MakeDiscrete(3, 2);
         private const float VelocityScale = 25f, DistanceScale = 40f; // ~MaxFallSpeed, ~level width
 
         private EpisodeManager.Player _me;
@@ -38,26 +42,34 @@ namespace RLPlatform.Controller.Brains
 
         /// <summary>Configures the ML-Agents components in dependency order: sensors and parameters must exist before the Agent initializes.</summary>
         /// <param name="policy">Trained model to run without a trainer; null = the keyboard heuristic. A connected trainer overrides it.</param>
-        public static void AddTo(GameObject player, EpisodeManager episode, EpisodeManager.Player record, ModelAsset policy)
+        /// <param name="inferenceOnly">Run <paramref name="policy"/> in Unity even with a trainer connected (frozen teams): the agent never registers with the trainer. Needs a policy.</param>
+        public static void AddTo(GameObject player, EpisodeManager episode, EpisodeManager.Player record, ModelAsset policy, bool inferenceOnly = false)
         {
             var bp = player.AddComponent<BehaviorParameters>();
             bp.BehaviorName = BehaviorFor(record.Team);
             bp.Model = policy; // BehaviorType.Default: the trainer if connected, else this model, else the heuristic
-            bp.BrainParameters.VectorObservationSize = 5;
-            bp.BrainParameters.ActionSpec = ActionSpec.MakeDiscrete(3, 2);
+            // DeterministicInference stays false on purpose: the trainer sampled too, and deterministic twins would make regret ~0 by construction (B1b D0).
+            if (inferenceOnly) bp.BehaviorType = BehaviorType.InferenceOnly;
+            bp.BrainParameters.VectorObservationSize = VectorObservationSize;
+            bp.BrainParameters.ActionSpec = Actions;
 
-            var rays = player.AddComponent<RayPerceptionSensorComponent2D>();
+            ConfigureRays(player.AddComponent<RayPerceptionSensorComponent2D>());
+
+            var agent = player.AddComponent<PlayerAgent>();
+            agent._me = record;
+            episode.PlayerResolved += agent.OnResolved;
+            player.AddComponent<DecisionRequester>().DecisionPeriod = 5; // 0.1 s; the action repeats in between
+        }
+
+        /// <summary>The ray fan the policies were trained with (its width is pinned by PolicyContractTests).</summary>
+        public static void ConfigureRays(RayPerceptionSensorComponent2D rays)
+        {
             rays.DetectableTags = new List<string> { "Hazard", "Finish" };
             rays.MaxRayDegrees = 180; // full circle: pits and spikes are below
             rays.RaysPerDirection = 8; // 17 rays, 22.5° apart
             rays.RayLength = 10;
             rays.SphereCastRadius = 0.2f;
             rays.RayLayerMask = ~LayerMask.GetMask("Player");
-
-            var agent = player.AddComponent<PlayerAgent>();
-            agent._me = record;
-            episode.PlayerResolved += agent.OnResolved;
-            player.AddComponent<DecisionRequester>().DecisionPeriod = 5; // 0.1 s; the action repeats in between
         }
 
         // Runs again on every re-enable (ML-Agents re-initializes after OnDisable), so it only caches.

@@ -3,6 +3,9 @@
     "rootNamespace": "RLPlatform.Tests",
     "references": [
         "RLPlatform.Model",
+        "RLPlatform.Controller",
+        "Unity.ML-Agents",
+        "Unity.InferenceEngine",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -119,6 +119,19 @@ namespace RLPlatform.Tests
         }
 
         [Test]
+        public void FrozenPlayersSurvivesAJsonRoundTripAndIsOffByDefault()
+        {
+            Assert.IsFalse(new SessionSettings().FrozenPlayers);
+            var s = new SessionSettings { FrozenPlayers = true, Policy = "PlayerPolicy_Mirror_v1" };
+            var back = new SessionSettings();
+            Assert.IsTrue(SessionSettings.TryOverwrite(JsonUtility.ToJson(s), back));
+            Assert.IsTrue(back.FrozenPlayers);
+            var fromFile = new SessionSettings();
+            Assert.IsTrue(SessionSettings.TryOverwrite("{\"FrozenPlayers\":true}", fromFile), "a -session file names it alone");
+            Assert.IsTrue(fromFile.FrozenPlayers);
+        }
+
+        [Test]
         public void OnlyTheSessionQueryKeyCounts()
         {
             Assert.IsFalse(SessionSettings.FromUrl("http://x/?mysession=%7B%22PlayerCount%22%3A4%7D", new SessionSettings()));

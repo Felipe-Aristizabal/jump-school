@@ -13,6 +13,10 @@ namespace RLPlatform.Model
     /// </summary>
     public class LevelEditHost : MonoBehaviour
     {
+        /// <summary>Player transform to feet: the edit validator and every Controller that aims edits use this one offset.</summary>
+        public const float FeetOffset = 0.67f;
+        public static Vector2 FeetOf(Vector2 playerPosition) => playerPosition + Vector2.down * FeetOffset;
+
         public LevelEditor Editor { get; private set; }
 
         private EpisodeManager _episode;
@@ -21,15 +25,16 @@ namespace RLPlatform.Model
         private LevelGrid _authored; // the scene's level, restored each episode when levels come from the scene
         private bool _generated;
 
-        public static LevelEditHost AddTo(GameObject go, EpisodeManager episode, SessionSettings s, PlayerMotorStats stats)
+        public static LevelEditHost AddTo(GameObject go, EpisodeManager episode, SessionSettings s, PlayerMotorStats stats,
+            (TileBase Ground, TileBase Hazard)? palette = null)
         {
             var host = go.AddComponent<LevelEditHost>();
             host._episode = episode;
             host._generated = s.Levels == LevelSource.Generated;
             host._ground = GameObject.Find("Ground").GetComponent<Tilemap>();
             host._hazards = GameObject.Find("Hazards").GetComponent<Tilemap>();
-            host._groundTile = LevelGrid.FirstTile(host._ground);
-            host._hazardTile = LevelGrid.FirstTile(host._hazards);
+            host._groundTile = palette.HasValue ? palette.Value.Ground : LevelGrid.FirstTile(host._ground); // generated levels pass the template palette: the level on screen may have no spikes
+            host._hazardTile = palette.HasValue ? palette.Value.Hazard : LevelGrid.FirstTile(host._hazards);
             var grid = host.ReadGrid();
             host._authored = grid.Clone();
             host.Editor = new LevelEditor(grid, stats, EditRules.From(s), host.ActiveFeet);
@@ -43,7 +48,7 @@ namespace RLPlatform.Model
             GameObject.FindWithTag("Respawn").transform.position, GameObject.FindWithTag("Finish").transform.position);
 
         private IEnumerable<Vector2> ActiveFeet() =>
-            _episode.Players.Where(p => p.Outcome == PlayerOutcome.Active).Select(p => (Vector2)p.Motor.transform.position + Vector2.down * 0.67f);
+            _episode.Players.Where(p => p.Outcome == PlayerOutcome.Active).Select(p => FeetOf(p.Motor.transform.position));
 
         private void RestoreAuthored()
         {

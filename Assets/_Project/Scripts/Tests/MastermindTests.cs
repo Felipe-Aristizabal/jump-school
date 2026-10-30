@@ -205,6 +205,27 @@ namespace RLPlatform.Tests
             Assert.AreEqual(0f, best);
         }
 
+        [Test]
+        public void TeamStatsAreTheTeamMeanReturnAndFinishedShare()
+        {
+            EpisodeManager.Player P(Team t, float r, PlayerOutcome o) => new() { Team = t, Reward = r, Outcome = o };
+            var players = new[]
+            {
+                P(Team.Protagonist, 1f, PlayerOutcome.Finished), P(Team.Protagonist, -1f, PlayerOutcome.Dead),
+                P(Team.Antagonist, 2f, PlayerOutcome.Finished), P(Team.Antagonist, 1f, PlayerOutcome.Finished),
+                P(Team.Antagonist, -1f, PlayerOutcome.Dead), P(Team.Antagonist, 0f, PlayerOutcome.TimedOut), P(Team.None, 9f, PlayerOutcome.Finished),
+            };
+            Assert.IsTrue(TeamStats.Of(players, Team.Antagonist, out float reward, out float finished));
+            Assert.AreEqual(0.5f, reward, 1e-6f);
+            Assert.AreEqual(0.5f, finished, 1e-6f);
+            Assert.IsTrue(TeamStats.Of(players, Team.Protagonist, out reward, out finished));
+            Assert.AreEqual(0f, reward, 1e-6f);
+            Assert.AreEqual(0.5f, finished, 1e-6f);
+            Assert.IsFalse(TeamStats.Of(new[] { P(Team.Antagonist, 1f, PlayerOutcome.Finished) }, Team.Protagonist, out reward, out finished), "empty team: nothing to report");
+            Assert.AreEqual(0f, reward);
+            Assert.AreEqual(0f, finished);
+        }
+
         // Cost of a request's checks on training-size levels (Level_00's frame, d0.3), with 0, 3 and 16 live players standing on
         // cells that reach the exit. Every kind at every coarse cell, 10 levels. Logs ms per request that reached the solvability search.
         [Test, Explicit("measurement, ~50 s: run with -testFilter ValidateTiming")]

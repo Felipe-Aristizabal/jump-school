@@ -26,6 +26,7 @@ every start) move to run_logs/before_resume_<n>/ together with timers.json, trai
 import argparse
 import copy
 import datetime
+import hashlib
 import json
 import os
 import pathlib
@@ -39,10 +40,18 @@ import time
 
 import yaml
 
-from _common import GOOD_ENDS, RESULTS, ROOT, STOP_FILE, env_provenance, git_provenance, kill_tree, new_process_group, tool_versions
+from _common import GOOD_ENDS, RESULTS, ROOT, STOP_FILE, env_provenance, git_provenance, kill_tree, md5, new_process_group, tool_versions
 from runlog import latest_steps
 
 HERE = pathlib.Path(__file__).resolve().parent
+POLICIES = ROOT / "Assets" / "_Project" / "Data" / "Resources" / "Policies"
+
+
+def policy_hashes(sessions):
+    """md5 of every shipped <id>.onnx the sessions name (Policy, AntagonistPolicy): proves which weights the frozen players ran (audit G3).
+    None = no such file (the game then falls back, see PolicyFallback), so a missing policy is visible in the record instead of silent."""
+    ids = sorted({s[k] for s in sessions.values() for k in ("Policy", "AntagonistPolicy") if s.get(k)})
+    return {i: md5(POLICIES / f"{i}.onnx") if (POLICIES / f"{i}.onnx").exists() else None for i in ids}
 ROTATED = ("timers.json",)  # moved out of run_logs on resume; training_status.json is read by the resume itself, so it is copied
 
 
@@ -156,7 +165,7 @@ def main():
     env_args = ["-session", args.session] if args.session else config.get("env_settings", {}).get("env_args") or []
     sessions = {a: json.loads((ROOT / a).read_text()) for a in env_args if a.endswith(".json")}
     git, patch = git_provenance()
-    info = {"started": now(), "seed": args.seed, "sessions": sessions, **git, "patch": None,
+    info = {"started": now(), "seed": args.seed, "sessions": sessions, "policy_onnx_md5": policy_hashes(sessions), **git, "patch": None,
             "versions": tool_versions(), **env_provenance(config)}
     run_config = config_path
     patch_name = "dirty.patch"
@@ -330,7 +339,7 @@ def check_main_flow():
             assert fake_run(tmp, [], None, steps="3") == 0
             m = json.loads((run / "manifest.json").read_text())
             assert m["ended"]["outcome"] == "finished" and m["ended"]["exports"] == ["Player.onnx"] and m["ended"]["env_seeds"] == {"Player-0": 123}
-            assert m["versions"]["mlagents"] and "commit" in m and "dirty_code" in m
+            assert m["versions"]["mlagents"] and "commit" in m and "dirty_code" in m and m["policy_onnx_md5"] == {}
             for how in ("file", "ctrlc"):
                 assert fake_run(tmp, ["--resume"], how) == 0, how  # a stop is not a failure
                 m = json.loads((run / "manifest.json").read_text())
@@ -384,6 +393,17 @@ def self_check():
         old.write_bytes(b"x")
         os.utime(old, (time.time() - 100, time.time() - 100))
         assert fresh_exports(out, time.time() - 10) == [] and fresh_exports(out, time.time() - 1000) == ["x.onnx"]
+    with tempfile.TemporaryDirectory() as tmp:
+        global POLICIES
+        real_policies, POLICIES = POLICIES, pathlib.Path(tmp)
+        try:
+            (POLICIES / "A.onnx").write_bytes(b"abc")
+            got = policy_hashes({"s.json": {"Policy": "A", "AntagonistPolicy": "B"}, "t.json": {"Policy": "A", "AntagonistPolicy": ""}})
+            assert got == {"A": hashlib.md5(b"abc").hexdigest(), "B": None}, got
+            assert policy_hashes({"s.json": {}}) == {}
+        finally:
+            POLICIES = real_policies
+    print("policy_onnx_md5: hashes of the ONNX files a session names, None for a missing one, nothing for a session without policies")
     print("resume: init_path dropped only where a checkpoint exists, logs of earlier parts rotated twice without loss, config untouched")
 
     real = RESULTS / "mastermind_asym_s1" / "manifest.json"
