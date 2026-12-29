@@ -1,12 +1,12 @@
 using UnityEngine;
 
-namespace RLPlatform.View
+namespace JumpSchool.View
 {
     /// <summary>
     /// Every clip the game plays, in one asset (Data/Resources/Audio/SoundBank). Arrays hold variations, picked at random.
     /// Swapping a sound is an Inspector change; code asks for a cue, never a file.
     /// </summary>
-    [CreateAssetMenu(menuName = "RL Platform/Sound Bank", fileName = "SoundBank")]
+    [CreateAssetMenu(menuName = "Jump School/Sound Bank", fileName = "SoundBank")]
     public class SoundBank : ScriptableObject
     {
         public const string ResourcePath = "Audio/SoundBank";

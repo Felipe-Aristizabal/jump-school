@@ -14,35 +14,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEditor.dll::UnityEditor.SceneTemplate.SceneTemplateAsset
   templateScene: {fileID: 102900000, guid: d93944c789b61744a86c1e419c742abf, type: 3}
   templateName: RL Level
-  description: 'Training arena: Ground/Hazards tilemaps, background, KillZone, Exit (Finish), one Spawn (Respawn) shared by all players, Session (PlayerSpawner + Esc to menu), fixed camera framing a 40x22 arena.'
+  description: 'Training arena: Ground/Hazards tilemaps, background, KillZone, Exit
+    (Finish), one Spawn (Respawn) shared by all players, Session (PlayerSpawner +
+    Esc to menu), fixed camera framing a 40x22 arena.'
   preview: {fileID: 0}
   dependencies:
-  - dependency: {fileID: 11400000, guid: 2de21c7492b6ac143b82836e37e98162, type: 2}
-    instantiationMode: 1
-  - dependency: {fileID: 11400000, guid: 597d9ef0b358e2945b12c045e4335f8e, type: 2}
-    instantiationMode: 1
+  - dependency: {fileID: 5608889243451075760, guid: 6fab50e0fcb7fb344bf66e2970b007a1, type: 3}
+    instantiationMode: 0
   - dependency: {fileID: 11400000, guid: 458633a9030c80f469b749b98ba8acd6, type: 2}
     instantiationMode: 1
   - dependency: {fileID: 7724418960061889261, guid: 682feffa743f128409f937954d76eca5, type: 3}
     instantiationMode: 1
-  - dependency: {fileID: 11400000, guid: 3a97bc7469853d7409e9564e835b3da7, type: 2}
-    instantiationMode: 1
   - dependency: {fileID: 181169897576832785, guid: 10b604fe4986d704b8f342cf70611b59, type: 3}
     instantiationMode: 1
-  - dependency: {fileID: 11400000, guid: ba78c1b895806b5489ad61e6cb0ca3c4, type: 2}
+  - dependency: {fileID: 11400000, guid: c59d96cb73eb1f844828b5918b1428a5, type: 2}
     instantiationMode: 1
   - dependency: {fileID: 2800000, guid: f5590b911f39d184db6133b268a616f3, type: 3}
     instantiationMode: 1
   - dependency: {fileID: 11400000, guid: 9cb6e761e38846c4dbac5b6602c39d4f, type: 2}
     instantiationMode: 1
-  - dependency: {fileID: 11400000, guid: bd00677f5e46a6143b899f6a981ecaf3, type: 2}
-    instantiationMode: 1
   - dependency: {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
     instantiationMode: 1
   - dependency: {fileID: 2800000, guid: d7f731cb0fe55d54c8a1b190ca5858c4, type: 3}
     instantiationMode: 1
-  - dependency: {fileID: 11400000, guid: 1e20ea8c8b8bb5d41834b88bc77b12d9, type: 2}
-    instantiationMode: 1
+  - dependency: {fileID: 2800000, guid: 6a6785bf7a904f548b19821c2d12f248, type: 3}
+    instantiationMode: 0
   - dependency: {fileID: 2800000, guid: 156721dee7b9b6d4ab13848cb0a59520, type: 3}
     instantiationMode: 1
   templatePipeline: {fileID: 0}

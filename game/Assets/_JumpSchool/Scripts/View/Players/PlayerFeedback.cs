@@ -1,11 +1,11 @@
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 
-namespace RLPlatform.View
+namespace JumpSchool.View
 {
     /// <summary>
     /// Juice for one player: dust and sound on jumps, landings and steps; a pop, sound and screen shake on death;
-    /// a sparkle on respawn and on reaching the exit. Ghosts get quieter sound and no shake, so the human's own feedback stands out.
+    /// a sparkle on respawn and on reaching the exit. The pupils get quieter sound and no shake, so the human's own feedback stands out.
     /// </summary>
     public class PlayerFeedback : PlayerViewBase
     {
@@ -18,7 +18,7 @@ namespace RLPlatform.View
         [Tooltip("Landings slower than this make no dust (units/s)")] [SerializeField] private float _minDustLandSpeed = 4f;
 
         [Header("Sound")]
-        [SerializeField] [Range(0, 1)] private float _ghostVolume = 0.25f;
+        [SerializeField] [Range(0, 1)] private float _pupilVolume = 0.25f;
         [SerializeField] private float _stepInterval = 0.28f;
 
         [Header("Screen shake (human only)")]
@@ -29,7 +29,7 @@ namespace RLPlatform.View
         private Vector2 Feet => (Vector2)transform.position + Vector2.down * 0.65f;
         // Without a human, every agent is "the player"; with one, only the human gets full feedback.
         private bool Primary => IsHuman || !HumanInSession;
-        private float Volume => Primary ? 1f : _ghostVolume;
+        private float Volume => Primary ? 1f : _pupilVolume;
 
         protected override void OnJumped()
         {

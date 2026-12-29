@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 58004b6fa1ecc7a408080998e522083c, type: 3}
   m_Name: PlayerMotorStats_Default
-  m_EditorClassIdentifier: RLPlatform.Agents::RLPlatform.Agents.PlayerMotorStats
+  m_EditorClassIdentifier: JumpSchool.Agents::JumpSchool.Agents.PlayerMotorStats
   GroundMask:
     serializedVersion: 2
     m_Bits: 512

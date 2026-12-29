@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace RLPlatform.View
+namespace JumpSchool.View
 {
     /// <summary>
     /// Shakes the camera it sits on for <see cref="ScreenShake"/> requests: a decaying random offset around its rest position.

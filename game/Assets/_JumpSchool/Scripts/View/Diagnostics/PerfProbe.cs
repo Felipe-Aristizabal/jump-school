@@ -1,13 +1,13 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 using Stopwatch = System.Diagnostics.Stopwatch;
 
-namespace RLPlatform.View
+namespace JumpSchool.View
 {
     /// <summary>Frame-time statistics of one set of frames (all of them, or only the full-load ones). Milliseconds.</summary>
     [Serializable]

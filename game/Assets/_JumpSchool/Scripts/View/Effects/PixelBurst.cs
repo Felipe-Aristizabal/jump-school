@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace RLPlatform.View
+namespace JumpSchool.View
 {
     /// <summary>One burst of square pixel particles (dust, death pop, respawn sparkle). Tunable per effect in the Inspector.</summary>
     [Serializable]

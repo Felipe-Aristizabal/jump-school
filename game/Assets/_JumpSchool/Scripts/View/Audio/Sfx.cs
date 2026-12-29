@@ -1,7 +1,8 @@
 using System.Collections.Generic;
+using JumpSchool.Model;
 using UnityEngine;
 
-namespace RLPlatform.View
+namespace JumpSchool.View
 {
     /// <summary>
     /// 2D one-shot sounds through a small voice pool. A cooldown per clip keeps 8 agents landing at once
@@ -48,7 +49,7 @@ namespace RLPlatform.View
                 _next = (_next + 1) % Voices;
             }
             voice.pitch = 1 + ((float)_rng.NextDouble() * 2 - 1) * pitchJitter;
-            voice.PlayOneShot(clip, volume);
+            voice.PlayOneShot(clip, volume * AppSettings.Current.Effects / AppSettings.LoudestVolume);
         }
     }
 }

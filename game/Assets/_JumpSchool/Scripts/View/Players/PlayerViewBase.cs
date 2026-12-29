@@ -1,11 +1,11 @@
 using System.Linq;
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 
-namespace RLPlatform.View
+namespace JumpSchool.View
 {
     /// <summary>
-    /// Base for the Player prefab's presentation components (animation, ghost look, effects, sound).
+    /// Base for the Player prefab's presentation components (animation, effects, sound).
     /// Resolves the player's episode record once and offers its Model events; subclasses only read state, never write it.
     /// Headless player builds (training, benchmarks) strip all of it, so a run renders and sounds like nothing and simulates identically.
     /// </summary>
@@ -18,7 +18,7 @@ namespace RLPlatform.View
         protected EpisodeManager.Player Record { get; private set; }
 
         protected bool IsHuman => Record?.Brain == BrainType.Human;
-        /// <summary>A human is racing in this session: everyone else is drawn and heard as a ghost.</summary>
+        /// <summary>A human is racing in this session: everyone else is quieter.</summary>
         protected bool HumanInSession => Episode != null && Episode.Players.Any(p => p.Brain == BrainType.Human);
 
         private bool _stripped;

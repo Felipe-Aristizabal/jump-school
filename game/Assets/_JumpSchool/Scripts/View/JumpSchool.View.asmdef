@@ -1,9 +1,14 @@
 {
-    "name": "RLPlatform.View",
-    "rootNamespace": "RLPlatform.View",
+    "name": "JumpSchool.View",
+    "rootNamespace": "JumpSchool.View",
     "references": [
-        "RLPlatform.Model",
-        "Unity.Cinemachine"
+        "JumpSchool.Model",
+        "PrimeTween.Runtime",
+        "Unity.Cinemachine",
+        "Unity.Localization",
+        "Unity.ResourceManager",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "autoReferenced": true
 }

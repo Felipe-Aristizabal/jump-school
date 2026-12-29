@@ -1,8 +1,8 @@
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace RLPlatform.View
+namespace JumpSchool.View
 {
     /// <summary>
     /// Background music that survives scene loads: the menu loop on MainMenu, a level loop in levels.
@@ -10,12 +10,9 @@ namespace RLPlatform.View
     /// </summary>
     public class MusicPlayer : MonoBehaviour
     {
-        private const float Volume = 0.45f, FadeSeconds = 0.8f;
+        private const float LoudestVolume = 0.75f, FadeSeconds = 0.8f;
         private AudioSource _a, _b; // _a is the active source
         private float _fade = 1;
-
-        /// <summary>Overrides the scene's default track (Versus picks its own); null returns to the default.</summary>
-        public static AudioClip Override { get; set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
@@ -53,7 +50,6 @@ namespace RLPlatform.View
 
         private AudioClip TrackFor(Scene scene, SoundBank bank)
         {
-            if (Override != null) return Override;
             if (scene.name == "MainMenu") return bank.MenuMusic;
             if (SessionSettings.Current.Mode == GameMode.Versus && bank.VersusMusic != null) return bank.VersusMusic;
             if (bank.LevelMusic == null || bank.LevelMusic.Length == 0) return null;
@@ -73,8 +69,9 @@ namespace RLPlatform.View
         private void Update()
         {
             _fade = Mathf.MoveTowards(_fade, 1, Time.unscaledDeltaTime / FadeSeconds);
-            _a.volume = Volume * _fade;
-            _b.volume = Volume * (1 - _fade);
+            float volume = LoudestVolume * AppSettings.Current.Music / AppSettings.LoudestVolume;
+            _a.volume = volume * _fade;
+            _b.volume = volume * (1 - _fade);
             if (_fade >= 1 && _b.isPlaying) _b.Stop();
         }
     }

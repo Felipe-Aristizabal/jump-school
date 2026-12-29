@@ -1,8 +1,8 @@
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace RLPlatform.View
+namespace JumpSchool.View
 {
     /// <summary>
     /// Shows a Mastermind edit before it lands: the cells blink (red for spikes and digging, yellow for new ground) for the

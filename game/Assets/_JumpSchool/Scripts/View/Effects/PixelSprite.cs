@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace RLPlatform.View
+namespace JumpSchool.View
 {
     /// <summary>A shared 1-unit white square sprite for code-drawn effects (particles, edit warnings); tint and scale it.</summary>
     public static class PixelSprite

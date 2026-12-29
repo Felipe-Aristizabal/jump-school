@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 870c530472b971846825c52a311bdad3, type: 3}
   m_Name: SoundBank
-  m_EditorClassIdentifier: RLPlatform.View::RLPlatform.View.SoundBank
+  m_EditorClassIdentifier: JumpSchool.View::JumpSchool.View.SoundBank
   Jump:
   - {fileID: 8300000, guid: c6f0fe58e84e4a744bb4bf598a237524, type: 3}
   - {fileID: 8300000, guid: 25dd1b73416ef184b8bcd50872c61f28, type: 3}

@@ -1,6 +1,6 @@
 using System;
 
-namespace RLPlatform.View
+namespace JumpSchool.View
 {
     /// <summary>
     /// Shake requests from gameplay feedback, decoupled from how the camera shakes (an offset now, a Cinemachine impulse later).
