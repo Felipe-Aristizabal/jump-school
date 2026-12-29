@@ -73,7 +73,7 @@ namespace JumpSchool.Controller.Brains
             editor.Cancelled += (_, why) => Stat(CancelledKeys[(int)why], 1, StatAggregationMethod.Sum);
         }
 
-        /// <summary>Branches: coarse x, coarse y, EditKind (one per <see cref="EditKind"/> value). Pinned against the shipped policies by PolicyContractTests.</summary>
+        /// <summary>Branches: coarse x, coarse y, EditKind (one per <see cref="EditKind"/> value). NetworkTests compares it with the networks in the game.</summary>
         public static ActionSpec Actions(int coarseWidth, int coarseHeight) =>
             ActionSpec.MakeDiscrete(coarseWidth, coarseHeight, System.Enum.GetValues(typeof(EditKind)).Length);
 

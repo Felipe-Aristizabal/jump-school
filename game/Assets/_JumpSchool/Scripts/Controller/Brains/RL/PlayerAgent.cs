@@ -19,16 +19,16 @@ namespace JumpSchool.Controller.Brains
     public class PlayerAgent : Agent
     {
         public const string Behavior = "Player";
-        /// <summary>Behavior name per team: Mastermind sessions train two player policies side by side (PAIRED).</summary>
+        /// <summary>Behavior name per team: Mastermind sessions train two player networks side by side (PAIRED).</summary>
         public static string BehaviorFor(Team team) => team switch
         {
             Team.Protagonist => "Protagonist",
             Team.Antagonist => "Antagonist",
             _ => Behavior,
         };
-        /// <summary>Vector observation width (velocity 2, grounded 1, vector to exit 2). Pinned against the shipped policies by PolicyContractTests.</summary>
+        /// <summary>Vector observation width (velocity 2, grounded 1, vector to exit 2). NetworkTests compares it with the networks in the game.</summary>
         public const int VectorObservationSize = 5;
-        /// <summary>Discrete branches: move {left, none, right}, jump {released, held}. Pinned against the shipped policies by PolicyContractTests.</summary>
+        /// <summary>Discrete branches: move {left, none, right}, jump {released, held}. NetworkTests compares it with the networks in the game.</summary>
         public static ActionSpec Actions => ActionSpec.MakeDiscrete(3, 2);
         private const float VelocityScale = 25f, DistanceScale = 40f; // ~MaxFallSpeed, ~level width
 
@@ -47,7 +47,7 @@ namespace JumpSchool.Controller.Brains
             var bp = player.AddComponent<BehaviorParameters>();
             bp.BehaviorName = BehaviorFor(record.Team);
             bp.Model = policy; // BehaviorType.Default: the trainer if connected, else this model, else the heuristic
-            // DeterministicInference stays false on purpose: the trainer sampled too, and deterministic twins would make regret ~0 by construction (B1b D0).
+            // DeterministicInference stays false on purpose: the trainer sampled too, and deterministic twins would make regret ~0 by construction.
             bp.BrainParameters.VectorObservationSize = VectorObservationSize;
             bp.BrainParameters.ActionSpec = Actions;
 
@@ -59,7 +59,7 @@ namespace JumpSchool.Controller.Brains
             player.AddComponent<DecisionRequester>().DecisionPeriod = 5; // 0.1 s; the action repeats in between
         }
 
-        /// <summary>The ray fan the policies were trained with (its width is pinned by PolicyContractTests).</summary>
+        /// <summary>The ray fan the networks were trained with (NetworkTests checks its width).</summary>
         public static void ConfigureRays(RayPerceptionSensorComponent2D rays)
         {
             rays.DetectableTags = new List<string> { "Hazard", "Finish" };

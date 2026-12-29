@@ -247,7 +247,7 @@ namespace JumpSchool.Model
         }
     }
 
-    /// <summary>Per-team episode summary for telemetry (the training FAIR gate reads the antagonist team's mean return and finished share).</summary>
+    /// <summary>Per-team episode summary for the statistics of the trainer.</summary>
     public static class TeamStats
     {
         /// <returns>False (both outputs 0) when the team has no players. Otherwise the team's mean return and the share that Finished.</returns>

@@ -5,7 +5,7 @@ Everything in this game that somebody else made. The credits page of the game na
 ## Ultimate 2D Controller (Tarodev)
 
 Source: https://github.com/Matthew-J-Spencer/Ultimate-2D-Controller
-Used in: `Assets/_JumpSchool/Scripts/Model/PlayerMotor.cs`, `Assets/_JumpSchool/Scripts/Model/PlayerMotorStats.cs` (modified)
+Used in: `Assets/_JumpSchool/Scripts/Model/Players/PlayerMotor.cs`, `Assets/_JumpSchool/Scripts/Model/Players/PlayerMotorStats.cs` (modified)
 
 ```
 MIT License
