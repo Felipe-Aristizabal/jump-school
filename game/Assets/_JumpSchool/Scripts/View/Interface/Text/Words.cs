@@ -16,6 +16,9 @@ namespace JumpSchool.View.Interface
         /// <summary>The language is ready, at the start and after each change.</summary>
         public static event Action Changed;
 
+        /// <summary>The first language has arrived. In a browser that takes a moment.</summary>
+        public static bool Ready { get; private set; }
+
         /// <summary>For numbers: 12.4 in English, 12,4 in Spanish.</summary>
         public static CultureInfo Culture => LocalizationSettings.SelectedLocale?.Identifier.CultureInfo ?? CultureInfo.InvariantCulture;
 
@@ -24,6 +27,7 @@ namespace JumpSchool.View.Interface
         {
             if (Application.isBatchMode && !Application.isEditor) return; // training has no interface
             _table = null;
+            Ready = false;
             LocalizationSettings.SelectedLocaleChanged -= Load; // statics survive in the editor, so never subscribe twice
             LocalizationSettings.SelectedLocaleChanged += Load;
             LocalizationSettings.InitializationOperation.Completed += _ => Load(LocalizationSettings.SelectedLocale);
@@ -35,6 +39,7 @@ namespace JumpSchool.View.Interface
             LocalizationSettings.StringDatabase.GetTableAsync(Table, locale).Completed += loading =>
             {
                 _table = loading.Result;
+                Ready = true;
                 Changed?.Invoke();
             };
         }

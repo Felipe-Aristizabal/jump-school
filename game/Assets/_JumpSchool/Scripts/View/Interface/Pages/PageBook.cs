@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,14 +13,16 @@ namespace JumpSchool.View.Interface
 
         public Page Current => _open.Count > 0 ? _open.Peek() : null;
 
-        private void Start()
+        private IEnumerator Start()
         {
             foreach (var page in _pages)
             {
                 page.gameObject.SetActive(false);
                 page.Bind(this);
             }
-            if (_first != null) Open(_first);
+            if (_first == null) yield break;
+            while (!Words.Ready) yield return null; // empty signs would look broken
+            Open(_first);
         }
 
         public void Open(Page page)
