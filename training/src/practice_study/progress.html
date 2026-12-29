@@ -18,33 +18,63 @@
   table { border-collapse: separate; border-spacing: 4px; width: 100%; table-layout: fixed }
   th { text-align: left; font: inherit; width: 184px }
   thead td { text-align: center; color: #434a5f; font-size: 14px }
-  .tile { height: 40px; background: #c2e3e8; position: relative; text-align: center; vertical-align: middle; font-size: 14px; border-bottom: 4px solid #959ab1 }
+  td { padding: 0 }
+  .tile { display: block; width: 100%; height: 44px; padding: 0; border: 0; color: inherit; font: inherit; background: #c2e3e8; position: relative; text-align: center; font-size: 14px; border-bottom: 4px solid #959ab1 }
+  button { cursor: pointer }
+  button:focus-visible { outline: 4px solid #1078a8; outline-offset: 0 }
+  .tile[aria-pressed=true] { box-shadow: 0 0 0 4px #2b3044 }
   .tile i { position: absolute; left: 0; bottom: 0; height: 100%; background: #f4b41b }
   .tile span { position: relative }
   .tile.done { background: #2eb082; color: #fff; border-color: #345551; font-size: 16px }
   .tile.paused i { background: #f4cca1 }
-  .tile.test { border-color: #dd442c }
+  .tile.test { border-color: #1078a8 }
+  .tile.failed { border-color: #dd442c }
   h2 { font-size: 20px; margin: 32px 0 12px }
   #now { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 16px }
   .card { background: #fff; padding: 12px 16px; border-bottom: 4px solid #cb815e }
   .card svg { display: block; width: 100%; height: 64px; margin: 8px 0 4px; overflow: visible }
   .small { font-size: 14px; color: #434a5f; font-weight: 400 }
   ul { padding: 0; list-style: none }
-  #ideas li { display: grid; grid-template-columns: 184px 1fr; gap: 4px; padding: 4px 0 }
-  #failed { color: #a32a16 }
+  #ideas li, #words li { display: grid; grid-template-columns: 184px 1fr; gap: 4px; padding: 4px 0 }
+  #problems li { background: #fff; border-bottom: 4px solid #dd442c; padding: 12px 16px; margin-bottom: 16px }
+  #problems p { margin-top: 4px }
+  #entries { background: #fff; border-bottom: 4px solid #cb815e; padding: 8px 16px }
+  #entries li { display: grid; grid-template-columns: 64px 1fr; gap: 0 4px; padding: 4px 0; font-weight: 400 }
+  #entries time { color: #434a5f }
+  #files { margin-top: 8px }
+  .line { font-size: 14px; color: #434a5f; font-weight: 400; overflow-wrap: anywhere }
+  #entries .line { grid-column: 2; display: none }
+  #entries.original .line { display: block }
+  #choices { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0 32px }
+  #choices button { height: 44px; padding: 0 16px; background: #f4cca1; border: 0; border-bottom: 4px solid #cb815e; color: inherit; font: inherit }
   footer { height: 48px; margin: 0 -24px; background: linear-gradient(#36e377 8px, #2eb082 8px 12px, #cb815e 12px) }
-  @media (max-width: 700px) { th { width: 104px; font-size: 14px } #ideas li { grid-template-columns: 1fr } .tile span { font-size: 12px } }
+  @media (max-width: 700px) { th { width: 104px; font-size: 14px } #ideas li, #words li { grid-template-columns: 1fr } .tile span { font-size: 12px } }
 </style>
 <body>
 <main id="page">
   <h1><span id="lamp"></span><span id="word" role="status">Connecting</span></h1>
   <p id="when"></p>
+  <section id="trouble" hidden><h2>Needs attention</h2><ul id="problems"></ul></section>
   <table id="runs"></table>
-  <p class="small">A green tile is a finished run with its success on levels it has never seen. A yellow tile is practising.</p>
+  <p class="small">A green tile is a finished run with its success on levels it has never seen. A yellow tile is practising. A tile with a red edge has a problem. Choose a tile to read its log.</p>
   <section id="current"><h2>Practising now</h2><div id="now"></div></section>
+  <section id="log" hidden>
+    <h2 id="about"></h2>
+    <ul id="entries"></ul>
+    <p id="files" class="line"></p>
+    <div id="choices"><button id="more"></button><button id="original">Show the original lines</button></div>
+    <h2>Words in the logs</h2>
+    <ul id="words">
+      <li><span>Step</span><span class="small">One decision of one pupil: left, right or stay, and jump or not. Every run practises for 5 million steps. The log has a line for every 50,000 steps, and this page tells every tenth.</span></li>
+      <li><span>Mean reward</span><span class="small">The points that a pupil gets in one level, on average: about 2 for the whole way to the exit, 1 for the exit itself, and minus 0.25 for dying. Around 3 is the best.</span></li>
+      <li><span>Std of reward</span><span class="small">How different the points of the pupils are. Near 0 means that all of them do the same.</span></li>
+      <li><span>Time elapsed</span><span class="small">The seconds since this practice started.</span></li>
+      <li><span>Exported</span><span class="small">The network is saved as a file. The learning curve is made from these files, and a stopped run goes on from the last one.</span></li>
+      <li><span>Success</span><span class="small">The share of tries that reach the exit of a test level. The study compares this number, not the mean reward.</span></li>
+    </ul>
+  </section>
   <h2>Next</h2>
   <p id="next"></p>
-  <ul id="failed"></ul>
   <h2>What the methods practise on</h2>
   <ul id="ideas"></ul>
 </main>
@@ -70,18 +100,28 @@ function tiles(d) {
   const rows = d.methods.map(m => {
     const row = element('tr')
     row.append(element('th', '', m.title), ...d.seeds.map(s => {
-      const run = d.runs[name(m, s)], cell = element('td', 'tile ' + run.state)
+      const key = name(m, s), run = d.runs[key], failed = d.problems.some(p => p.runs.includes(key)), box = element('td')
+      const cell = element(run.state == 'waiting' ? 'div' : 'button', 'tile ' + run.state + (failed ? ' failed' : ''))
+      box.append(cell)
+      if (run.state != 'waiting') {
+        cell.dataset.run = key
+        cell.setAttribute('aria-pressed', key == chosen)
+        cell.setAttribute('aria-label', 'Log of ' + label(d, key) + ', ' + (failed ? 'has a problem' : run.state == 'done' ? percent(run.success) + ' success' : run.state + ' ' + percent(run.part)))
+        cell.onclick = () => { chosen = key; everything = false; look() }
+      }
       if (run.state == 'done') cell.append(element('span', '', percent(run.success)))
       else if (run.state != 'waiting') {
         const fill = element('i'); fill.style.width = percent(run.part)
-        cell.append(fill, element('span', '', run.state == 'test' ? 'test' : percent(run.part)))
+        cell.append(fill, element('span', '', failed ? 'error' : run.state == 'test' ? 'test' : percent(run.part)))
       }
-      return cell
+      return box
     }))
     return row
   })
   const top = element('thead'), body = element('tbody')
+  const focused = document.activeElement?.dataset.run
   top.append(head); body.append(...rows); table.replaceChildren(top, body)
+  if (focused) table.querySelector('[data-run="' + focused + '"]')?.focus()
 }
 
 function curve(points, steps) {
@@ -115,6 +155,36 @@ function next(d) {
   return [...some, 'the report with all results'].join('. Then ') + '.'
 }
 
+let chosen, everything = false
+const label = (d, key) => d.methods.find(m => key.startsWith(m.key + '-')).title + ', run ' + Number(key.split('-').at(-1))
+const FEW = 8
+
+function problems(d) {
+  $('trouble').hidden = !d.problems.length
+  $('problems').replaceChildren(...d.problems.map(p => {
+    const item = element('li')
+    item.append(element('div', '', p.runs.map(run => label(d, run)).join(' / ')), element('p', 'small', p.stopped + ' ' + p.why + ' ' + p.next))
+    return item
+  }))
+}
+
+async function log(d) {
+  $('log').hidden = !chosen
+  if (!chosen) return
+  const { entries, files } = await (await fetch('/log/' + chosen)).json()
+  $('files').textContent = 'The whole log: ' + files.join(' and ')
+  $('about').textContent = 'The log of ' + label(d, chosen) + ', in plain words'
+  $('entries').replaceChildren(...(everything ? entries : entries.slice(0, FEW)).map(e => {
+    const item = element('li')
+    item.append(element('time', '', e.time), element('span', '', e.text), element('span', 'line', e.line))
+    return item
+  }))
+  $('more').hidden = entries.length <= FEW
+  $('more').textContent = everything ? 'Show only the newest' : 'Show all ' + entries.length + ' entries'
+}
+$('more').onclick = () => { everything = !everything; look() }
+$('original').onclick = () => $('original').textContent = ($('entries').classList.toggle('original') ? 'Hide' : 'Show') + ' the original lines'
+
 async function look() {
   let d
   try { d = await (await fetch('/state')).json() }
@@ -123,10 +193,11 @@ async function look() {
   $('page').className = d.state
   $('word').textContent = words[d.state]
   $('when').textContent = when(d, done, all.length)
-  tiles(d); cards(d)
+  chosen ??= d.problems[0]?.runs[0] ?? Object.keys(d.runs).find(key => d.runs[key].state == 'practice' || d.runs[key].state == 'test') ?? Object.keys(d.runs).find(key => d.runs[key].state == 'done')
+  problems(d); tiles(d); cards(d)
   $('next').textContent = next(d)
-  $('failed').replaceChildren(...d.failed.map(f => element('li', '', 'Failed: ' + f)))
   $('ideas').replaceChildren(...d.methods.map(m => { const li = element('li'); li.append(element('span', '', m.title), element('span', 'small', m.idea)); return li }))
+  await log(d)
 }
 look(); setInterval(look, 5000)
 </script>

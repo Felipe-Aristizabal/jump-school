@@ -8,6 +8,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from practice_study import logbook
 from practice_study.episodes import success
 from practice_study.places import RUNS
 from practice_study.plan import Plan, Run, read_plan
@@ -39,7 +40,7 @@ def state(plan: Plan) -> dict:
         runs[run.name] = entry
     return {
         "state": status["state"],
-        "failed": status["failed"],
+        "problems": _problems(plan, status),
         "question": plan.question,
         "steps": plan.steps,
         "seeds": plan.seeds,
@@ -47,6 +48,50 @@ def state(plan: Plan) -> dict:
         "runs": runs,
         "end": _expected_end(plan, runs, durations) if status["state"] == "running" else None,
     }
+
+
+def explained_log(plan: Plan, name: str) -> dict:
+    """What happened in a run, the newest first: the time, plain words and the line of the log."""
+    run = next((run for run in plan.runs() if run.name == name), None)
+    folder = RUNS / name
+    if run is None or not (folder / "train.log").exists():
+        return {"entries": [], "files": []}
+    entries = logbook.practice_entries(_text(folder / "train.log"), run.method.tested_behavior)
+    if trained := _read(folder / "trained.json"):
+        text = "The practice is finished. The last saved network now has to play the test levels."
+        entries.append({"time": trained["finished"][11:16], "text": text, "line": "trained.json"})
+    main = next(test for test in plan.tests.values() if test.main)
+    if result := _read(folder / "result.json"):
+        share = round(100 * success(result["episodes"][main.key]))
+        text = f"The tests are finished. {share} of 100 tries reached the exit of a level that was never practised."
+        entries.append({"time": result["finished"][11:16], "text": text, "line": "result.json"})
+    elif problem := logbook.error(_text(folder / "test.log")):
+        text = f"The tests stopped with an error. {problem['text']}"
+        entries.append({"time": "", "text": text, "line": problem["line"]})
+    files = [str(file) for file in (folder / "train.log", folder / "test.log") if file.exists()]
+    return {"entries": entries[::-1], "files": files}
+
+
+def _failed(status: dict) -> list[str]:
+    """The runs that failed and still have no result."""
+    names = [message.split(":")[0] for message in status["failed"]]
+    return [name for name in names if not (RUNS / name / "result.json").exists() and name not in status["now"]]
+
+
+def _problems(plan: Plan, status: dict) -> list[dict]:
+    """The failed runs in three sentences: what stopped, why, and what happens now. Equal ones are told once."""
+    groups: dict[tuple, list[str]] = {}
+    for name in _failed(status):
+        trained = (RUNS / name / "trained.json").exists()
+        found = logbook.error(_text(RUNS / name / ("test.log" if trained else "train.log")))
+        stopped = "The practice is finished and saved, but the tests stopped." if trained else "The practice stopped."
+        why = found["text"] if found else "The newest log shows no error. The tests may be running again right now."
+        repeats = "only the tests, not the practice" if trained else "the practice from the last saved network"
+        groups.setdefault((stopped, why, repeats), []).append(name)
+    return [
+        {"runs": runs, "stopped": stopped, "why": why, "next": f"The next start of the study repeats {repeats}."}
+        for (stopped, why, repeats), runs in groups.items()
+    ]
 
 
 def _expected_end(plan: Plan, runs: dict, durations: list[float]) -> float | None:
@@ -71,7 +116,7 @@ def _expected_end(plan: Plan, runs: dict, durations: list[float]) -> float | Non
 
 def _minutes(run: Run) -> float | None:
     """The minutes of a run that was never interrupted."""
-    starts = STARTED.findall((RUNS / run.name / "train.log").read_text(encoding="utf-8", errors="replace"))
+    starts = STARTED.findall(_text(RUNS / run.name / "train.log"))
     if len(starts) != 1:
         return None
     begin = time.mktime(time.strptime(starts[0], "%Y-%m-%dT%H:%M:%S"))
@@ -80,10 +125,14 @@ def _minutes(run: Run) -> float | None:
 
 def _curve(run: Run) -> list[list[float]]:
     """Steps, seconds and mean reward from the log of the trainer."""
-    text = (RUNS / run.name / "train.log").read_text(encoding="utf-8", errors="replace")
+    text = _text(RUNS / run.name / "train.log")
     lines = [line for line in text.splitlines() if f" {run.method.tested_behavior}. Step:" in line]
     found = [STEP.search(line) for line in lines]
     return [[int(m[1]), float(m[2]), float(m[3])] for m in found if m and m[3]]
+
+
+def _text(file: Path) -> str:
+    return file.read_text(encoding="utf-8", errors="replace") if file.exists() else ""
 
 
 def _read(file: Path):
@@ -111,6 +160,8 @@ class Window(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/state":
             kind, body = "application/json", json.dumps(state(self.plan)).encode()
+        elif self.path.startswith("/log/"):
+            kind, body = "application/json", json.dumps(explained_log(self.plan, self.path[5:])).encode()
         elif self.path == "/":
             kind, body = "text/html; charset=utf-8", PAGE.read_bytes()
         else:
