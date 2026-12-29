@@ -90,7 +90,8 @@ def _step(match: re.Match, tested: bool, saved: bool) -> str:
         return f"{done} million steps. No level has ended since the last line."
     reward = float(match["reward"])
     if match["network"] == "Mastermind":
-        return f"{TEAMS['Mastermind']}: mean reward {reward:.2f}. More means that the best rival beats the tested team by more."
+        meaning = "More means that the best rival beats the tested team by more."
+        return f"{TEAMS['Mastermind']}: mean reward {reward:.2f}. {meaning}"
     words = next(words for limit, words in REWARD_IN_WORDS if reward < limit)
     who = "" if tested else f"{TEAMS.get(match['network'], match['network'])}: "
     return f"{who}{done} million steps, mean reward {reward:.2f}. {words}{' This network is saved.' if saved else ''}"
