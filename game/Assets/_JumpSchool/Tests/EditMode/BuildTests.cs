@@ -3,6 +3,7 @@ using System.Linq;
 using JumpSchool.Editor;
 using Mono.Cecil;
 using NUnit.Framework;
+using UnityEditor;
 
 namespace JumpSchool.Tests
 {
@@ -27,6 +28,15 @@ namespace JumpSchool.Tests
             NetworkCleanUpFix.RemoveFinalizer(copy);
             Assert.That(HasFinalizer(), Is.False);
             Assert.DoesNotThrow(() => NetworkCleanUpFix.RemoveFinalizer(copy), "a second build finds the file already changed");
+        }
+
+        [Test]
+        public void ShortSoundsAreReadyBeforeTheyPlay()
+        {
+            var late = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/_JumpSchool/Audio/Effects" })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Where(path => !((AudioImporter)AssetImporter.GetAtPath(path)).defaultSampleSettings.preloadAudioData);
+            Assert.That(late, Is.Empty, "a browser would play them too late the first time");
         }
 
         private bool HasFinalizer()
