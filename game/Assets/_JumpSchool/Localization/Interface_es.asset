@@ -1,0 +1,321 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Interface_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: afa60f3e67a8ae44e8111a8a0bcbead9, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1252438016
+    m_Localized: "Seis alumnos practicaron. \xBFGanar\xE1n un nivel que nadie ha
+      visto?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1290186752
+    m_Localized: Carrera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381056
+    m_Localized: Mirar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381057
+    m_Localized: Duelo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381058
+    m_Localized: Corre contra los seis alumnos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381059
+    m_Localized: Mira a los seis alumnos, nivel tras nivel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381060
+    m_Localized: Corre contra un alumno mientras el nivel cambia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381061
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381062
+    m_Localized: "Espa\xF1ol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381063
+    m_Localized: Ajustes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381064
+    m_Localized: "Bolet\xEDn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381065
+    m_Localized: "Cr\xE9ditos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381066
+    m_Localized: Salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381067
+    m_Localized: Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381068
+    m_Localized: "Men\xFA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381069
+    m_Localized: Otra vez
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381070
+    m_Localized: Otro nivel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381071
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381072
+    m_Localized: Pausa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381073
+    m_Localized: "S\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381074
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381075
+    m_Localized: Nivel nuevo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381076
+    m_Localized: Un nivel nuevo que nadie ha visto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381077
+    m_Localized: Un nivel hecho a mano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381078
+    m_Localized: "Qu\xE9 tan dif\xEDcil es un nivel nuevo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381079
+    m_Localized: "Qu\xE9 tan dif\xEDcil es un nivel nuevo y cu\xE1nto cambia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381080
+    m_Localized: "F\xE1cil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381081
+    m_Localized: Medio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381082
+    m_Localized: "Dif\xEDcil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381083
+    m_Localized: "Niveles nuevos ganados, de {0}. Cada pr\xE1ctica se repiti\xF3
+      {1} veces."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381084
+    m_Localized: "T\xFA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381085
+    m_Localized: Un nivel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381086
+    m_Localized: 100 niveles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381087
+    m_Localized: Al azar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381088
+    m_Localized: Gradual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381089
+    m_Localized: Aprendible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381090
+    m_Localized: Rival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381091
+    m_Localized: "Practic\xF3 un solo nivel, una y otra vez"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381092
+    m_Localized: "Practic\xF3 100 niveles"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381093
+    m_Localized: "Recibi\xF3 un nivel nuevo al azar cada vez"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381094
+    m_Localized: "Empez\xF3 con niveles f\xE1ciles, cada vez m\xE1s dif\xEDciles"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381095
+    m_Localized: "Repiti\xF3 los niveles que ganaba solo a veces"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381096
+    m_Localized: "Practic\xF3 mientras otra red cambiaba el nivel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381097
+    m_Localized: "M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381098
+    m_Localized: Sonidos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381099
+    m_Localized: Pantalla completa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381100
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381101
+    m_Localized: Juego y estudio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381102
+    m_Localized: "Im\xE1genes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381103
+    m_Localized: "M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381104
+    m_Localized: Sonidos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381105
+    m_Localized: "Tipograf\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381106
+    m_Localized: Movimiento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381107
+    m_Localized: Herramientas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381108
+    m_Localized: "\xA1Primer lugar!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381109
+    m_Localized: "\xA1Segundo lugar!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381110
+    m_Localized: "\xA1Tercer lugar!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381111
+    m_Localized: Cuarto lugar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381112
+    m_Localized: Quinto lugar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381113
+    m_Localized: Sexto lugar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381114
+    m_Localized: "\xDAltimo lugar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381115
+    m_Localized: "Se acab\xF3 el tiempo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381116
+    m_Localized: "cay\xF3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381117
+    m_Localized: tarde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381118
+    m_Localized: en camino
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381119
+    m_Localized: '{0} s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381120
+    m_Localized: '{0} %'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381121
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381122
+    m_Localized: "\xA1Ya!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381123
+    m_Localized: Nivel nuevo {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381124
+    m_Localized: Nivel {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381125
+    m_Localized: 'Cambios: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381126
+    m_Localized: 'Niveles ganados, de {0}:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381127
+    m_Localized: 'Mover: A D o flechas     Saltar: Espacio     Pausa: Esc'
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

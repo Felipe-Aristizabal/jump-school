@@ -1,0 +1,324 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Interface Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Interface
+  m_TableCollectionNameGuidString: afa60f3e67a8ae44e8111a8a0bcbead9
+  m_Entries:
+  - m_Id: 1252438016
+    m_Key: title.line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1290186752
+    m_Key: mode.race
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381056
+    m_Key: mode.watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381057
+    m_Key: mode.versus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381058
+    m_Key: hint.race
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381059
+    m_Key: hint.watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381060
+    m_Key: hint.versus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381061
+    m_Key: language.other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381062
+    m_Key: language.this
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381063
+    m_Key: settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381064
+    m_Key: report
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381065
+    m_Key: credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381066
+    m_Key: quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381067
+    m_Key: back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381068
+    m_Key: menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381069
+    m_Key: again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381070
+    m_Key: next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381071
+    m_Key: continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381072
+    m_Key: pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381073
+    m_Key: yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381074
+    m_Key: no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381075
+    m_Key: sign.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381076
+    m_Key: hint.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381077
+    m_Key: hint.made
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381078
+    m_Key: hint.challenge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381079
+    m_Key: hint.challenge.versus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381080
+    m_Key: challenge.easy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381081
+    m_Key: challenge.medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381082
+    m_Key: challenge.hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381083
+    m_Key: report.explanation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381084
+    m_Key: name.you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381085
+    m_Key: name.one_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381086
+    m_Key: name.few_levels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381087
+    m_Key: name.random_levels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381088
+    m_Key: name.rising_difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381089
+    m_Key: name.learnable_levels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381090
+    m_Key: name.opponent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381091
+    m_Key: story.one_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381092
+    m_Key: story.few_levels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381093
+    m_Key: story.random_levels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381094
+    m_Key: story.rising_difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381095
+    m_Key: story.learnable_levels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381096
+    m_Key: story.opponent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381097
+    m_Key: settings.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381098
+    m_Key: settings.effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381099
+    m_Key: settings.window
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381100
+    m_Key: settings.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381101
+    m_Key: credits.game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381102
+    m_Key: credits.pictures
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381103
+    m_Key: credits.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381104
+    m_Key: credits.sounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381105
+    m_Key: credits.font
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381106
+    m_Key: credits.movement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381107
+    m_Key: credits.tools
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381108
+    m_Key: place.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381109
+    m_Key: place.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381110
+    m_Key: place.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381111
+    m_Key: place.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381112
+    m_Key: place.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381113
+    m_Key: place.6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381114
+    m_Key: place.7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381115
+    m_Key: place.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381116
+    m_Key: outcome.fell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381117
+    m_Key: outcome.late
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381118
+    m_Key: outcome.running
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381119
+    m_Key: seconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381120
+    m_Key: percent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381121
+    m_Key: number
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381122
+    m_Key: go
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381123
+    m_Key: level.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381124
+    m_Key: level.made
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381125
+    m_Key: changes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381126
+    m_Key: tally
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381127
+    m_Key: keys
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 6482489229501268177
+  references:
+    version: 2
+    RefIds:
+    - rid: 6482489229501268177
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1798549224806

@@ -1,0 +1,319 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Interface_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: afa60f3e67a8ae44e8111a8a0bcbead9, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1252438016
+    m_Localized: Six pupils practised. Can they win a level nobody has seen?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1290186752
+    m_Localized: Race
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381056
+    m_Localized: Watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381057
+    m_Localized: Versus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381058
+    m_Localized: Race against all six pupils
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381059
+    m_Localized: Watch the six pupils, level after level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381060
+    m_Localized: Race against one pupil while the level changes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381061
+    m_Localized: "Espa\xF1ol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381062
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381063
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381064
+    m_Localized: Report card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381065
+    m_Localized: Credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381066
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381067
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381068
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381069
+    m_Localized: Again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381070
+    m_Localized: Next level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381071
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381072
+    m_Localized: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381073
+    m_Localized: Yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381074
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381075
+    m_Localized: New level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381076
+    m_Localized: A new level that nobody has seen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381077
+    m_Localized: A level made by hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381078
+    m_Localized: How hard a new level is
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381079
+    m_Localized: How hard a new level is, and how often a level changes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381080
+    m_Localized: Easy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381081
+    m_Localized: Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381082
+    m_Localized: Hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381083
+    m_Localized: New levels won, out of {0}. Each kind of practice ran {1} times.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381084
+    m_Localized: You
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381085
+    m_Localized: One level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381086
+    m_Localized: 100 levels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381087
+    m_Localized: Random
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381088
+    m_Localized: Rising
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381089
+    m_Localized: Learnable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381090
+    m_Localized: Opponent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381091
+    m_Localized: Practised only one level, again and again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381092
+    m_Localized: Practised 100 levels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381093
+    m_Localized: Got a new random level every time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381094
+    m_Localized: Started with easy levels, which became harder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381095
+    m_Localized: Repeated the levels that it won only sometimes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381096
+    m_Localized: Practised while another network changed the level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381097
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381098
+    m_Localized: Sounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381099
+    m_Localized: Full screen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381100
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381101
+    m_Localized: Game and study
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381102
+    m_Localized: Pictures
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381103
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381104
+    m_Localized: Sounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381105
+    m_Localized: Font
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381106
+    m_Localized: Movement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381107
+    m_Localized: Tools
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381108
+    m_Localized: First place!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381109
+    m_Localized: Second place!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381110
+    m_Localized: Third place!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381111
+    m_Localized: Fourth place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381112
+    m_Localized: Fifth place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381113
+    m_Localized: Sixth place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381114
+    m_Localized: Last place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381115
+    m_Localized: Time is up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381116
+    m_Localized: fell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381117
+    m_Localized: too late
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381118
+    m_Localized: on the way
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381119
+    m_Localized: '{0} s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381120
+    m_Localized: '{0}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381121
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381122
+    m_Localized: Go!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381123
+    m_Localized: New level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381124
+    m_Localized: Level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381125
+    m_Localized: 'Changes left: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381126
+    m_Localized: 'Levels won, of {0}:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294381127
+    m_Localized: 'Move: A D or arrows     Jump: Space     Pause: Esc'
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
