@@ -14,7 +14,7 @@ from practice_study.plan import Plan, Run, read_plan
 
 ADDRESS = ("127.0.0.1", 8748)
 PAGE = Path(__file__).with_name("progress.html")
-STEP = re.compile(r"\. Step: (\d+)\. Time Elapsed: ([\d.]+) s\.(?: Mean Reward: (-?[\d.]+))?")
+STEP = re.compile(r"\. Step: (\d+)\. Time Elapsed: ([\d.]+) s\.(?: Mean Reward: (-?\d+\.\d+))?")
 STARTED = re.compile(r"^\[study\] (?:started|continued) (\S+)", re.MULTILINE)
 
 

@@ -42,6 +42,8 @@
   <table id="runs"></table>
   <p class="small">A green tile is a finished run with its success on levels it has never seen. A yellow tile is practising.</p>
   <section id="current"><h2>Practising now</h2><div id="now"></div></section>
+  <h2>Next</h2>
+  <p id="next"></p>
   <ul id="failed"></ul>
   <h2>What the methods practise on</h2>
   <ul id="ideas"></ul>
@@ -106,6 +108,13 @@ function cards(d) {
   }))
 }
 
+function next(d) {
+  const waiting = d.seeds.flatMap(s => d.methods.map(m => [m, s])).filter(([m, s]) => d.runs[name(m, s)].state == 'waiting')
+  const some = waiting.slice(0, 3).map(([m, s]) => m.title + ', run ' + s), more = waiting.length - some.length
+  if (more > 0) some.push(more + ' more runs')
+  return [...some, 'the report with all results'].join('. Then ') + '.'
+}
+
 async function look() {
   let d
   try { d = await (await fetch('/state')).json() }
@@ -115,6 +124,7 @@ async function look() {
   $('word').textContent = words[d.state]
   $('when').textContent = when(d, done, all.length)
   tiles(d); cards(d)
+  $('next').textContent = next(d)
   $('failed').replaceChildren(...d.failed.map(f => element('li', '', 'Failed: ' + f)))
   $('ideas').replaceChildren(...d.methods.map(m => { const li = element('li'); li.append(element('span', '', m.title), element('span', 'small', m.idea)); return li }))
 }
