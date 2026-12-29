@@ -63,7 +63,7 @@ namespace RLPlatform.Model
 
         private readonly List<Player> _players = new();
         private readonly List<Collider2D> _contacts = new();
-        private readonly ContactFilter2D _anyContact = new ContactFilter2D().NoFilter(); // triggers included
+        private readonly ContactFilter2D _anyContact = ContactFilter2D.noFilter; // triggers included
         private SessionSettings _s;
         private Vector2 _spawn, _exit;
         private IProgressMetric _progress;

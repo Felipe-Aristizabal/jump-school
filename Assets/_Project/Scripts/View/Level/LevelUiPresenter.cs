@@ -11,7 +11,7 @@ namespace RLPlatform.View
     /// The in-level UI (view model for InLevel.uxml): HUD bar, countdown, pause and, in Race, results.
     /// Installed at runtime into any scene with an EpisodeManager, so levels need no UI wiring; skipped in headless runs.
     /// </summary>
-    [RequireComponent(typeof(PanelRenderer))]
+    [RequireComponent(typeof(UIDocument))]
     public class LevelUiPresenter : MonoBehaviour
     {
         private readonly List<ILevelScreen> _screens = new();
@@ -38,15 +38,15 @@ namespace RLPlatform.View
             if (bank == null || episode == null || FindAnyObjectByType<LevelUiPresenter>() != null) return;
             var go = new GameObject("LevelUI");
             go.SetActive(false); // configure the renderer before it builds the panel
-            var panel = go.AddComponent<PanelRenderer>();
+            var panel = go.AddComponent<UIDocument>();
             panel.panelSettings = bank.PanelSettings;
             panel.visualTreeAsset = bank.LevelUi;
             go.AddComponent<LevelUiPresenter>()._context.Episode = episode;
             go.SetActive(true);
         }
 
-        private void OnEnable() => GetComponent<PanelRenderer>().RegisterUIReloadCallback(Bind);
-        private void OnDisable() => GetComponent<PanelRenderer>().UnregisterUIReloadCallback(Bind);
+        private void OnEnable() => Bind(null, GetComponent<UIDocument>().rootVisualElement, 0);
+        
         private void OnDestroy() => Unbind();
 
         private void Unbind()
@@ -57,7 +57,7 @@ namespace RLPlatform.View
             _results = null;
         }
 
-        private void Bind(PanelRenderer _, VisualElement root, int version)
+        private void Bind(UIDocument _, VisualElement root, int version)
         {
             Unbind();
             _screens.Clear();

@@ -10,7 +10,7 @@ namespace RLPlatform.View
     /// Presenter (MVVM view model) for MainMenu.uxml: title → main → mode select → level select (Race, Watch) or Lab → level.
     /// Field values are bound in the UXML to SessionSettings / AppSettings; modes come from <see cref="GameModes"/>.
     /// </summary>
-    [RequireComponent(typeof(PanelRenderer))]
+    [RequireComponent(typeof(UIDocument))]
     public class MainMenuPresenter : MonoBehaviour
     {
         private const string NoPolicy = ""; // SessionSettings.Policy for "no model": RL agents take the keyboard
@@ -21,10 +21,10 @@ namespace RLPlatform.View
         private string _screen;
         private readonly Stack<string> _history = new();
 
-        private void OnEnable() => GetComponent<PanelRenderer>().RegisterUIReloadCallback(OnUIReload);
-        private void OnDisable() => GetComponent<PanelRenderer>().UnregisterUIReloadCallback(OnUIReload);
+        private void OnEnable() => OnUIReload(null, GetComponent<UIDocument>().rootVisualElement, 0);
+        
 
-        private void OnUIReload(PanelRenderer panelRenderer, VisualElement root, int version)
+        private void OnUIReload(UIDocument panelRenderer, VisualElement root, int version)
         {
             GamePause.Clear();
             Time.timeScale = 1f;

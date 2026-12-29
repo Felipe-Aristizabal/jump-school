@@ -111,7 +111,7 @@ namespace RLPlatform.Tests
 
         private bool Touching(Rigidbody2D body, string tag)
         {
-            body.GetContacts(new ContactFilter2D().NoFilter(), _contacts);
+            body.GetContacts(ContactFilter2D.noFilter, _contacts);
             foreach (var c in _contacts) if (c.CompareTag(tag)) return true;
             return false;
         }

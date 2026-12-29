@@ -17,7 +17,7 @@ namespace RLPlatform.Controller.Brains
         private Transform _exit;
         private int _groundMask;
         private readonly List<Collider2D> _hits = new();
-        private readonly ContactFilter2D _anyCollider = new ContactFilter2D().NoFilter();
+        private readonly ContactFilter2D _anyCollider = ContactFilter2D.noFilter;
 
         private void Awake()
         {
