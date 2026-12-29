@@ -4,11 +4,11 @@ using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-namespace RLPlatform.Editor
+namespace JumpSchool.Editor
 {
     /// <summary>
-    /// Batch-mode builds for targets without a Unity command-line flag (run by Training/scripts/build.py):
-    ///   Unity -batchmode -quit -buildTarget WebGL -executeMethod RLPlatform.Editor.BuildPlayer.Web -buildPath Builds/Web
+    /// Batch-mode builds for targets without a Unity command-line flag (run by `study build web`):
+    ///   Unity -batchmode -quit -buildTarget WebGL -executeMethod JumpSchool.Editor.BuildPlayer.Web -buildPath builds/web
     /// Scenes come from Build Settings.
     /// </summary>
     public static class BuildPlayer

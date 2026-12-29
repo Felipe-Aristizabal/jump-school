@@ -1,6 +1,6 @@
 {
-    "name": "RLPlatform.Editor",
-    "rootNamespace": "RLPlatform.Editor",
+    "name": "JumpSchool.Editor",
+    "rootNamespace": "JumpSchool.Editor",
     "references": [],
     "includePlatforms": [
         "Editor"
