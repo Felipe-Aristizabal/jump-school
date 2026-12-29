@@ -1,25 +1,44 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using JumpSchool.Model;
 using JumpSchool.View.Interface;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace JumpSchool.Tests
 {
-    /// <summary>A walk through the whole game, only by what a player can do: select a sign and press it.</summary>
+    /// <summary>A walk through the whole game, only by what a player can do: select a sign and press it. No step may cause a warning.</summary>
     public class InterfaceWalkTests
     {
         private const float Patience = 10;
+        private readonly List<string> _warnings = new();
+
+        [SetUp]
+        public void SetUp()
+        {
+            if (Mouse.current != null) InputSystem.DisableDevice(Mouse.current); // it may lie over the game and select signs
+            _warnings.Clear();
+            Application.logMessageReceived += KeepWarnings;
+        }
 
         [TearDown]
         public void TearDown()
         {
+            Application.logMessageReceived -= KeepWarnings;
+            if (Mouse.current != null) InputSystem.EnableDevice(Mouse.current);
             GamePause.Clear();
             Time.timeScale = 1;
+            CollectionAssert.IsEmpty(_warnings);
+        }
+
+        private void KeepWarnings(string text, string stack, LogType type)
+        {
+            if (type != LogType.Log) _warnings.Add(text);
         }
 
         [UnityTest]
@@ -29,11 +48,11 @@ namespace JumpSchool.Tests
             yield return Until(IsOpen<TitlePage>);
             foreach (var (sign, page) in new[] { ("Settings", typeof(SettingsPage)), ("Report", typeof(ReportPage)), ("Credits", typeof(CreditsPage)), ("Race", typeof(LevelPage)), ("Watch", typeof(LevelPage)), ("Versus", typeof(LevelPage)) })
             {
-                Press(sign);
+                yield return Press(sign);
                 yield return null;
                 Assert.IsInstanceOf(page, Book.Current, sign);
                 Assert.IsNotNull(EventSystem.current.currentSelectedGameObject, $"{page.Name}: nothing is selected, so the keyboard does nothing");
-                Press("Back");
+                yield return Press("Back");
                 yield return null;
                 Assert.IsInstanceOf<TitlePage>(Book.Current);
                 Assert.AreEqual(sign, EventSystem.current.currentSelectedGameObject.name, "the way back ends at the sign that was pressed");
@@ -45,39 +64,53 @@ namespace JumpSchool.Tests
         {
             yield return Load("MainMenu");
             yield return Until(IsOpen<TitlePage>);
-            Press("Race");
+            yield return Press("Race");
             yield return null;
-            Press("Level 1");
+            yield return Press("Level 1");
             yield return Until(() => Object.FindAnyObjectByType<LevelInterface>() != null);
             var episode = Object.FindAnyObjectByType<EpisodeManager>();
             Assert.AreEqual(Pupils.All.Count + 1, episode.Players.Count);
 
             GamePause.Set(true);
             yield return Until(IsOpen<PausePage>);
-            Press("Continue");
+            yield return Press("Continue");
             yield return Until(() => !GamePause.Paused && Book.Current == null);
 
             yield return Until(() => !episode.CountingDown);
             var person = episode.Players.First(player => player.Brain == BrainType.Human);
             person.Motor.transform.position = GameObject.FindWithTag("Finish").transform.position;
             yield return Until(IsOpen<ResultPage>);
-            Press("Next");
+            yield return Press("Next");
             yield return Until(() => SceneManager.GetActiveScene().name == SceneFlow.Levels[1] && Object.FindAnyObjectByType<LevelInterface>() != null);
 
             GamePause.Set(true);
             yield return Until(IsOpen<PausePage>);
-            Press("Menu");
+            yield return Press("Menu");
             yield return Until(IsOpen<TitlePage>);
+        }
+
+        [UnityTest]
+        public IEnumerator TheNextRoundCountsDownBehindTheResult()
+        {
+            SceneFlow.Play(GameMode.Versus, SceneFlow.Levels[0]);
+            yield return Until(() => Object.FindAnyObjectByType<Countdown>() != null);
+            var episode = Object.FindAnyObjectByType<EpisodeManager>();
+            yield return Until(() => !episode.CountingDown);
+            yield return new WaitForSeconds(1); // until "Go!" is hidden
+            foreach (var player in episode.Players) player.Motor.transform.position = GameObject.FindWithTag("Finish").transform.position;
+            yield return Until(() => episode.CountingDown);
+            yield return Until(IsOpen<ResultPage>);
         }
 
         private static PageBook Book => Object.FindAnyObjectByType<PageBook>();
 
         private static bool IsOpen<T>() where T : Page => Book != null && Book.Current is T;
 
-        private static void Press(string name)
+        private static IEnumerator Press(string name)
         {
             var sign = Book.Current.GetComponentsInChildren<Sign>().First(sign => sign.name == name);
             EventSystem.current.SetSelectedGameObject(sign.gameObject);
+            yield return null; // nobody selects and presses in the same frame
             ExecuteEvents.Execute(sign.gameObject, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
         }
 
