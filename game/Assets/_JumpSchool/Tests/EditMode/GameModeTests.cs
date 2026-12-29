@@ -63,7 +63,7 @@ namespace JumpSchool.Tests
                 var used = new SessionSettings
                 {
                     Level = "Level_03", Levels = LevelSource.Generated, Challenge = Challenge.Hard,
-                    Seed = 7, LevelCount = 3, TimeScale = 8, ExitReward = 5, MastermindMinDistance = 9, ProbeSeconds = 7,
+                    Seed = 7, LevelCount = 3, TimeScale = 8, ExitReward = 5, MastermindMinDistance = 9,
                 };
                 Apply(mode.Mode, used);
                 var fresh = Apply(mode.Mode, new SessionSettings { Level = "Level_03", Levels = LevelSource.Generated, Challenge = Challenge.Hard });

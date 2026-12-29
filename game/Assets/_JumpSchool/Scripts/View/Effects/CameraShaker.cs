@@ -4,7 +4,7 @@ namespace JumpSchool.View
 {
     /// <summary>
     /// Shakes the camera it sits on for <see cref="ScreenShake"/> requests: a decaying random offset around its rest position.
-    /// Used by the static camera rig (Watch, Lab); CameraDirector adds it.
+    /// Used by the static camera rig (Watch); CameraDirector adds it.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class CameraShaker : MonoBehaviour

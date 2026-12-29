@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace JumpSchool.Tests
 {
-    // M5: the edit rules the Mastermind plays by (identical in training and Versus) and its regret reward.
+    /// <summary>The rules for the changes of the Mastermind, the same in practice and in Versus, and its reward.</summary>
     public class MastermindTests
     {
         private PlayerMotorStats _stats;

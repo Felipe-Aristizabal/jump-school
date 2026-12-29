@@ -6,14 +6,14 @@ namespace JumpSchool.Model
     /// <summary>
     /// Seeded procedural levels inside a fixed frame (the scene's tile bounds, so the camera and background still fit):
     /// border walls and a ceiling, a floor read left to right as a sequence of <see cref="ILevelFeature"/>s, spawn on the left,
-    /// exit on the right. Only levels that <see cref="LevelGrid.Solvable"/> accepts come out. Same seed + difficulty + frame
+    /// exit on the right. Only levels that <see cref="LevelRoutes.Solvable"/> accepts come out. Same seed + difficulty + frame
     /// (+ feature set) = same level. New obstacle types are new features; the loop never changes.
     /// </summary>
     public static class LevelGenerator
     {
         public const int MaxAttempts = 50;
 
-        /// <summary>Flat-ish obstacles (phase 5) plus vertical structure (M4): towers, stacked platforms, ceilings and overhangs.</summary>
+        /// <summary>Obstacles on the way, and parts to climb: towers, stacked platforms, ceilings and overhangs.</summary>
         public static readonly IReadOnlyList<ILevelFeature> DefaultFeatures = new ILevelFeature[]
         {
             new PitFeature(), new SpikeRunFeature(), new StepFeature(), new FloatingPlatformFeature(),
@@ -27,7 +27,7 @@ namespace JumpSchool.Model
             features ??= DefaultFeatures;
             var rng = new System.Random(seed);
             float d = Mathf.Clamp01(difficulty);
-            // ponytail: after MaxAttempts at the asked difficulty, fall back to easy layouts (always solvable in tests).
+            // After MaxAttempts at the asked difficulty it tries easy layouts, which are nearly always solvable.
             for (int i = 0; i < 2 * MaxAttempts; i++)
             {
                 var g = Attempt(rng, i < MaxAttempts ? d : 0, frame, features);
@@ -51,7 +51,7 @@ namespace JumpSchool.Model
             {
                 float total = 0;
                 for (int i = 0; i < features.Count; i++) total += weights[i] = Mathf.Max(0, features[i].Weight(d));
-                // "Nothing" keeps some plain ground on easy levels, as phase 5 did (its features covered 75%).
+                // "Nothing" keeps some plain ground on easy levels.
                 double r = rng.NextDouble() * (total + LevelBuilder.PlainWeight(d));
                 for (int i = 0; i < features.Count; i++)
                 {

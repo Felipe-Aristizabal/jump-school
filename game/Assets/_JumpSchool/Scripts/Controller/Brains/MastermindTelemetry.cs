@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace JumpSchool.Controller.Brains
 {
-    /// <summary>One `[mastermind]` log line: what a Mastermind of any kind did to one episode. Additive to `[episode]`; field names are read by Training/scripts.</summary>
+    /// <summary>One `[mastermind]` log line: what a Mastermind of any kind did to one episode. It adds to the `[episode]` line.</summary>
     [Serializable]
     public struct MastermindEpisodeRecord
     {

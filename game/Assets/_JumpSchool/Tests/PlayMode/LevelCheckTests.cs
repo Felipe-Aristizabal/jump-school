@@ -46,7 +46,7 @@ namespace JumpSchool.Tests
 
                 var ground = GameObject.Find("Ground").GetComponent<Tilemap>();
                 var hazards = GameObject.Find("Hazards").GetComponent<Tilemap>();
-                var grid = LevelGrid.FromTilemaps(ground, hazards, GameObject.FindWithTag("Respawn").transform.position, GameObject.FindWithTag("Finish").transform.position);
+                var grid = LevelTilemaps.Read(ground, hazards, GameObject.FindWithTag("Respawn").transform.position, GameObject.FindWithTag("Finish").transform.position);
                 var expected = LevelGenerator.Generate(seed, s.Difficulty, new RectInt(grid.Origin, new Vector2Int(grid.Width, grid.Height)), stats);
                 Assert.AreEqual(expected.ToString(), grid.ToString(), $"seed {seed}: painted tiles differ from the generated level");
 
@@ -71,7 +71,7 @@ namespace JumpSchool.Tests
                 {
                     var from = starts[i];
                     if (run && !grid.Standable(from.x - dir, from.y)) continue;
-                    foreach (var (hold, steer) in LevelGrid.Moves)
+                    foreach (var (hold, steer) in LevelMoves.Moves)
                     {
                         var sim = grid.Simulate(stats, from, dir, run, hold, steer);
                         if (!sim.Exit && !sim.Dead && sim.Landed == null) { skipped++; continue; }

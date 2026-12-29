@@ -37,12 +37,12 @@ namespace JumpSchool.Controller
             _difficulty = difficulty;
             _ground = GameObject.Find("Ground").GetComponent<Tilemap>();
             _hazards = GameObject.Find("Hazards").GetComponent<Tilemap>();
-            // ponytail: the template level's own tiles are the palette, so no asset wiring; every level is painted from the template.
-            _groundTile = LevelGrid.FirstTile(_ground);
-            _hazardTile = LevelGrid.FirstTile(_hazards);
+            // The tiles of the scene's own level are the palette, so nothing has to be assigned by hand.
+            _groundTile = LevelTilemaps.FirstTile(_ground);
+            _hazardTile = LevelTilemaps.FirstTile(_hazards);
             _spawn = GameObject.FindWithTag("Respawn").transform;
             _exit = GameObject.FindWithTag("Finish").transform;
-            var authored = LevelGrid.FromTilemaps(_ground, _hazards, _spawn.position, _exit.position);
+            var authored = LevelTilemaps.Read(_ground, _hazards, _spawn.position, _exit.position);
             _frame = new RectInt(authored.Origin, new Vector2Int(authored.Width, authored.Height));
         }
 

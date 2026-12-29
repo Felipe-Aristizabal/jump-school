@@ -75,7 +75,7 @@ namespace JumpSchool.Controller.Brains
         {
             _motor = GetComponent<PlayerMotor>();
             _rb = GetComponent<Rigidbody2D>();
-            _exit = GameObject.FindWithTag("Finish").transform.position; // ponytail: static exit; read it live if the Mastermind ever moves it
+            _exit = GameObject.FindWithTag("Finish").transform.position; // no edit moves the exit during an episode
             _move = InputSystem.actions.FindAction("Player/Move", true);
             _jump = InputSystem.actions.FindAction("Player/Jump", true);
         }

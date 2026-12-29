@@ -12,7 +12,7 @@ namespace JumpSchool.Model
         float? DistanceToExit(Vector2 body);
     }
 
-    /// <summary>Phase 4-5 shaping: straight line to the exit. Pays for walking under a ledge you must climb around.</summary>
+    /// <summary>The straight line to the exit. It pays for walking under a ledge that must be climbed from the other side.</summary>
     public sealed class StraightProgress : IProgressMetric
     {
         private readonly Vector2 _exit;
@@ -21,7 +21,7 @@ namespace JumpSchool.Model
     }
 
     /// <summary>
-    /// M4 shaping: the checker's cost-to-exit along real moves (<see cref="LevelGrid.DistancesToExit"/>), read at the nearest
+    /// The way to the exit along real moves (<see cref="LevelRoutes.DistancesToExit"/>), read at the nearest
     /// standing cells around the feet plus the straight hop to them, so it stays smooth mid-jump. Positions far from any
     /// cell that reaches the exit (dead ends, deep in a pit) give null: no progress either way.
     /// </summary>

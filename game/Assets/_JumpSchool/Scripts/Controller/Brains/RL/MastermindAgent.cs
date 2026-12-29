@@ -19,7 +19,7 @@ namespace JumpSchool.Controller.Brains
         public const string Behavior = "Mastermind";
         private const float RejectedPenalty = 0.01f; // nudges it toward edits the rules accept
 
-        // Telemetry (TensorBoard tags, read by Training/scripts/mm_readout.py: any tag with "Edit" or "Regret"). Built once, so reporting allocates no strings.
+        // Names of the curves that the trainer records. Built once, so reporting allocates no strings.
         private static readonly string[] RequestKeys = Keys(r => r switch
         {
             EditResult.Scheduled or EditResult.NoEdit => $"Mastermind/Edit/{r}",
@@ -29,7 +29,7 @@ namespace JumpSchool.Controller.Brains
         private const string AppliedKey = "Mastermind/Edit/Applied";
         private const string RegretKey = "Mastermind/Regret/Value", BestAntagonistKey = "Mastermind/Regret/BestAntagonist", MeanProtagonistKey = "Mastermind/Regret/MeanProtagonist";
 
-        // Per-team means once per episode: the FAIR gate source when the players run in Unity and no trainer behavior records their returns (B1b).
+        // Means of each team, once per episode.
         private const string ProtagonistRewardKey = "Mastermind/Team/ProtagonistReward", AntagonistRewardKey = "Mastermind/Team/AntagonistReward";
         private const string ProtagonistSuccessKey = "Mastermind/Team/ProtagonistSuccess", AntagonistSuccessKey = "Mastermind/Team/AntagonistSuccess";
 

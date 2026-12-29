@@ -1,7 +1,7 @@
 <!-- Kept as a precaution for IL2CPP web builds: Inference Engine and ML-Agents are reached by reflection, so keep both assemblies whole.
      These entries do not fix the web console error "MethodAccessException ... ITensorData.get_backendType": it persists with them.
      It most likely is a null read in the finalizer of ML-Agents' TensorProxy (a package bug, no null checks on WebGL); it is harmless
-     (inference works) and is left unpatched. See README "Known gaps". -->
+     (inference works) and is left unpatched. -->
 <linker>
     <assembly fullname="Unity.InferenceEngine" preserve="all" />
     <assembly fullname="Unity.ML-Agents" preserve="all" />

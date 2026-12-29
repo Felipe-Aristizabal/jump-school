@@ -4,8 +4,10 @@ using UnityEngine;
 
 namespace JumpSchool.Controller.Brains
 {
-    // ponytail: reflex runner, not a planner. Heads for the exit and jumps at walls, gaps and hazards just ahead.
-    // Baseline/debug brain (master plan §4); levels with detours need the reachability checker (paper plan phase 5).
+    /// <summary>
+    /// The rule-based runner that the study compares the networks with. It heads for the exit and jumps at walls, gaps and
+    /// hazards just ahead. It does not plan, so a level that needs a way back defeats it.
+    /// </summary>
     [RequireComponent(typeof(PlayerMotor))]
     [DefaultExecutionOrder(-10)] // decide before PlayerMotor.FixedUpdate consumes the input: same step, deterministic order
     public class PlayerBot : MonoBehaviour

@@ -33,8 +33,8 @@ namespace JumpSchool.Model
             host._generated = s.Levels == LevelSource.Generated;
             host._ground = GameObject.Find("Ground").GetComponent<Tilemap>();
             host._hazards = GameObject.Find("Hazards").GetComponent<Tilemap>();
-            host._groundTile = palette.HasValue ? palette.Value.Ground : LevelGrid.FirstTile(host._ground); // generated levels pass the template palette: the level on screen may have no spikes
-            host._hazardTile = palette.HasValue ? palette.Value.Hazard : LevelGrid.FirstTile(host._hazards);
+            host._groundTile = palette.HasValue ? palette.Value.Ground : LevelTilemaps.FirstTile(host._ground); // generated levels pass the template palette: the level on screen may have no spikes
+            host._hazardTile = palette.HasValue ? palette.Value.Hazard : LevelTilemaps.FirstTile(host._hazards);
             var grid = host.ReadGrid();
             host._authored = grid.Clone();
             host.Editor = new LevelEditor(grid, stats, EditRules.From(s), host.ActiveFeet);
@@ -44,7 +44,7 @@ namespace JumpSchool.Model
             return host;
         }
 
-        private LevelGrid ReadGrid() => LevelGrid.FromTilemaps(_ground, _hazards,
+        private LevelGrid ReadGrid() => LevelTilemaps.Read(_ground, _hazards,
             GameObject.FindWithTag("Respawn").transform.position, GameObject.FindWithTag("Finish").transform.position);
 
         private IEnumerable<Vector2> ActiveFeet() =>

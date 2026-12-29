@@ -130,7 +130,7 @@ namespace JumpSchool.Tests
 
             var ground = GameObject.Find("Ground").GetComponent<UnityEngine.Tilemaps.Tilemap>();
             var hazards = GameObject.Find("Hazards").GetComponent<UnityEngine.Tilemaps.Tilemap>();
-            var grid = LevelGrid.FromTilemaps(ground, hazards, GameObject.FindWithTag("Respawn").transform.position, GameObject.FindWithTag("Finish").transform.position);
+            var grid = LevelTilemaps.Read(ground, hazards, GameObject.FindWithTag("Respawn").transform.position, GameObject.FindWithTag("Finish").transform.position);
             var col = p.Motor.GetComponent<CapsuleCollider2D>();
             float? Dist(LevelGrid g) => new PathProgress(g.DistancesToExit(p.Motor.Stats), col.offset.y - col.size.y / 2).DistanceToExit(p.Motor.transform.position);
 
@@ -159,7 +159,7 @@ namespace JumpSchool.Tests
 
             float rewardBefore = p.Reward;
             chosen.Apply(grid, found.Value);
-            grid.Paint(ground, hazards, LevelGrid.FirstTile(ground), LevelGrid.FirstTile(hazards), found.Value);
+            grid.Paint(ground, hazards, LevelTilemaps.FirstTile(ground), LevelTilemaps.FirstTile(hazards), found.Value);
             episode.LevelChanged();
             yield return new WaitForFixedUpdate(); // exactly one episode step on the edited level
 
@@ -176,7 +176,7 @@ namespace JumpSchool.Tests
             var episode = Object.FindAnyObjectByType<EpisodeManager>();
             var ground = GameObject.Find("Ground").GetComponent<UnityEngine.Tilemaps.Tilemap>();
             var hazards = GameObject.Find("Hazards").GetComponent<UnityEngine.Tilemaps.Tilemap>();
-            var palette = (Ground: LevelGrid.FirstTile(ground), Hazard: LevelGrid.FirstTile(hazards)); // taken before the map is emptied
+            var palette = (Ground: LevelTilemaps.FirstTile(ground), Hazard: LevelTilemaps.FirstTile(hazards)); // taken before the map is emptied
             hazards.ClearAllTiles();
             hazards.CompressBounds();
 

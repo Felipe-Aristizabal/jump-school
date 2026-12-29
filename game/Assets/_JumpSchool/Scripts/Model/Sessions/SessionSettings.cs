@@ -47,7 +47,6 @@ namespace JumpSchool.Model
         public int EpisodeTimeLimit = 60; // seconds, 0 = none
         public int MaxEpisodes;           // 0 = endless
         public int Seed;                  // 0 = random every run
-        public int ProbeSeconds;          // measure the frame rate for so many seconds (View/Diagnostics/PerfProbe); 0 = off
 
         // Rewards of the players
         public float ExitReward = 1f;

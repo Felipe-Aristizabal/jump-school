@@ -27,7 +27,7 @@ namespace JumpSchool.Tests
             Time.timeScale = 1f;
         }
 
-        // ponytail: scene level only; generated levels paint through the same LevelGrid.Paint, and the test room the generator gives here has no unprotected flat spot.
+        // Only the level of the scene: the generated level of this test has no flat place without protection. Both are painted by the same code.
         [UnityTest]
         public IEnumerator SpikesPlacedByAnEditKillAWalker([Values(LevelSource.Scene)] LevelSource source)
         {

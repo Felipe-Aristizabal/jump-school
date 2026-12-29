@@ -30,7 +30,7 @@ namespace JumpSchool.Model
     }
 
     /// <summary>
-    /// Episode rules (master plan §0, §2): players resolve individually (exit, hazard, time limit) and stop acting.
+    /// The rules of an episode: players resolve individually (exit, hazard, time limit) and stop acting.
     /// The episode ends only when all have resolved, then every player is reset in place at the spawn point.
     /// </summary>
     public class EpisodeManager : MonoBehaviour
@@ -102,7 +102,7 @@ namespace JumpSchool.Model
             var hazards = GameObject.Find("Hazards")?.GetComponent<UnityEngine.Tilemaps.Tilemap>();
             if (_s.Progress == ProgressMetric.Path && ground != null && hazards != null && m.Stats != null)
             {
-                var grid = LevelGrid.FromTilemaps(ground, hazards, _spawn, _exit);
+                var grid = LevelTilemaps.Read(ground, hazards, _spawn, _exit);
                 var col = m.GetComponent<CapsuleCollider2D>();
                 return _progress = new PathProgress(grid.DistancesToExit(m.Stats), col.offset.y - col.size.y / 2);
             }
@@ -179,7 +179,7 @@ namespace JumpSchool.Model
                 else summary.TimedOut++;
                 summary.MeanReward += p.Reward / _players.Count;
             }
-            // ponytail: the log line is the telemetry. mlagents-learn keeps each env's log in results/<run-id>/run_logs; parse those.
+            // The study reads its results from this line of the log.
             Debug.Log("[episode] " + JsonUtility.ToJson(summary));
             EpisodeEnded?.Invoke(summary);
 
