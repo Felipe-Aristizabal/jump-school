@@ -13,7 +13,7 @@ from mlagents_envs.environment import UnityEnvironment
 from mlagents_envs.exception import UnityCommunicatorStoppedException
 from mlagents_envs.side_channel.engine_configuration_channel import EngineConfigurationChannel
 
-from practice_study.episodes import read_episodes
+from practice_study.episodes import asked_for, read_episodes
 from practice_study.places import CONFIGS, PLAYER
 from practice_study.plan import load
 
@@ -53,9 +53,7 @@ def play(checkpoint: Path, session: dict, worker: int = 0, player: Path = PLAYER
             with contextlib.suppress(UnityCommunicatorStoppedException):
                 game.close()
         episodes = read_episodes(next(Path(folder).glob("Player-*.log")))
-    if len(episodes) != session["MaxEpisodes"]:
-        raise RuntimeError(f"{checkpoint}: {len(episodes)} of {session['MaxEpisodes']} episodes")
-    return episodes
+    return asked_for(episodes, session["MaxEpisodes"])
 
 
 def load_network(checkpoint: Path, spec) -> TorchPolicy:
