@@ -15,7 +15,7 @@ import yaml
 from practice_study.places import PLAYER, RUNS, STOP_FILE
 from practice_study.plan import Plan, Run
 
-PARALLEL_RUNS = 4  # more runs at the same time were not faster on a laptop with 16 cores
+PARALLEL_RUNS = 8  # on a laptop with 16 cores they learn half as much again per hour as 4, and it stays usable
 FIRST_PORT = 6005
 STATUS = RUNS / "status.json"
 
@@ -42,7 +42,8 @@ class Study:
         return 1 if self.failed else 0
 
     def _start_order(self, waiting):
-        queue = iter(waiting)
+        """Runs with an opponent take twice as long. They start two rounds earlier, so that none is alone at the end."""
+        queue = iter(sorted(waiting, key=lambda run: run.seed - 2 * (run.method.tested_behavior != "Player")))
         return [queue] * self.parallel  # every slot takes the next run from the same queue
 
     def _slot(self, slot: int, queue):
