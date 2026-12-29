@@ -1,5 +1,15 @@
 {
+  "scopedRegistries": [
+    {
+      "name": "npm",
+      "url": "https://registry.npmjs.org",
+      "scopes": [
+        "com.kyrylokuzyk"
+      ]
+    }
+  ],
   "dependencies": {
+    "com.kyrylokuzyk.primetween": "1.5.3",
     "com.unity.2d.sprite": "1.0.0",
     "com.unity.2d.tilemap": "1.0.0",
     "com.unity.2d.tilemap.extras": "6.0.3",
@@ -7,11 +17,13 @@
     "com.unity.cinemachine": "3.1.8",
     "com.unity.ide.visualstudio": "2.0.31",
     "com.unity.inputsystem": "1.20.2",
+    "com.unity.localization": "1.5.14",
     "com.unity.ml-agents": "4.1.0",
     "com.unity.pipeline": "1.2.0",
     "com.unity.render-pipelines.universal": "17.3.0",
     "com.unity.test-framework": "1.6.0",
     "com.unity.ugui": "2.0.0",
+    "com.wooshii.hierarchydecorator": "https://github.com/WooshiiDev/HierarchyDecorator.git#b8a1948fe3429412156dc8d2efc9d4df0aeddfd2",
     "com.unity.modules.animation": "1.0.0",
     "com.unity.modules.audio": "1.0.0",
     "com.unity.modules.imageconversion": "1.0.0",
