@@ -41,6 +41,7 @@
       companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
       productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
       productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      autoSyncPersistentDataPath: true,
     }, part => document.getElementById("way").style.setProperty("--part", part))
       .then(() => { loading.remove(); game.focus(); })
       .catch(error => { console.error(error); say("The game could not start in this browser. Please try another one."); });

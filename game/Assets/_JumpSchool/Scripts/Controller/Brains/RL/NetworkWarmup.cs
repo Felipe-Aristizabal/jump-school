@@ -16,6 +16,12 @@ namespace JumpSchool.Controller.Brains
     /// </summary>
     internal static class NetworkWarmup
     {
+        /// <summary>Sees nothing, and nobody uses its decision.</summary>
+        private sealed class Rehearsal : Agent
+        {
+            public override void CollectObservations(VectorSensor sensor) => sensor.AddObservation(new float[PlayerAgent.VectorObservationSize]);
+        }
+
         private static bool _done;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -47,7 +53,7 @@ namespace JumpSchool.Controller.Brains
                 bp.BrainParameters.VectorObservationSize = PlayerAgent.VectorObservationSize;
                 bp.BrainParameters.ActionSpec = PlayerAgent.Actions;
                 PlayerAgent.ConfigureRays(go.AddComponent<RayPerceptionSensorComponent2D>());
-                var agent = go.AddComponent<Agent>(); // no observations: zero-padded, the decision is thrown away
+                var agent = go.AddComponent<Rehearsal>();
                 agent.RequestDecision();
                 Academy.Instance.EnvironmentStep();
                 Debug.Log($"[warmup] {id} {clock.ElapsedMilliseconds} ms");
