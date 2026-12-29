@@ -28,6 +28,13 @@
 /game/Assets/ML-Agents/
 /game/Assets/ML-Agents.meta
 
+# Addressables writes these for every build
+/game/Assets/AddressableAssetsData/Windows.meta
+/game/Assets/AddressableAssetsData/Windows/
+/game/Assets/AddressableAssetsData/WebGL.meta
+/game/Assets/AddressableAssetsData/WebGL/
+/game/Assets/AddressableAssetsData/ProfileDataSourceSettings.asset*
+
 # Python
 .venv/
 __pycache__/
