@@ -34,7 +34,7 @@ SOFTWARE.
 ## Pixel Platformer (Kenney)
 
 Source: https://kenney.nl/assets/pixel-platformer
-Used in: `Assets/_JumpSchool/Art/Kenney/PixelPlatformer/` (tiles, characters, backgrounds). The pictures in `Assets/_JumpSchool/Art/Interface/` are put together from these tiles.
+Used in: `Assets/_JumpSchool/Art/Kenney/PixelPlatformer/` (tiles, characters, backgrounds). The pictures in `Assets/_JumpSchool/Art/Interface/` and `Assets/WebGLTemplates/JumpSchool/TemplateData/` are put together from these tiles.
 License: Creative Commons Zero (CC0), see `License.txt` in that folder
 
 ## Digital Audio, Impact Sounds, Interface Sounds, Music Jingles (Kenney)
@@ -58,8 +58,8 @@ License: Creative Commons Zero (CC0), see `License.txt` in that folder
 ## Jersey 15 (The Soft Type Project)
 
 Source: https://github.com/scfried/soft-type-jersey, https://fonts.google.com/specimen/Jersey+15
-Used in: `Assets/_JumpSchool/Art/Fonts/Jersey15/` (all texts)
-License: SIL Open Font License 1.1, see `OFL.txt` in that folder
+Used in: `Assets/_JumpSchool/Art/Fonts/Jersey15/` (all texts), `Assets/WebGLTemplates/JumpSchool/TemplateData/` (the page in a browser)
+License: SIL Open Font License 1.1, see `OFL.txt` in these folders
 
 ## PrimeTween (Kyrylo Kuzyk)
 

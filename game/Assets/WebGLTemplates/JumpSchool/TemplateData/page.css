@@ -1,0 +1,37 @@
+/* The page around the game in a browser. Colours and sizes are those of DESIGN.md: one pixel of the art is 4 px. */
+@font-face { font-family: "Jersey 15"; src: url("Jersey15-Regular.ttf"); }
+
+* { margin: 0; box-sizing: border-box; }
+
+body { height: 100vh; overflow: hidden; background: #DFF6F5; }
+
+#game { display: block; width: 100%; height: 100%; outline: none; }
+
+#loading {
+  position: fixed; inset: 0; overflow: hidden;
+  background: url("horizon.png") repeat-x left 0 bottom 72px / 384px 96px #DFF6F5;
+  color: #2B3044; font-family: "Jersey 15", monospace; text-align: center;
+  image-rendering: pixelated;
+}
+
+h1 {
+  position: absolute; top: 20%; width: 100%;
+  font-size: clamp(72px, 14vw, 240px); font-weight: normal; line-height: 1;
+  color: #FFFFFF; -webkit-text-stroke: 24px #2B3044; paint-order: stroke fill;
+}
+
+#message { position: absolute; top: 56%; width: 100%; padding: 0 32px; font-size: 32px; }
+
+#ground { position: absolute; bottom: 0; width: 100%; height: 72px; background: url("ground.png") repeat-x left top / 720px 216px; }
+
+/* From the left edge to the flag. */
+#way { position: absolute; bottom: 72px; left: 10%; right: 10%; height: 144px; --part: 0; }
+#way::after { content: ""; position: absolute; right: 0; bottom: 0; width: 72px; height: 144px; background: url("flag.png") 0 0 / 100% 100%; }
+
+#pupil {
+  position: absolute; bottom: 0; left: calc((100% - 144px) * var(--part)); width: 96px; height: 96px;
+  background: url("pupil.png") 0 0 / 200% 100%; transition: left 400ms linear; animation: walk 240ms steps(1) infinite;
+}
+@keyframes walk { 50% { background-position: 100% 0; } }
+.stopped #pupil { animation: none; }
+@media (prefers-reduced-motion: reduce) { #pupil { animation: none; } }

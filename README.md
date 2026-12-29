@@ -138,7 +138,8 @@ not compile. The SOLID principles in practice:
 │       │   ├── Scripts          one folder per layer
 │       │   ├── Settings         input, rendering
 │       │   └── Tests            EditMode and PlayMode
-│       └── Plugins              what Unity copies into every project with text
+│       ├── Plugins              what Unity copies into every project with text
+│       └── WebGLTemplates       the page around the game in a browser
 ├── training                     the Python project of the study
 │   ├── configs                  the plan of the study, the settings of the trainer
 │   ├── reports                  the results, and the figures made from them

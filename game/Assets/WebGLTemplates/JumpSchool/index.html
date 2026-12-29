@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <link rel="icon" href="TemplateData/pupil.png">
+  <link rel="stylesheet" href="TemplateData/page.css">
+</head>
+<body>
+  <canvas id="game" tabindex="0"></canvas>
+  <!-- While the game loads, a pupil walks to the flag. The way it has gone is the part that has arrived. -->
+  <main id="loading">
+    <h1>{{{ PRODUCT_NAME }}}</h1>
+    <p id="message" role="alert"></p>
+    <div id="way"><div id="pupil"></div></div>
+    <div id="ground"></div>
+  </main>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    const game = document.getElementById("game");
+    const loading = document.getElementById("loading");
+    const say = text => {
+      document.getElementById("message").textContent = text;
+      loading.classList.add("stopped");
+    };
+    createUnityInstance(game, {
+      arguments: [],
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+      workerUrl: "Build/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+      symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+    }, part => document.getElementById("way").style.setProperty("--part", part))
+      .then(() => { loading.remove(); game.focus(); })
+      .catch(error => { console.error(error); say("The game could not start in this browser. Please try another one."); });
+    game.addEventListener("pointerdown", () => game.focus());
+  </script>
+</body>
+</html>
