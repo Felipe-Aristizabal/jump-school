@@ -79,7 +79,7 @@ def build(target: str) -> int:
         place = WEB
     else:
         place = PLAYER if target == "training" else WINDOWS
-        code = run(f"build_{target}", "-quit", "-buildWindows64Player", place)
+        code = run(f"build_{target}", "-quit", "-buildTarget", "Win64", "-buildWindows64Player", place)
         place = place.parent
     size = sum(f.stat().st_size for f in place.rglob("*") if f.is_file()) / 1e6 if place.exists() else 0
     print(f"{target}: {'failed' if code else 'ready'} in {place} ({size:.0f} MB)")
