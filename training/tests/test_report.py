@@ -5,7 +5,7 @@ import re
 import numpy as np
 import pytest
 
-from practice_study import figures, report, statistics
+from practice_study import figures, publish, report, statistics
 from practice_study.places import METRICS
 from practice_study.plan import read_plan
 
@@ -56,6 +56,15 @@ def test_only_the_text_between_the_markers_changes(invented):
     assert report.fill(new, report.blocks(invented)) == new
 
 
+def test_the_pupil_in_the_game_is_a_typical_run(invented):
+    card = publish.report_card(read_plan(), invented)
+    assert (card["levels"], card["runs"], len(card["pupils"])) == (200, 10, 6)
+    for pupil in card["pupils"]:
+        own = sorted(run["unseen"] for run in invented["runs"] if run["method"] == pupil["id"])
+        chosen = next(run["unseen"] for run in invented["runs"] if run["run"] == pupil["run"])
+        assert own[2] <= chosen <= own[7], "not one of the best or the worst runs"
+
+
 @pytest.fixture(scope="module")
 def published():
     file = METRICS / "summary.json"
@@ -86,3 +95,12 @@ def test_the_summary_follows_from_the_runs(published):
             values = [float(run[test]) for run in runs if run["method"] == key]
             assert len(values) == method["runs"]
             assert statistics.interval(values)["value"] == pytest.approx(result["value"])
+
+
+def test_the_game_shows_the_results_and_has_the_networks_of_the_study(published):
+    card = json.loads(publish.REPORT_CARD.read_text(encoding="utf-8"))
+    assert [{k: v for k, v in p.items() if k != "network"} for p in card["pupils"]] == publish.report_card(
+        read_plan(), published
+    )["pupils"]
+    for pupil in card["pupils"]:
+        assert publish.fingerprint(publish.NETWORKS / f"{pupil['id']}.onnx") == pupil["network"], pupil["id"]

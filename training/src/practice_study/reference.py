@@ -13,7 +13,7 @@ from practice_study.places import PLAYER, RUNS
 from practice_study.plan import read_plan
 from practice_study.runner import quiet
 
-SCRIPTED_BOT = 1  # BrainType.ScriptedFSM in the game
+SCRIPTED_BOT = 1  # BrainType.Bot in the game
 
 
 def write() -> int:

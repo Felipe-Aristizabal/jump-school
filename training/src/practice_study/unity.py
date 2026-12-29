@@ -9,7 +9,7 @@ from pathlib import Path
 from practice_study.places import BUILDS, GAME, LOGS, PLAYER
 
 WEB = BUILDS / "web"
-WINDOWS = BUILDS / "windows" / "RL-2DPlatform.exe"
+WINDOWS = BUILDS / "windows" / "JumpSchool.exe"
 
 
 def editor() -> Path:
@@ -72,7 +72,7 @@ def build(target: str) -> int:
             "-buildTarget",
             "WebGL",
             "-executeMethod",
-            "RLPlatform.Editor.BuildPlayer.Web",
+            "JumpSchool.Editor.BuildPlayer.Web",
             "-buildPath",
             WEB,
         )

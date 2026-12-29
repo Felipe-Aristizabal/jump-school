@@ -130,9 +130,9 @@ def train(plan: Plan, run: Run, port: int, player: Path = PLAYER) -> int:
         ).returncode
 
 
-def checkpoints(run: Run) -> dict[int, Path]:
-    """The saved networks of a run by the number of steps."""
-    name = run.method.tested_behavior
+def checkpoints(run: Run, behavior: str = "") -> dict[int, Path]:
+    """The saved networks of a run by the number of steps: of the agents that are tested, or of another behavior."""
+    name = behavior or run.method.tested_behavior
     return {int(f.stem.rsplit("-", 1)[1]): f for f in (RUNS / run.name / name).glob(f"{name}-*.pt")}
 
 

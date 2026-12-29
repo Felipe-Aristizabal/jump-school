@@ -54,7 +54,7 @@ def test_there_is_exactly_one_main_measure():
 
 
 def test_the_game_knows_every_setting():
-    source = (GAME / "Assets/_Project/Scripts/Model/SessionSettings.cs").read_text(encoding="utf-8")
+    source = (GAME / "Assets/_JumpSchool/Scripts/Model/SessionSettings.cs").read_text(encoding="utf-8")
     fields = set(re.findall(r"^\s+public (?!static|const)\S+ (\w+)(?: = [^;]+)?;", source, re.MULTILINE))
     for run in PLAN.runs(seeds=[1]):
         assert set(PLAN.practice_session(run)) <= fields, run.name

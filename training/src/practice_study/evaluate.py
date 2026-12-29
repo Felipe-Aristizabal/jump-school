@@ -45,5 +45,5 @@ def evaluate(plan: Plan, run: Run, slot: int = 0) -> dict:
 
 def game_version(player: Path = PLAYER) -> str:
     """Changes whenever the code of the game changes, so that results of different games are never mixed."""
-    libraries = sorted((player.parent / f"{player.stem}_Data" / "Managed").glob("RLPlatform.*.dll"))
+    libraries = sorted((player.parent / f"{player.stem}_Data" / "Managed").glob("JumpSchool.*.dll"))
     return hashlib.sha1(b"".join(f.read_bytes() for f in libraries)).hexdigest()[:12]

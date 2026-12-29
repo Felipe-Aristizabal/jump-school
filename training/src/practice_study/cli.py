@@ -26,6 +26,7 @@ def main() -> int:
     evaluate.add_argument("--slot", type=int, default=0)
     commands.add_parser("reference", help="play the tests with the hand-written bot, for comparison")
     commands.add_parser("report", help="calculate the results and update the figures and the README")
+    commands.add_parser("publish", help="bring the networks and the report card into the game")
     chosen = parser.parse_args()
     return COMMANDS[chosen.command](chosen)
 
@@ -88,6 +89,12 @@ def _report(_) -> int:
     return write()
 
 
+def _publish(_) -> int:
+    from practice_study.publish import publish
+
+    return publish()
+
+
 COMMANDS = {
     "test-game": _test_game,
     "build": _build,
@@ -97,4 +104,5 @@ COMMANDS = {
     "evaluate": _evaluate,
     "reference": _reference,
     "report": _report,
+    "publish": _publish,
 }

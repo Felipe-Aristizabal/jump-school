@@ -25,5 +25,5 @@ DATA = data_folder()
 RUNS = DATA / "runs"
 BUILDS = DATA / "builds"
 LOGS = DATA / "logs"
-PLAYER = BUILDS / "training" / "RL-2DPlatform.exe"
+PLAYER = BUILDS / "training" / "JumpSchool.exe"
 STOP_FILE = RUNS / "STOP"
