@@ -47,7 +47,10 @@ namespace RLPlatform.Model
         public LevelSource Levels = LevelSource.Scene;
         public float Difficulty = 0.5f; // generator: 0 easy .. 1 hard
         public int LevelSeedBase;       // training uses [0, 1e6); held-out evaluation sets start at 1,000,000
-        public int LevelCount;          // 0 = a fresh random level seed every episode; N = cycle LevelSeedBase .. +N-1
+        public int LevelCount;          // 0 = a new random level in every episode; N = only the levels LevelSeedBase .. +N-1
+        public bool ShuffleLevels;      // with LevelCount: random order (practice) instead of one after the other (tests)
+        public float ReplayChance;      // chance to repeat a level that the players win only sometimes (LearnableLevels)
+        public int ReplayCapacity = 100; // how many of those levels are remembered
         public float MirrorChance;      // generated levels: chance to flip left-right (exit on the left), so agents learn both directions
 
         // Simulation

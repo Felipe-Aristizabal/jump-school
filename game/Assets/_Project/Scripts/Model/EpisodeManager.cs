@@ -25,6 +25,8 @@ namespace RLPlatform.Model
         public int AgentSteps; // fixed steps summed over players while active: the throughput unit
         public string Level;   // scene name, or "gen:<seed>" for generated levels
         public float Duration, MeanReward;
+        public float Difficulty; // generated levels only
+        public bool Replayed;    // generated levels only: chosen again because it was won only sometimes
     }
 
     /// <summary>
@@ -57,6 +59,7 @@ namespace RLPlatform.Model
         public float CountdownLeft { get; private set; }
         public bool CountingDown => CountdownLeft > 0;
         public string LevelName;            // written into each EpisodeSummary
+        public LevelChoice Choice;          // generated levels: what the picker chose, written into each EpisodeSummary
         public int Episode { get; private set; }
         public float Elapsed { get; private set; }
         public IReadOnlyList<Player> Players => _players;
@@ -167,7 +170,7 @@ namespace RLPlatform.Model
 
         private void EndEpisode()
         {
-            var summary = new EpisodeSummary { Episode = Episode, Duration = Elapsed, AgentSteps = _agentSteps, Level = LevelName };
+            var summary = new EpisodeSummary { Episode = Episode, Duration = Elapsed, AgentSteps = _agentSteps, Level = LevelName, Difficulty = Choice.Difficulty, Replayed = Choice.Replayed };
             foreach (var p in _players)
             {
                 if (p.Outcome == PlayerOutcome.Finished) summary.Finished++;

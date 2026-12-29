@@ -1,6 +1,7 @@
 using RLPlatform.Controller.Brains;
 using RLPlatform.Controller.Policies;
 using RLPlatform.Model;
+using Unity.MLAgents;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -25,15 +26,18 @@ namespace RLPlatform.Controller
             GeneratedLevels levels = null;
             if (session.Levels == LevelSource.Generated)
             {
-                levels = new GeneratedLevels(session, seed, _playerPrefab.GetComponent<PlayerMotor>().Stats);
+                var picker = LevelPickers.Create(session, new System.Random(seed)); // own random numbers: the order of the levels does not depend on other code
+                levels = new GeneratedLevels(session, picker, () => Difficulty(session), _playerPrefab.GetComponent<PlayerMotor>().Stats);
                 levels.Build(0);
             }
 
             var episode = gameObject.AddComponent<EpisodeManager>();
             if (levels != null)
             {
-                episode.LevelName = levels.Name;
-                episode.Resetting += next => { levels.Build(next); episode.LevelName = levels.Name; };
+                Announce();
+                episode.EpisodeEnded += levels.Report;
+                episode.Resetting += next => { levels.Build(next); Announce(); };
+                void Announce() => (episode.LevelName, episode.Choice) = (levels.Name, levels.Current);
             }
             float wallStart = Time.realtimeSinceStartup;
             int frameStart = Time.frameCount;
@@ -74,5 +78,10 @@ namespace RLPlatform.Controller
 
             masterminds.Install(session.Mastermind, new MastermindContext(session, episode, _playerPrefab.GetComponent<PlayerMotor>().Stats, levels?.Palette));
         }
+
+        /// <summary>The difficulty of new levels. A trainer with a curriculum sends its own value, "difficulty"; without one it is the setting.</summary>
+        private static float Difficulty(SessionSettings session) => Academy.IsInitialized
+            ? Academy.Instance.EnvironmentParameters.GetWithDefault("difficulty", session.Difficulty)
+            : session.Difficulty;
     }
 }

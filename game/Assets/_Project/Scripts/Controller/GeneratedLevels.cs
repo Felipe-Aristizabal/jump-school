@@ -7,18 +7,18 @@ namespace RLPlatform.Controller
     /// <summary>
     /// SessionSettings.Levels == Generated: paints a new solvable level into the scene's Ground/Hazards tilemaps before
     /// every episode and moves the Respawn and Finish objects onto it. The scene keeps its frame, background and camera.
-    /// Seeds: LevelCount 0 draws a fresh seed in [LevelSeedBase, LevelSeedBase + 1e6) per episode (training);
-    /// LevelCount N cycles LevelSeedBase .. LevelSeedBase + N - 1 (fixed evaluation sets).
+    /// Which level comes next is the decision of an <see cref="ILevelPicker"/>.
     /// </summary>
     public class GeneratedLevels
     {
-        public const int SeedRange = 1_000_000;
         public const int MaxAttempts = 5;
         public string Name { get; private set; } // the level on screen: the scene's own until the first one is painted
+        public LevelChoice Current { get; private set; }
 
         private readonly SessionSettings _s;
         private readonly PlayerMotorStats _stats;
-        private readonly System.Random _rng;
+        private readonly ILevelPicker _picker;
+        private readonly System.Func<float> _difficulty;
         private readonly Tilemap _ground, _hazards;
         private readonly TileBase _groundTile, _hazardTile;
 
@@ -27,12 +27,14 @@ namespace RLPlatform.Controller
         private readonly Transform _spawn, _exit;
         private readonly RectInt _frame;
 
-        public GeneratedLevels(SessionSettings s, int sessionSeed, PlayerMotorStats stats)
+        /// <param name="difficulty">Asked before every level, because a trainer can change it during a run.</param>
+        public GeneratedLevels(SessionSettings s, ILevelPicker picker, System.Func<float> difficulty, PlayerMotorStats stats)
         {
             _s = s;
             _stats = stats;
             Name = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-            _rng = new System.Random(sessionSeed); // own stream: level order doesn't shift when other code draws randoms
+            _picker = picker;
+            _difficulty = difficulty;
             _ground = GameObject.Find("Ground").GetComponent<Tilemap>();
             _hazards = GameObject.Find("Hazards").GetComponent<Tilemap>();
             // ponytail: the template level's own tiles are the palette, so no asset wiring; every level is painted from the template.
@@ -54,7 +56,7 @@ namespace RLPlatform.Controller
             {
                 try
                 {
-                    BuildOnce(episode + attempt);
+                    BuildOnce();
                     return;
                 }
                 catch (System.Exception e)
@@ -65,10 +67,15 @@ namespace RLPlatform.Controller
             Debug.LogError($"[levels] no level could be generated for episode {episode}; keeping '{Name}'");
         }
 
-        private void BuildOnce(int episode)
+        /// <summary>Tells the picker how many of the players finished the level on screen.</summary>
+        public void Report(EpisodeSummary summary) =>
+            _picker.Report(Current, summary.Finished / (float)(summary.Finished + summary.Dead + summary.TimedOut));
+
+        private void BuildOnce()
         {
-            int seed = _s.LevelCount > 0 ? _s.LevelSeedBase + episode % _s.LevelCount : _s.LevelSeedBase + _rng.Next(SeedRange);
-            var level = LevelGenerator.Generate(seed, _s.Difficulty, _frame, _stats);
+            var choice = _picker.Next(_difficulty());
+            int seed = choice.Seed;
+            var level = LevelGenerator.Generate(seed, choice.Difficulty, _frame, _stats);
             // Same seed, same flip: the mirror decision comes from the level seed, so evaluation sets stay fixed.
             bool mirrored = _s.MirrorChance > 0 && new System.Random(seed ^ 0x5bd1e995).NextDouble() < _s.MirrorChance;
             if (mirrored) level = level.Mirrored();
@@ -76,6 +83,7 @@ namespace RLPlatform.Controller
             _spawn.position = new Vector3(level.Spawn.x + 0.5f, level.Spawn.y + 0.7f); // body center just above the floor
             _exit.position = new Vector3(level.Exit.x + 0.5f, level.Exit.y);             // its 1x2 trigger stands on the floor
             Name = "gen:" + seed + (mirrored ? "m" : "");
+            Current = choice;
         }
     }
 }
