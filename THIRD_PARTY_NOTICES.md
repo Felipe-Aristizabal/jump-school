@@ -1,9 +1,11 @@
-# Third-Party Notices
+# Third-party notices
+
+Everything in this game that somebody else made. The credits page of the game names the same list, and a test checks that.
 
 ## Ultimate 2D Controller (Tarodev)
 
 Source: https://github.com/Matthew-J-Spencer/Ultimate-2D-Controller
-Used in: `Assets/_Project/Scripts/Model/PlayerMotor.cs`, `Assets/_Project/Scripts/Model/PlayerMotorStats.cs` (modified)
+Used in: `Assets/_JumpSchool/Scripts/Model/PlayerMotor.cs`, `Assets/_JumpSchool/Scripts/Model/PlayerMotorStats.cs` (modified)
 
 ```
 MIT License
@@ -27,29 +29,56 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
 ```
 
 ## Pixel Platformer (Kenney)
 
 Source: https://kenney.nl/assets/pixel-platformer
-Used in: `Assets/_Project/Art/Kenney/PixelPlatformer/` (tiles, characters, backgrounds)
-License: Creative Commons Zero (CC0). No attribution required; credited here anyway. See `License.txt` in that folder.
+Used in: `Assets/_JumpSchool/Art/Kenney/PixelPlatformer/` (tiles, characters, backgrounds). The pictures in `Assets/_JumpSchool/Art/Interface/` are put together from these tiles.
+License: Creative Commons Zero (CC0), see `License.txt` in that folder
 
-## Kenney audio: Digital Audio, Impact Sounds, Interface Sounds, Music Jingles (Kenney)
+## Digital Audio, Impact Sounds, Interface Sounds, Music Jingles (Kenney)
 
 Sources: https://kenney.nl/assets/digital-audio, https://kenney.nl/assets/impact-sounds, https://kenney.nl/assets/interface-sounds, https://kenney.nl/assets/music-jingles
-Used in: `Assets/_Project/Art/Kenney/Audio/` (a selection of each pack: jump, landing, footstep, death, respawn, UI and finish sounds)
-License: Creative Commons Zero (CC0). No attribution required; credited here anyway. See `License.txt` in each folder.
+Used in: `Assets/_JumpSchool/Audio/Effects/` (some sounds of each pack)
+License: Creative Commons Zero (CC0), see `License.txt` in each folder
 
-## Chiptune Adventures (Juhani Junkala / SubspaceAudio)
+## Chiptune Adventures (Juhani Junkala)
 
 Source: https://opengameart.org/content/4-chiptunes-adventure
-Used in: `Assets/_Project/Art/Music/ChiptuneAdventures/` (Stage 1, Stage 2, Boss Fight)
-License: Creative Commons Zero (CC0). See `INFO.txt` in that folder.
+Used in: `Assets/_JumpSchool/Audio/Music/ChiptuneAdventures/` (music of the levels)
+License: Creative Commons Zero (CC0), see `INFO.txt` in that folder
 
-## Flowerbed Fields [Loop] (Zane Little Music)
+## Flowerbed Fields (Zane Little Music)
 
 Source: https://opengameart.org/content/flowerbed-fields-loop
-Used in: `Assets/_Project/Art/Music/FlowerbedFields/` (menu music)
-License: Creative Commons Zero (CC0). See `License.txt` in that folder.
+Used in: `Assets/_JumpSchool/Audio/Music/FlowerbedFields/` (music of the menu)
+License: Creative Commons Zero (CC0), see `License.txt` in that folder
+
+## Jersey 15 (The Soft Type Project)
+
+Source: https://github.com/scfried/soft-type-jersey, https://fonts.google.com/specimen/Jersey+15
+Used in: `Assets/_JumpSchool/Art/Fonts/Jersey15/` (all texts)
+License: SIL Open Font License 1.1, see `OFL.txt` in that folder
+
+## PrimeTween (Kyrylo Kuzyk)
+
+Source: https://github.com/KyryloKuzyk/PrimeTween
+Used for: movement in the interface. It is installed as an npm package, its code is not part of this repository.
+License: free for games and for projects that install it as a package, see `license.md` in the package
+
+## Hierarchy Decorator (WooshiiDev)
+
+Source: https://github.com/WooshiiDev/HierarchyDecorator
+Used for: headings in the scene list of the Unity editor. It is not part of the built game.
+License: MIT
+
+## ML-Agents (Unity)
+
+Source: https://github.com/Unity-Technologies/ml-agents
+Used for: practice of the pupils, and running their networks in the game
+License: Apache License 2.0
+
+## Other Unity packages
+
+`Assets/Plugins/TextMesh Pro/` holds the shaders and settings of Unity's text package, under the Unity Companion License.
