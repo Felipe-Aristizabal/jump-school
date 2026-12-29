@@ -36,7 +36,7 @@ opponent:
   time_horizon: 64
   summary_freq: 2000
   checkpoint_interval: 20000
-  max_steps: 40000          # ends before the players do. The run ends when every network has finished
+  max_steps: 1000000        # never reached: it makes about 25,000 decisions until the players have finished
 
 engine:
   no_graphics: true

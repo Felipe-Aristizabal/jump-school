@@ -76,8 +76,13 @@ class Study:
         self._announce(run, "test")
         with open(folder / "test.log", "w", encoding="utf-8") as log:
             command = [sys.executable, "-m", "practice_study", "evaluate", run.name, "--slot", str(slot)]
-            code = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, creationflags=quiet()).returncode
-        if code and not STOP_FILE.exists():
+            tests = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, creationflags=quiet())
+            while (code := tests.poll()) is None:
+                if STOP_FILE.exists():  # they are short and start again from the beginning
+                    tests.kill()
+                    return
+                time.sleep(1)
+        if code:
             raise RuntimeError(f"the tests ended with code {code}, see {folder / 'test.log'}")
 
     def _announce(self, run: Run, stage: str) -> None:
@@ -110,7 +115,13 @@ def train(plan: Plan, run: Run, port: int, player: Path = PLAYER) -> int:
         "--results-dir", str(RUNS), "--base-port", str(port), "--resume" if resume else "--force",
     ]  # fmt: skip
     folder.mkdir(exist_ok=True)
-    environment = {**os.environ, "STUDY_STOP_FILE": str(STOP_FILE), "PYTHONUNBUFFERED": "1", "OMP_NUM_THREADS": "2"}
+    environment = {
+        **os.environ,
+        "STUDY_STOP_FILE": str(STOP_FILE),
+        "STUDY_TESTED_NETWORK": run.method.tested_behavior,
+        "PYTHONUNBUFFERED": "1",
+        "OMP_NUM_THREADS": "2",
+    }
     with open(folder / "train.log", "a", encoding="utf-8") as log:
         log.write(f"[study] {'continued' if resume else 'started'} {stamp()}\n")
         log.flush()
