@@ -24,6 +24,7 @@ def main() -> int:
     evaluate = commands.add_parser("evaluate", help="test one trained run")
     evaluate.add_argument("run")
     evaluate.add_argument("--slot", type=int, default=0)
+    commands.add_parser("reference", help="play the tests with the hand-written bot, for comparison")
     commands.add_parser("report", help="calculate the results and update the figures and the README")
     chosen = parser.parse_args()
     return COMMANDS[chosen.command](chosen)
@@ -75,6 +76,12 @@ def _evaluate(chosen) -> int:
     return 0
 
 
+def _reference(_) -> int:
+    from practice_study.reference import write
+
+    return write()
+
+
 def _report(_) -> int:
     from practice_study.report import write
 
@@ -88,5 +95,6 @@ COMMANDS = {
     "stop": _stop,
     "progress": _progress,
     "evaluate": _evaluate,
+    "reference": _reference,
     "report": _report,
 }

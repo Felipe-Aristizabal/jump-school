@@ -16,6 +16,7 @@ from practice_study.places import PLAYER, RUNS, STOP_FILE
 from practice_study.plan import Plan, Run
 
 PARALLEL_RUNS = 4  # more runs at the same time were not faster on a laptop with 16 cores
+FIRST_PORT = 6005
 STATUS = RUNS / "status.json"
 
 
@@ -64,7 +65,7 @@ class Study:
         folder = RUNS / run.name
         if not is_trained(run):
             self._announce(run, "practice")
-            code = train(self.plan, run, port=5005 + 20 * slot)
+            code = train(self.plan, run, port=FIRST_PORT + 20 * slot)
             if STOP_FILE.exists() and not reached_the_end(self.plan, run):
                 return
             if code or not reached_the_end(self.plan, run):

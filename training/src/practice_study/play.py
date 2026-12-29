@@ -22,6 +22,7 @@ FIRST_PORT = 7005
 
 def play(checkpoint: Path, session: dict, worker: int = 0, player: Path = PLAYER) -> list[list]:
     """The episodes of one test session. The network chooses its moves like in practice, with the same chances."""
+    torch.set_num_threads(1)  # the network is small, and several games run at the same time
     torch.manual_seed(session["Seed"])
     engine = EngineConfigurationChannel()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
@@ -62,5 +63,5 @@ def load_network(checkpoint: Path, spec) -> TorchPolicy:
     network = TorchPolicy(
         0, spec, NetworkSettings(**settings), SimpleActor, {"conditional_sigma": False, "tanh_squash": False}
     )
-    network.actor.load_state_dict(torch.load(checkpoint, map_location="cpu")["Policy"], strict=True)
+    network.actor.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True)["Policy"], strict=True)
     return network
