@@ -25,6 +25,9 @@ namespace JumpSchool.View.Interface
         {
             bool counting = _episode.CountingDown;
             _sinceStart = counting ? 0 : _sinceStart + Time.deltaTime;
+            _number.gameObject.SetActive(counting || _sinceStart < GoTime);
+            _keys.SetActive(counting || _sinceStart < KeysTime);
+
             int number = counting ? Mathf.CeilToInt(_episode.CountdownLeft) : 0;
             if (number != _shown)
             {
@@ -35,8 +38,6 @@ namespace JumpSchool.View.Interface
                 Tween.Scale(_number.transform, 1.6f, 1f, 0.25f, Ease.OutQuad);
                 Sfx.Play(SoundBank.Pick(number > 0 ? SoundBank.Shared?.UiMove : SoundBank.Shared?.UiConfirm), 0.9f, 0);
             }
-            _number.gameObject.SetActive(counting || _sinceStart < GoTime);
-            _keys.SetActive(counting || _sinceStart < KeysTime);
         }
     }
 }

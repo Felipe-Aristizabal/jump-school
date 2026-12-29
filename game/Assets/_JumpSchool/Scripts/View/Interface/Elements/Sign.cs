@@ -94,6 +94,7 @@ namespace JumpSchool.View.Interface
         {
             if (!isActiveAndEnabled) return;
             Tween.StopAll(_board);
+            if (Mathf.Abs(_board.anchoredPosition.y - height) < 0.01f) return; // it is there already
             Tween.UIAnchoredPositionY(_board, height, time, ease, useUnscaledTime: true);
         }
 
