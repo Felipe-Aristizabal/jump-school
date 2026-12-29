@@ -18,13 +18,7 @@ namespace JumpSchool.Editor
             // Gzip + decompression fallback: loads from any static host (itch.io, a local server) without Content-Encoding headers.
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
-
-            // PerfProbe reads FrameTimingManager. The setting is cross-platform and persists in ProjectSettings.asset,
-            // so it is on only for this build and put back afterwards (desktop and training builds never see it).
-            bool frameTimingBefore = PlayerSettings.enableFrameTimingStats;
-            PlayerSettings.enableFrameTimingStats = true;
-            try { Build(BuildTarget.WebGL); }
-            finally { PlayerSettings.enableFrameTimingStats = frameTimingBefore; }
+            Build(BuildTarget.WebGL);
         }
 
         private static void Build(BuildTarget target)
