@@ -1,46 +1,46 @@
 using System.Collections.Generic;
 using System.Linq;
-using RLPlatform.Model;
 using Unity.InferenceEngine;
 using UnityEngine;
 
-namespace RLPlatform.Controller.Policies
+namespace JumpSchool.Controller.Networks
 {
-    /// <summary>A policy catalog that can also hand out the model asset behind an id.</summary>
-    public interface IPolicySource : IPolicyCatalog
+    /// <summary>Hands out trained networks by name.</summary>
+    public interface INetworkLibrary
     {
-        /// <returns>The model, or null for an empty or unknown id.</returns>
-        ModelAsset Find(string id);
+        IReadOnlyList<string> Names { get; }
+
+        /// <returns>The network, or null when no name is given or there is no network with this name.</returns>
+        ModelAsset Find(string name);
     }
 
-    /// <summary>
-    /// Every ONNX under a Resources/Policies folder, keyed by asset name (`PlayerPolicy_Gen_v1`).
-    /// Adding a policy = dropping a versioned .onnx there; no code or scene changes.
-    /// </summary>
-    public sealed class ResourcesPolicyCatalog : IPolicySource
+    /// <summary>Every .onnx file in a Resources/Networks folder. The name of the file is the name of the network, so a new one needs no code.</summary>
+    public sealed class NetworkLibrary : INetworkLibrary
     {
-        public const string Folder = "Policies";
-        private readonly Dictionary<string, ModelAsset> _models;
+        private const string Folder = "Networks";
+        private static NetworkLibrary _shared;
+        private readonly Dictionary<string, ModelAsset> _networks;
 
-        public ResourcesPolicyCatalog() =>
-            _models = Resources.LoadAll<ModelAsset>(Folder).ToDictionary(m => m.name); // ponytail: loads all up front, ~100 KB each; lazy-load if the catalog grows large
+        public static NetworkLibrary Shared => _shared ??= new NetworkLibrary();
 
-        public IReadOnlyList<string> Ids => _models.Keys.OrderBy(k => k).ToList();
+        // Statics survive in the editor when the game stops, but the loaded files do not.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Forget() => _shared = null;
 
-        public ModelAsset Find(string id)
+        public IReadOnlyList<string> Names { get; }
+
+        private NetworkLibrary()
         {
-            if (string.IsNullOrEmpty(id)) return null;
-            if (_models.TryGetValue(id, out var model)) return model;
-            Debug.LogWarning($"[policy] '{id}' is not in Resources/{Folder}");
-            return null;
+            _networks = Resources.LoadAll<ModelAsset>(Folder).ToDictionary(network => network.name);
+            Names = _networks.Keys.OrderBy(name => name).ToList();
         }
 
-        private static ResourcesPolicyCatalog _shared;
-
-        /// <summary>The one catalog the game uses, created on first use and registered for the menus.</summary>
-        public static ResourcesPolicyCatalog Shared => _shared ??= new ResourcesPolicyCatalog();
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void Register() => PolicyCatalogs.Current = Shared;
+        public ModelAsset Find(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            if (_networks.TryGetValue(name, out var network)) return network;
+            Debug.LogError($"[network] There is no file '{name}.onnx' in Resources/{Folder}.");
+            return null;
+        }
     }
 }

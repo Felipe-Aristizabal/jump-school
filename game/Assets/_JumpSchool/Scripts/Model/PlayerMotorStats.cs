@@ -1,9 +1,9 @@
 // Based on Ultimate 2D Controller by Tarodev (MIT), see THIRD_PARTY_NOTICES.md.
 using UnityEngine;
 
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
-    [CreateAssetMenu(menuName = "RLPlatform/Player Motor Stats", fileName = "PlayerMotorStats")]
+    [CreateAssetMenu(menuName = "JumpSchool/Player Motor Stats", fileName = "PlayerMotorStats")]
     public class PlayerMotorStats : ScriptableObject
     {
         [Header("LAYERS")] [Tooltip("Layers the motor stands on and bumps its head against")]

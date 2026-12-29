@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
     /// <summary>
     /// Runs a <see cref="LevelEditor"/> inside the level's episode: builds its grid from the tilemaps, applies due edits on the

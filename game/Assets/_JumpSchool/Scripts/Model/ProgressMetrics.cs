@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
     /// <summary>How far a player still is from the exit: the progress term of the reward is the drop in this distance.</summary>
     public enum ProgressMetric { Straight, Path }

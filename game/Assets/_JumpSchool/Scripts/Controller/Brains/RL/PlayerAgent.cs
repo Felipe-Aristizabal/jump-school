@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using RLPlatform.Model;
+using JumpSchool.Model;
 using Unity.InferenceEngine;
 using Unity.MLAgents;
 using Unity.MLAgents.Actuators;
@@ -8,7 +8,7 @@ using Unity.MLAgents.Sensors;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace RLPlatform.Controller.Brains
+namespace JumpSchool.Controller.Brains
 {
     /// <summary>
     /// ML-Agents player brain. The network (MLP now, FlyBrain later) lives in the trainer config, not here.
@@ -42,14 +42,12 @@ namespace RLPlatform.Controller.Brains
 
         /// <summary>Configures the ML-Agents components in dependency order: sensors and parameters must exist before the Agent initializes.</summary>
         /// <param name="policy">Trained model to run without a trainer; null = the keyboard heuristic. A connected trainer overrides it.</param>
-        /// <param name="inferenceOnly">Run <paramref name="policy"/> in Unity even with a trainer connected (frozen teams): the agent never registers with the trainer. Needs a policy.</param>
-        public static void AddTo(GameObject player, EpisodeManager episode, EpisodeManager.Player record, ModelAsset policy, bool inferenceOnly = false)
+        public static void AddTo(GameObject player, EpisodeManager episode, EpisodeManager.Player record, ModelAsset policy)
         {
             var bp = player.AddComponent<BehaviorParameters>();
             bp.BehaviorName = BehaviorFor(record.Team);
             bp.Model = policy; // BehaviorType.Default: the trainer if connected, else this model, else the heuristic
             // DeterministicInference stays false on purpose: the trainer sampled too, and deterministic twins would make regret ~0 by construction (B1b D0).
-            if (inferenceOnly) bp.BehaviorType = BehaviorType.InferenceOnly;
             bp.BrainParameters.VectorObservationSize = VectorObservationSize;
             bp.BrainParameters.ActionSpec = Actions;
 

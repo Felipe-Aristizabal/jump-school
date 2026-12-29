@@ -1,4 +1,4 @@
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
     /// <summary>A fixed set of levels: one after the other for tests, or in random order for practice.</summary>
     public class LevelSet : ILevelPicker

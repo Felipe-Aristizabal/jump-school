@@ -1,6 +1,6 @@
 {
-    "name": "RLPlatform.Model",
-    "rootNamespace": "RLPlatform.Model",
+    "name": "JumpSchool.Model",
+    "rootNamespace": "JumpSchool.Model",
     "references": [],
     "autoReferenced": true
 }

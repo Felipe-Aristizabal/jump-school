@@ -4,7 +4,7 @@
 using System;
 using UnityEngine;
 
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
     /// <summary>Per-step intent from whoever drives the body (human input now, IAgentBrain later).</summary>
     public struct FrameInput

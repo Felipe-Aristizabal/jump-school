@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
     public enum EditKind { None, PlaceBlock, RemoveBlock, PlaceSpikes, RemoveSpikes }
 

@@ -1,36 +1,35 @@
+using System.Collections.Generic;
 using System.Linq;
 
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
-    /// <summary>How the human did against the other players in this episode (the Race results screen).</summary>
-    public readonly struct RaceResult
+    /// <summary>One line of the result: who, which place, and what happened.</summary>
+    public readonly struct RacePlace
     {
-        public readonly bool Finished;
-        public readonly float Time;   // finish time, or time when the run ended
-        public readonly int Deaths;
-        public readonly int Place;    // 1 = first to the flag; players who never finished rank behind every finisher
-        public readonly int Racers;   // everyone in the episode, the human included
-        public readonly int AgentsHome; // other players at the flag so far
+        public readonly EpisodeManager.Player Player;
+        public readonly PlayerOutcome Outcome;
+        public readonly float Time;
+        /// <summary>1 is the fastest. 0 is somebody who has not reached the flag.</summary>
+        public readonly int Place;
 
-        public RaceResult(bool finished, float time, int deaths, int place, int racers, int agentsHome)
+        public RacePlace(EpisodeManager.Player player, int place)
         {
-            Finished = finished;
-            Time = time;
-            Deaths = deaths;
+            Player = player;
+            Outcome = player.Outcome;
+            Time = player.ResolveTime;
             Place = place;
-            Racers = racers;
-            AgentsHome = agentsHome;
         }
+    }
 
-        /// <summary>Ranks <paramref name="human"/> by finish time against the players who reached the flag before it.</summary>
-        public static RaceResult For(EpisodeManager.Player human, System.Collections.Generic.IReadOnlyList<EpisodeManager.Player> players)
+    /// <summary>The order of a race: first everybody who reached the flag, by time, then the others, by how close they came to it.</summary>
+    public static class RaceResult
+    {
+        public static IReadOnlyList<RacePlace> Of(IEnumerable<EpisodeManager.Player> players)
         {
-            bool finished = human.Outcome == PlayerOutcome.Finished;
-            var others = players.Where(p => p != human).ToList();
-            int home = others.Count(p => p.Outcome == PlayerOutcome.Finished);
-            int ahead = others.Count(p => p.Outcome == PlayerOutcome.Finished && (!finished || p.ResolveTime < human.ResolveTime));
-            int place = finished ? ahead + 1 : players.Count; // not finishing = last
-            return new RaceResult(finished, human.ResolveTime, human.Deaths, place, players.Count, home);
+            var all = players.ToList();
+            var home = all.Where(p => p.Outcome == PlayerOutcome.Finished).OrderBy(p => p.ResolveTime).Select((p, i) => new RacePlace(p, i + 1));
+            var away = all.Where(p => p.Outcome != PlayerOutcome.Finished).OrderBy(p => p.Distance).Select(p => new RacePlace(p, 0));
+            return home.Concat(away).ToList();
         }
     }
 }

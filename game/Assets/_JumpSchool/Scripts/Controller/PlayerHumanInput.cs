@@ -1,8 +1,8 @@
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace RLPlatform.Controller
+namespace JumpSchool.Controller
 {
     // Keyboard/gamepad driver (project-wide actions), attached by HumanBrain.
     [RequireComponent(typeof(PlayerMotor))]

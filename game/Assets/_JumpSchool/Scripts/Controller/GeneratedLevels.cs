@@ -1,8 +1,8 @@
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-namespace RLPlatform.Controller
+namespace JumpSchool.Controller
 {
     /// <summary>
     /// SessionSettings.Levels == Generated: paints a new solvable level into the scene's Ground/Hazards tilemaps before

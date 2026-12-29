@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 
-namespace RLPlatform.Controller.Brains
+namespace JumpSchool.Controller.Brains
 {
     /// <summary>One `[mastermind]` log line: what a Mastermind of any kind did to one episode. Additive to `[episode]`; field names are read by Training/scripts.</summary>
     [Serializable]
@@ -11,7 +11,7 @@ namespace RLPlatform.Controller.Brains
     {
         public int Episode;
         public string Level;
-        public string Kind;           // MastermindMode name: "RL" or "Scripted"
+        public string Kind;           // the MastermindMode
         public int Scheduled, Applied, Cancelled; // edit requests accepted, painted, and dropped at their due time
         public float Regret, BestAntagonist, MeanProtagonist; // Regret.Of and its two terms (0 when a team is empty)
         public float ProReward, AntaReward;       // team mean returns

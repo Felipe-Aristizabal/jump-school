@@ -3,7 +3,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
     /// <summary>Which way a spike tile points. Up = on the floor (the art's default), Down = hanging from a ceiling, Left/Right = on a wall.</summary>
     public enum HazardFacing : byte { Up, Down, Left, Right }

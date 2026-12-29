@@ -1,63 +1,56 @@
 using System;
-using System.Linq;
 using UnityEngine;
 
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
-    /// <summary>Display/audio preferences (the Settings screen). Persisted in PlayerPrefs, applied at startup.</summary>
+    /// <summary>What the player sets once for the whole game: sound and window. Kept in PlayerPrefs. The language is kept by the localisation package.</summary>
     [Serializable]
     public class AppSettings
     {
-        public bool Fullscreen = true;
-        public string Resolution = ""; // "WxH", empty = current
-        public bool VSync = true;
-        public bool ShowFps;      // frame-rate readout in the level HUD
-        public float MasterVolume = 1f;
+        public const int LoudestVolume = 10;
 
-        private const string PrefsKey = "RLPlatform.App";
+        public int Music = 6;
+        public int Effects = 8;
+        public bool Fullscreen = true;
+
+        private const string PrefsKey = "JumpSchool.App";
         private static AppSettings _current;
 
         public static AppSettings Current => _current ??= Load();
 
-        public static string[] ResolutionChoices =>
-            Screen.resolutions.Select(r => $"{r.width}x{r.height}").Distinct().Reverse().ToArray();
+        /// <summary>Views that follow a setting while it changes, such as the music.</summary>
+        public static event Action Changed;
+
+        /// <summary>In a browser the page owns the window, and a game cannot close itself.</summary>
+        public static bool IsWeb => Application.platform == RuntimePlatform.WebGLPlayer;
 
         private static AppSettings Load()
         {
-            var json = PlayerPrefs.GetString(PrefsKey, "");
-            var settings = string.IsNullOrEmpty(json) ? new AppSettings() : JsonUtility.FromJson<AppSettings>(json);
-            if (string.IsNullOrEmpty(settings.Resolution))
-                settings.Resolution = $"{Screen.currentResolution.width}x{Screen.currentResolution.height}";
+            var settings = new AppSettings();
+            string json = PlayerPrefs.GetString(PrefsKey, "");
+            if (json != "") JsonUtility.FromJsonOverwrite(json, settings);
             return settings;
         }
 
-        public void Save() => PlayerPrefs.SetString(PrefsKey, JsonUtility.ToJson(this));
-
-        /// <summary>The browser build: no window to resize, no quit, and the page owns VSync (the Settings screen hides those).</summary>
-        public static bool IsWeb => Application.platform == RuntimePlatform.WebGLPlayer;
-
+        /// <summary>Uses and saves the settings after a change.</summary>
         public void Apply()
         {
-            if (!IsWeb) // in a browser the page's own fullscreen button owns the screen; a request without a user gesture only desyncs the toggle
-            {
-                var mode = Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
-                var size = Resolution.Split('x');
-                if (size.Length == 2 && int.TryParse(size[0], out var w) && int.TryParse(size[1], out var h))
-                    Screen.SetResolution(w, h, mode);
-                else
-                    Screen.fullScreenMode = mode;
-            }
-#if !UNITY_EDITOR // in the Editor this would write into the project's QualitySettings
-            if (!IsWeb) QualitySettings.vSyncCount = VSync ? 1 : 0;
-#endif
-            AudioListener.volume = MasterVolume;
+            PlayerPrefs.SetString(PrefsKey, JsonUtility.ToJson(this));
+            ApplyWindow();
+            Changed?.Invoke();
+        }
+
+        private void ApplyWindow()
+        {
+            if (IsWeb || Application.isEditor || Fullscreen == Screen.fullScreen) return;
+            if (Fullscreen) Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
+            else Screen.SetResolution(Display.main.systemWidth * 2 / 3, Display.main.systemHeight * 2 / 3, FullScreenMode.Windowed);
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void ApplyOnStartup()
+        private static void ApplyAtStart()
         {
-            if (Application.isBatchMode) return; // training builds: no VSync cap, no window
-            Current.Apply();
+            if (!Application.isBatchMode) Current.ApplyWindow();
         }
     }
 }

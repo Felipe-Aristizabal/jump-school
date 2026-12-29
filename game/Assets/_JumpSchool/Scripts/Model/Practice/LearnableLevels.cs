@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
     /// <summary>
     /// Mixes new levels with levels worth repeating. A level is worth repeating when the players win it only sometimes:

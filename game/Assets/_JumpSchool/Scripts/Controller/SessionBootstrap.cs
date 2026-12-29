@@ -1,8 +1,8 @@
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace RLPlatform.Controller
+namespace JumpSchool.Controller
 {
     // Builds start at MainMenu (build index 0). A `-session file.json` run (training, benchmarks) skips it and loads its level.
     internal static class SessionBootstrap

@@ -2,51 +2,40 @@ using System;
 using System.IO;
 using UnityEngine;
 
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
-    public enum BrainType { Human, ScriptedFSM, RL } // RL: ML-Agents policy; the network (MLP, FlyBrain) is chosen in the trainer config
-    public enum MastermindMode
-    {
-        Off,
-        Scripted, // the scripted director (B4): rule-based edits, no ML. Training/session files only: Lab refuses it, presets reset it
-        RL, // the regret-trained level editor (M5); FlyBrain variants come later via the trainer config
-    }
-    /// <summary>Where the scripted director aims its spikes (ScriptedDirector.cs). AheadOfProtagonist is a diagnostic (a timing exploit), not a difficulty lever.</summary>
-    public enum DirectorPlacement { Random, AheadOfLeader, AheadOfProtagonist }
+    /// <summary>Who drives a player: a person, the hand-written bot, or a trained network.</summary>
+    public enum BrainType { Human, Bot, RL }
+    /// <summary>The level changer: absent, or a trained network.</summary>
+    public enum MastermindMode { Off, RL }
     public enum LevelSource { Scene, Generated }
-    public enum VersusDifficulty { Easy, Normal, Hard }
 
     /// <summary>
-    /// One play/training session: edited by the Play Setup screen, read by the level on load.
-    /// Persisted as JSON in PlayerPrefs, or read from `-session <file.json>` on the command line (training builds; missing fields keep defaults).
-    /// PPO hyperparameters are not here: they live in Training/config.
+    /// Everything that decides how a level is played: who plays, on which levels, with which rules and rewards. The menu fills it through
+    /// <see cref="GameModes"/> and keeps it in PlayerPrefs. The study passes its own values in a file: `-session file.json`; fields that the
+    /// file does not name keep the values below. In a browser the same JSON can be part of the link: `?session=`.
     /// </summary>
     [Serializable]
     public class SessionSettings
     {
-        /// <summary>Bump when a saved session can no longer be trusted (renamed or re-meant fields). Saved settings with another version keep only the player's level choices.</summary>
-        public const int CurrentVersion = 1;
-        public const string DefaultPolicy = "PlayerPolicy_TwoWay_v1";
-        public const string DefaultAntagonistPolicy = DefaultPolicy; // Versus ghosts go both ways; AntagonistPolicy_v1 (mastermind_asym_s1) is right-only
-        public const string DefaultMastermindPolicy = "MastermindPolicy_v1";
+        public const string MastermindNetwork = "level_changer";
 
-        public int SchemaVersion = CurrentVersion; // PlayerPrefs only: -session files and ?session= links are partial overrides and carry none
-
-        // Match
-        public GameMode Mode = GameMode.Lab; // which preset the menu applied (GameModes); Lab = hand-tuned
-        public string Level = "Level_00";
+        // Players
+        public GameMode Mode = GameMode.Study;
+        public string Level = "Level_00";       // a scene; new levels borrow its frame, art and camera
         public int PlayerCount = 1;
         public BrainType PlayerBrain = BrainType.Human;
-        public string Policy = DefaultPolicy; // RL brain without a trainer: a policy catalog id; "" = keyboard heuristic (Lab only; elsewhere a missing id falls back, see PolicyFallback)
-        public bool HumanPlayer;                      // one extra keyboard player alongside the PlayerCount others (Race)
-        public bool HumanRespawns;                    // the human goes back to the spawn on death instead of resolving (counts deaths)
-        public float StartCountdown;                  // seconds every player waits, input locked, before each episode (0 = none, training)
+        public string[] Pupils = {};             // one network name per player (see Pupils.cs); without a name a trainer has to be connected
+        public bool HumanPlayer;                 // one more player for the keyboard
+        public bool HumanRespawns;               // after a fall this player starts again instead of being out
+        public float StartCountdown;             // seconds in which nobody can move, before each episode
         public MastermindMode Mastermind = MastermindMode.Off;
+        public Challenge Challenge = Challenge.Medium;
 
-        // Levels (paper plan phase 5). Generated levels reuse the chosen scene's frame, art and camera.
+        // Levels
         public LevelSource Levels = LevelSource.Scene;
-        public float Difficulty = 0.5f; // generator: 0 easy .. 1 hard
-        public int LevelSeedBase;       // training uses [0, 1e6); held-out evaluation sets start at 1,000,000
+        public float Difficulty = 0.5f; // 0 is easy, 1 is hard
+        public int LevelSeedBase;       // the study practises below 1,000,000 and tests above it
         public int LevelCount;          // 0 = a new random level in every episode; N = only the levels LevelSeedBase .. +N-1
         public bool ShuffleLevels;      // with LevelCount: random order (practice) instead of one after the other (tests)
         public float ReplayChance;      // chance to repeat a level that the players win only sometimes (LearnableLevels)
@@ -54,33 +43,26 @@ namespace RLPlatform.Model
         public float MirrorChance;      // generated levels: chance to flip left-right (exit on the left), so agents learn both directions
 
         // Simulation
-        public float TimeScale = 1f;      // menu/scripted sessions; under the ML-Agents trainer its --time-scale wins
+        public float TimeScale = 1f;      // a connected trainer sets its own speed
         public int EpisodeTimeLimit = 60; // seconds, 0 = none
         public int MaxEpisodes;           // 0 = endless
         public int Seed;                  // 0 = random every run
-        public int ProbeSeconds;          // web-performance probe (View/Diagnostics/PerfProbe): 0 = off; N = measure N seconds after a warm-up. Set by benchmark links/files only, no menu control, presets leave it 0
+        public int ProbeSeconds;          // measure the frame rate for so many seconds (View/Diagnostics/PerfProbe); 0 = off
 
-        public bool FrozenPlayers;        // RL players run their catalog policy (Policy / AntagonistPolicy) inside Unity even with a trainer connected, so only the Mastermind talks to Python. Training session files only: no menu control, presets reset it, a missing policy is fatal. Additive: no SchemaVersion bump
-
-        // Player rewards (master plan §3.3), applied by EpisodeManager from roadmap phase 2
+        // Rewards of the players
         public float ExitReward = 1f;
         public float DeathPenalty = -1f;
         public float ProgressWeight = 0.01f; // per unit of distance-to-exit gained
         public float TimePenalty = 0.001f;   // per second alive
-        public ProgressMetric Progress = ProgressMetric.Path; // Path: along the checker's moves (M4); Straight: line to the exit (runs before M4)
+        public ProgressMetric Progress = ProgressMetric.Path; // Path = along the way that can really be walked and jumped
 
-        // Mastermind (M5): edits the level during the episode; reward = best antagonist return − mean protagonist return (regret, PAIRED-style), minus 0.01 per rejected request.
-        // With it on, the PlayerCount agents split in half: Protagonist and Antagonist behaviors. The human (Versus) is a protagonist.
+        // The level changer. Its reward: how much better the rival team (the second half of the players) does than the first half.
         public float MastermindInterval = 2f;   // seconds between decisions
         public int MaxGadgets = 5;              // edits per episode
         public float MastermindTelegraph = 1f;  // seconds an edit is shown before the tiles change
         public int MastermindMinDistance = 3;   // no edit within this many tiles of any live player
-        public string AntagonistPolicy = DefaultAntagonistPolicy; // catalog ids for running without a trainer (Versus)
-        public string MastermindPolicy = DefaultMastermindPolicy;
-        public VersusDifficulty VersusDifficulty = VersusDifficulty.Normal; // Versus: edit budget and warning time (VersusMode)
-        public DirectorPlacement DirectorPlacement = DirectorPlacement.AheadOfLeader; // Mastermind = Scripted only. Session files only: no menu control, presets reset it. Additive: no SchemaVersion bump
 
-        private const string PrefsKey = "RLPlatform.Session";
+        private const string PrefsKey = "JumpSchool.Session";
         private static SessionSettings _current;
 
         public static SessionSettings Current => _current ??= Load();
@@ -123,10 +105,8 @@ namespace RLPlatform.Model
             }
             if (HasUrlSession(url)) return new SessionSettings(); // malformed link: warned, defaults, the menu
 
-            var json = PlayerPrefs.GetString(PrefsKey, "");
-            if (string.IsNullOrEmpty(json)) return settings;
-            settings = FromSaved(json, out bool rewrite);
-            if (rewrite) settings.Save(); // so the warning shows once, not on every launch
+            string json = PlayerPrefs.GetString(PrefsKey, "");
+            if (json != "") TryOverwrite(json, settings);
             return settings;
         }
 
@@ -144,11 +124,7 @@ namespace RLPlatform.Model
 
         private static bool HasUrlSession(string url) => UrlSessionValueStart(url) >= 0;
 
-        /// <summary>
-        /// A `?session=` link as the player means it: the link's fields, then the mode they name applies its preset (a link with just
-        /// <c>{"Mode":1}</c> is a Race), then the link's fields again so what it names explicitly wins. Lab's preset is a no-op.
-        /// Only links get presets: `-session` files are raw by design (training). False when there is no (valid) session.
-        /// </summary>
+        /// <summary>A link with only {"Mode":1} is a full race: the rules of the mode come first, then the values that the link names itself.</summary>
         public static bool ApplyUrl(string url, SessionSettings into)
         {
             if (!FromUrl(url, into)) return false;
@@ -158,27 +134,9 @@ namespace RLPlatform.Model
                 into.ResetToDefaults();
                 return false;
             }
-            GameModes.Get(into.Mode).Configure(into);
+            GameModes.Apply(into.Mode, into);
             FromUrl(url, into);
             return true;
-        }
-
-        /// <summary>
-        /// Settings from a PlayerPrefs JSON. Malformed JSON gives defaults; a <see cref="SchemaVersion"/> other than
-        /// <see cref="CurrentVersion"/> (including none) gives defaults plus only the player's level choices
-        /// (<see cref="KeepChoicesOf"/>). <paramref name="rewrite"/> says the caller should save the result. Never throws.
-        /// </summary>
-        public static SessionSettings FromSaved(string json, out bool rewrite)
-        {
-            var saved = new SessionSettings { SchemaVersion = 0 }; // a JSON without the field stays 0
-            rewrite = false;
-            if (!TryOverwrite(json, saved)) { rewrite = true; return new SessionSettings(); }
-            if (saved.SchemaVersion == CurrentVersion) return saved;
-            Debug.LogWarning($"[session] saved settings are version {saved.SchemaVersion}, expected {CurrentVersion}: keeping only the level and difficulty choices");
-            rewrite = true;
-            var fresh = new SessionSettings();
-            fresh.KeepChoicesOf(saved);
-            return fresh;
         }
 
         /// <summary>
@@ -240,13 +198,12 @@ namespace RLPlatform.Model
             }
         }
 
-        /// <summary>The fields that are the player's own picks rather than a mode's rules or Lab tuning: the level (and where it comes from), the Random-levels difficulty slider and the Versus difficulty.</summary>
-        public void KeepChoicesOf(SessionSettings other)
+        /// <summary>Back to the defaults, but with the level and the challenge that the player picked.</summary>
+        public void ResetExceptPicks()
         {
-            Level = other.Level;
-            Levels = other.Levels;
-            Difficulty = other.Difficulty;
-            VersusDifficulty = other.VersusDifficulty;
+            var (level, levels, challenge) = (Level, Levels, Challenge);
+            ResetToDefaults();
+            (Level, Levels, Challenge) = (level, levels, challenge);
         }
 
         /// <summary>Saves to PlayerPrefs, except for a `-session` or `?session=` run, which never overwrites the player's saved menu settings.</summary>
@@ -256,7 +213,6 @@ namespace RLPlatform.Model
             PlayerPrefs.SetString(PrefsKey, JsonUtility.ToJson(this));
         }
 
-        // In place, so UI bound to this instance picks the defaults up.
         public void ResetToDefaults() => JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new SessionSettings()), this);
     }
 }

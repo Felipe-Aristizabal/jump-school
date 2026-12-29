@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
     /// <summary>
     /// Seeded procedural levels inside a fixed frame (the scene's tile bounds, so the camera and background still fit):

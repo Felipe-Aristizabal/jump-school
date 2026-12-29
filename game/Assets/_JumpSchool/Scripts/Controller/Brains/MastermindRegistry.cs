@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using RLPlatform.Controller.Policies;
-using RLPlatform.Model;
+using JumpSchool.Controller.Networks;
+using JumpSchool.Model;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-namespace RLPlatform.Controller.Brains
+namespace JumpSchool.Controller.Brains
 {
     /// <summary>What a Mastermind gets when it is installed in a level.</summary>
     public readonly struct MastermindContext
@@ -56,19 +56,18 @@ namespace RLPlatform.Controller.Brains
             return host;
         }
 
-        public static MastermindRegistry CreateDefault(IPolicySource policies) => new MastermindRegistry()
-            .Register(MastermindMode.RL, new RLMastermindBrain(policies))
-            .Register(MastermindMode.Scripted, new ScriptedDirectorBrain());
+        public static MastermindRegistry CreateDefault(INetworkLibrary networks) => new MastermindRegistry()
+            .Register(MastermindMode.RL, new RLMastermindBrain(networks));
     }
 
-    /// <summary>The ML-Agents Mastermind (behavior "Mastermind") running SessionSettings.MastermindPolicy. A missing policy has no fallback: it never edits.</summary>
+    /// <summary>The trained level changer. In the game it plays with its own network; in training (players without pupils) the trainer decides.</summary>
     public sealed class RLMastermindBrain : IMastermindBrain
     {
-        private readonly IPolicySource _policies;
+        private readonly INetworkLibrary _networks;
 
-        public RLMastermindBrain(IPolicySource policies) => _policies = policies;
+        public RLMastermindBrain(INetworkLibrary networks) => _networks = networks;
 
         public void Attach(LevelEditHost host, in MastermindContext context) =>
-            MastermindAgent.AddTo(host.gameObject, context.Episode, host, _policies.Find(context.Session.MastermindPolicy));
+            MastermindAgent.AddTo(host.gameObject, context.Episode, host, _networks.Find(context.Session.Pupils.Length > 0 ? SessionSettings.MastermindNetwork : null));
     }
 }

@@ -1,7 +1,6 @@
-using System.Collections.Generic;
 using System.Diagnostics;
-using RLPlatform.Controller.Policies;
-using RLPlatform.Model;
+using JumpSchool.Controller.Networks;
+using JumpSchool.Model;
 using Unity.MLAgents;
 using Unity.MLAgents.Policies;
 using Unity.MLAgents.Sensors;
@@ -9,15 +8,13 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Debug = UnityEngine.Debug;
 
-namespace RLPlatform.Controller.Brains
+namespace JumpSchool.Controller.Brains
 {
     /// <summary>
-    /// Pays the first-use cost of each player policy (ONNX load, CPU worker, first inference) while the web loader is still up,
-    /// instead of as a hitch when a level first starts (measured 2026-10-30: ~125 ms for the first policy, which includes the
-    /// Academy's own setup, and 3 ms for each later one). ML-Agents caches one ModelRunner per (model, device) in the
-    /// Academy for the whole session, so a throwaway agent deciding once here is all later levels need.
+    /// In a browser the first decision of a network takes long enough to be seen as a pause (125 ms for the first, 3 ms for each other one).
+    /// Each pupil decides once here, while the page is still loading. ML-Agents keeps the prepared networks for the whole session.
     /// </summary>
-    internal static class PolicyWarmup
+    internal static class NetworkWarmup
     {
         private static bool _done;
 
@@ -27,19 +24,17 @@ namespace RLPlatform.Controller.Brains
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void WarmFromMenu()
         {
-            // ponytail: web only, where the freeze was seen; desktop builds are training/bench runs (-session) and skip the menu anyway
+            // Only in a browser, where the pause was easy to see.
             if (_done || Application.platform != RuntimePlatform.WebGLPlayer) return;
-            var s = SessionSettings.Current; // reading it first is what sets CommandLinePath
+            _ = SessionSettings.Current; // sets CommandLinePath
             if (SessionSettings.CommandLinePath != null || SceneManager.GetActiveScene().buildIndex != 0) return;
             _done = true;
-            // ponytail: player-shaped policies only; the Mastermind's ActionSpec depends on the level grid, so Versus still pays its own load once
-            var ids = new HashSet<string>(GameModes.LevelPolicies.Values) { s.Policy, SessionSettings.DefaultPolicy, SessionSettings.DefaultAntagonistPolicy };
-            foreach (var id in ids) Warm(id);
+            foreach (string pupil in Pupils.All) Warm(pupil);
         }
 
         private static void Warm(string id)
         {
-            var model = ResourcesPolicyCatalog.Shared.Find(id);
+            var model = NetworkLibrary.Shared.Find(id);
             if (model == null) return;
             var clock = Stopwatch.StartNew();
             var go = new GameObject($"Warmup_{id}");

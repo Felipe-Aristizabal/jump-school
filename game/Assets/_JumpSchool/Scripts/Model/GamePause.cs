@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
     /// <summary>
     /// Pause state for a level: input toggles it (Controller), menus show it (View). Freezes the simulation via Time.timeScale

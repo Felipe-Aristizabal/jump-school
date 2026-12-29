@@ -1,14 +1,14 @@
 using System.Collections.Generic;
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 
-namespace RLPlatform.Controller.Brains
+namespace JumpSchool.Controller.Brains
 {
     // ponytail: reflex runner, not a planner. Heads for the exit and jumps at walls, gaps and hazards just ahead.
     // Baseline/debug brain (master plan §4); levels with detours need the reachability checker (paper plan phase 5).
     [RequireComponent(typeof(PlayerMotor))]
     [DefaultExecutionOrder(-10)] // decide before PlayerMotor.FixedUpdate consumes the input: same step, deterministic order
-    public class ScriptedBrain : MonoBehaviour
+    public class PlayerBot : MonoBehaviour
     {
         // Hazards are jumped at the last moment: a full jump covers ~5 tiles, so an early takeoff lands on the far spikes.
         private const float LookAhead = 0.6f, HazardLookAhead = 0.15f, GapDepth = 3f;

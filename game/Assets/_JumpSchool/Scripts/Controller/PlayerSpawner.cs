@@ -1,11 +1,11 @@
-using RLPlatform.Controller.Brains;
-using RLPlatform.Controller.Policies;
-using RLPlatform.Model;
+using JumpSchool.Controller.Brains;
+using JumpSchool.Controller.Networks;
+using JumpSchool.Model;
 using Unity.MLAgents;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace RLPlatform.Controller
+namespace JumpSchool.Controller
 {
     /// <summary>Starts a session from SessionSettings: seeds, spawns the players with their brain, and hands them to the EpisodeManager.</summary>
     public class PlayerSpawner : MonoBehaviour
@@ -54,17 +54,18 @@ namespace RLPlatform.Controller
             };
 
             // All players are identical and don't collide with each other, so they share the one spawn point.
-            var brains = BrainRegistry.CreateDefault(ResourcesPolicyCatalog.Shared);
+            var brains = BrainRegistry.CreateDefault(NetworkLibrary.Shared);
             var spawn = GameObject.FindWithTag("Respawn").transform.position;
-            var masterminds = MastermindRegistry.CreateDefault(ResourcesPolicyCatalog.Shared);
+            var masterminds = MastermindRegistry.CreateDefault(NetworkLibrary.Shared);
             bool mastermind = masterminds.Has(session.Mastermind);
-            void Spawn(BrainType brain, string name, Team team)
+            void Spawn(BrainType brain, string name, Team team, string pupil = null)
             {
                 var player = Instantiate(_playerPrefab, spawn, Quaternion.identity);
                 player.name = name;
                 var record = episode.Add(player.GetComponent<PlayerMotor>(), brain);
                 record.RespawnsOnDeath = brain == BrainType.Human && session.HumanRespawns;
                 record.Team = team;
+                record.Pupil = pupil;
                 brains.Attach(brain, player, new BrainContext(session, episode, record));
             }
             // With a Mastermind: the human is the protagonist (Versus) and every agent an antagonist; without a human the
@@ -73,7 +74,7 @@ namespace RLPlatform.Controller
             for (int i = 0; i < session.PlayerCount; i++)
             {
                 var team = !mastermind ? Team.None : session.HumanPlayer || i >= session.PlayerCount / 2 ? Team.Antagonist : Team.Protagonist;
-                Spawn(session.PlayerBrain, $"Player_{i}{(team == Team.None ? "" : "_" + team)}", team);
+                Spawn(session.PlayerBrain, $"Player_{i}{(team == Team.None ? "" : "_" + team)}", team, i < session.Pupils.Length ? session.Pupils[i] : null);
             }
 
             masterminds.Install(session.Mastermind, new MastermindContext(session, episode, _playerPrefab.GetComponent<PlayerMotor>().Stats, levels?.Palette));

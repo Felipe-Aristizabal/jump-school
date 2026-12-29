@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
     public enum PlayerOutcome { Active, Finished, Dead, TimedOut }
     /// <summary>Mastermind sessions split players in two (PAIRED): its reward is the antagonists' return minus the protagonists'.</summary>
@@ -38,7 +38,8 @@ namespace RLPlatform.Model
         public class Player
         {
             public PlayerMotor Motor;
-            public BrainType Brain; // who drives it: presentation (ghosts, camera) and per-brain stats
+            public BrainType Brain; // who drives it; the camera, the sounds and the statistics depend on it
+            public string Pupil; // the network that plays, or null (a person, the bot, or an agent in training)
             public Team Team;
             public Rigidbody2D Body;
             public PlayerOutcome Outcome;

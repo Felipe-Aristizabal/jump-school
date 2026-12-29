@@ -1,4 +1,4 @@
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
     /// <summary>One generated level: the same seed and difficulty always give the same level.</summary>
     public readonly struct LevelChoice

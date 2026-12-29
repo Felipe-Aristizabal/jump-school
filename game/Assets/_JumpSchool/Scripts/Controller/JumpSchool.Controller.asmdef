@@ -1,8 +1,8 @@
 {
-    "name": "RLPlatform.Controller",
-    "rootNamespace": "RLPlatform.Controller",
+    "name": "JumpSchool.Controller",
+    "rootNamespace": "JumpSchool.Controller",
     "references": [
-        "RLPlatform.Model",
+        "JumpSchool.Model",
         "Unity.InputSystem",
         "Unity.ML-Agents",
         "Unity.InferenceEngine",

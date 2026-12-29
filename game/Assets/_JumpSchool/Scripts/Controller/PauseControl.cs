@@ -1,8 +1,8 @@
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace RLPlatform.Controller
+namespace JumpSchool.Controller
 {
     /// <summary>
     /// Pause input in a level: Esc or the gamepad's Start toggles <see cref="GamePause"/>; the pause menu (View) shows it.

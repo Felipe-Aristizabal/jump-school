@@ -1,4 +1,4 @@
-using RLPlatform.Model;
+using JumpSchool.Model;
 using Unity.InferenceEngine;
 using Unity.MLAgents;
 using Unity.MLAgents.Actuators;
@@ -6,7 +6,7 @@ using Unity.MLAgents.Policies;
 using Unity.MLAgents.Sensors;
 using UnityEngine;
 
-namespace RLPlatform.Controller.Brains
+namespace JumpSchool.Controller.Brains
 {
     /// <summary>
     /// The Mastermind (ML-Agents behavior "Mastermind"): every SessionSettings.MastermindInterval seconds it picks a coarse cell

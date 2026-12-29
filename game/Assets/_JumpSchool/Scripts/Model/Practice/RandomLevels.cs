@@ -1,4 +1,4 @@
-namespace RLPlatform.Model
+namespace JumpSchool.Model
 {
     /// <summary>A new level every time.</summary>
     public class RandomLevels : ILevelPicker
