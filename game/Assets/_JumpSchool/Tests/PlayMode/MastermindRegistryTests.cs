@@ -1,25 +1,25 @@
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
-using RLPlatform.Controller;
-using RLPlatform.Controller.Brains;
-using RLPlatform.Controller.Policies;
-using RLPlatform.Model;
+using JumpSchool.Controller;
+using JumpSchool.Controller.Brains;
+using JumpSchool.Controller.Networks;
+using JumpSchool.Model;
 using Unity.InferenceEngine;
 using Unity.MLAgents.Policies;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
-namespace RLPlatform.Tests
+namespace JumpSchool.Tests
 {
     // PlayerSpawner asks the MastermindRegistry instead of wiring the host and the agent itself: one entry per MastermindMode.
     public class MastermindRegistryTests
     {
-        private sealed class FakePolicies : IPolicySource
+        private sealed class NoNetworks : INetworkLibrary
         {
-            public IReadOnlyList<string> Ids => System.Array.Empty<string>();
-            public ModelAsset Find(string id) => null;
+            public IReadOnlyList<string> Names => System.Array.Empty<string>();
+            public ModelAsset Find(string name) => null;
         }
 
         private sealed class RecordingBrain : IMastermindBrain
@@ -52,7 +52,6 @@ namespace RLPlatform.Tests
             s.PlayerCount = players;
             s.HumanPlayer = false;
             s.Mastermind = mode;
-            s.MastermindPolicy = ""; // no model, no trainer: the agent never edits
             s.StartCountdown = 0;
             s.EpisodeTimeLimit = 0;
             yield return SceneManager.LoadSceneAsync("Level_00");
@@ -63,12 +62,11 @@ namespace RLPlatform.Tests
             new(SessionSettings.Current, episode, episode.Players[0].Motor.Stats, null);
 
         [Test]
-        public void DefaultRegistersRLAndScriptedButNotOff()
+        public void OnlyTheTrainedLevelChangerIsRegistered()
         {
-            var registry = MastermindRegistry.CreateDefault(new FakePolicies());
+            var registry = MastermindRegistry.CreateDefault(new NoNetworks());
             Assert.IsTrue(registry.Has(MastermindMode.RL));
             Assert.IsFalse(registry.Has(MastermindMode.Off));
-            Assert.IsTrue(registry.Has(MastermindMode.Scripted), "the scripted director (B4)");
         }
 
         [UnityTest]
@@ -76,7 +74,7 @@ namespace RLPlatform.Tests
         {
             yield return Load(MastermindMode.Off, 1);
             var episode = Object.FindAnyObjectByType<EpisodeManager>();
-            var host = MastermindRegistry.CreateDefault(new FakePolicies()).Install(MastermindMode.Off, ContextOf(episode));
+            var host = MastermindRegistry.CreateDefault(new NoNetworks()).Install(MastermindMode.Off, ContextOf(episode));
             Assert.IsNull(host);
             Assert.IsNull(Object.FindAnyObjectByType<LevelEditHost>());
         }
@@ -136,18 +134,6 @@ namespace RLPlatform.Tests
             Assert.IsNull(Object.FindAnyObjectByType<MastermindAgent>(), "no agent expected");
             foreach (var p in Object.FindAnyObjectByType<EpisodeManager>().Players)
                 Assert.AreEqual(Team.None, p.Team, "no teams expected");
-        }
-
-        [UnityTest]
-        public IEnumerator ScriptedSessionHasHostAndDirectorButNoAgentAndTeams()
-        {
-            yield return Load(MastermindMode.Scripted, 4);
-            Assert.AreEqual(1, Object.FindObjectsByType<LevelEditHost>(FindObjectsSortMode.None).Length);
-            Assert.IsNotNull(Object.FindAnyObjectByType<ScriptedDirector>());
-            Assert.IsNull(Object.FindAnyObjectByType<MastermindAgent>(), "the director has no ML-Agents agent");
-            var players = Object.FindAnyObjectByType<EpisodeManager>().Players;
-            Assert.AreEqual(Team.Protagonist, players[0].Team);
-            Assert.AreEqual(Team.Antagonist, players[3].Team);
         }
     }
 }

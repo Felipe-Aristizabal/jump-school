@@ -1,9 +1,11 @@
 {
-    "name": "RLPlatform.Tests.PlayMode",
-    "rootNamespace": "RLPlatform.Tests",
+    "name": "JumpSchool.Tests.PlayMode",
+    "rootNamespace": "JumpSchool.Tests",
     "references": [
-        "RLPlatform.Model",
-        "RLPlatform.Controller",
+        "JumpSchool.Model",
+        "JumpSchool.Controller",
+        "JumpSchool.View",
+        "UnityEngine.UI",
         "Unity.ML-Agents",
         "Unity.InferenceEngine",
         "UnityEngine.TestRunner",

@@ -1,15 +1,15 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
-namespace RLPlatform.Tests
+namespace JumpSchool.Tests
 {
     // PlayMode: boots Level_00, waits for the first episode to end, checks every player resolved and was reset in place.
-    public class EpisodeSmokeTest
+    public class EpisodeTests
     {
         private const int Players = 3;
 
@@ -17,11 +17,11 @@ namespace RLPlatform.Tests
         public void TearDown() => Time.timeScale = 1f;
 
         [UnityTest]
-        public IEnumerator ScriptedPlayersReachTheExit()
+        public IEnumerator BotsReachTheFlag()
         {
             EpisodeSummary? first = null;
-            yield return RunFirstEpisode(BrainType.ScriptedFSM, 20, s => first = s);
-            Assert.Greater(first.Value.Finished, 0, "exit detection or the scripted brain broke (or Level_00 changed)");
+            yield return RunFirstEpisode(BrainType.Bot, 20, s => first = s);
+            Assert.Greater(first.Value.Finished, 0, "the flag or the bot is broken (or Level_00 changed)");
         }
 
         // No trainer and no model: ML-Agents falls back to the keyboard heuristic, which idles, so everyone times out.
@@ -30,26 +30,32 @@ namespace RLPlatform.Tests
         public IEnumerator RLPlayersTimeOutAndReset()
         {
             EpisodeSummary? first = null;
-            yield return RunFirstEpisode(BrainType.RL, 2, s => first = s, s => s.Policy = "");
+            yield return RunFirstEpisode(BrainType.RL, 2, s => first = s);
             Assert.AreEqual(Players, first.Value.TimedOut);
         }
 
-        // A stored policy plays without a trainer. Shaped_v1 solves Level_00 (99.7% in eval).
+        /// <summary>Without a trainer every pupil has to move by its own network.</summary>
         [UnityTest]
-        public IEnumerator RLPlayersWithAPolicyReachTheExit()
+        public IEnumerator EveryPupilPlaysWithItsNetwork()
         {
-            CollectionAssert.Contains(PolicyCatalogs.Current.Ids, "PlayerPolicy_Shaped_v1", "the catalog should list Data/Resources/Policies");
-            EpisodeSummary? first = null;
-            yield return RunFirstEpisode(BrainType.RL, 20, s => first = s, s => s.Policy = "PlayerPolicy_Shaped_v1");
-            Assert.Greater(first.Value.Finished, 0, "the policy didn't drive the agents to the exit");
+            var way = new float[Pupils.All.Count];
+            yield return RunFirstEpisode(BrainType.RL, 10, _ => { }, s =>
+            {
+                s.Pupils = Pupils.All.ToArray();
+                s.PlayerCount = Pupils.All.Count;
+            }, episode =>
+            {
+                for (int i = 0; i < way.Length; i++) way[i] = Mathf.Max(way[i], Mathf.Abs(episode.Players[i].Motor.transform.position.x - GameObject.FindWithTag("Respawn").transform.position.x));
+            });
+            for (int i = 0; i < way.Length; i++) Assert.Greater(way[i], 2, $"{Pupils.All[i]} stays at the start");
         }
 
-        // Race groundwork: one keyboard player joins the agents in the same episode.
+        // One keyboard player joins the agents in the same episode.
         [UnityTest]
         public IEnumerator HumanPlayerJoinsTheAgents()
         {
             EpisodeManager episode = null;
-            yield return RunFirstEpisode(BrainType.ScriptedFSM, 2, _ => episode = Object.FindAnyObjectByType<EpisodeManager>(), s => s.HumanPlayer = true);
+            yield return RunFirstEpisode(BrainType.Bot, 2, _ => episode = Object.FindAnyObjectByType<EpisodeManager>(), s => s.HumanPlayer = true);
             Assert.AreEqual(Players + 1, episode.Players.Count);
             Assert.AreEqual(1, episode.Players.Count(p => p.Motor.GetComponent("PlayerHumanInput") != null), "exactly one human");
         }
@@ -60,7 +66,7 @@ namespace RLPlatform.Tests
         {
             var s = SessionSettings.Current;
             s.ResetToDefaults();
-            s.PlayerBrain = BrainType.ScriptedFSM;
+            s.PlayerBrain = BrainType.Bot;
             s.PlayerCount = Players;
             s.Levels = LevelSource.Generated;
             s.EpisodeTimeLimit = 15;
@@ -84,7 +90,7 @@ namespace RLPlatform.Tests
             Assert.AreNotEqual(summaries[0].Level, summaries[1].Level);
         }
 
-        private static IEnumerator RunFirstEpisode(BrainType brain, int timeLimit, System.Action<EpisodeSummary> report, System.Action<SessionSettings> configure = null)
+        private static IEnumerator RunFirstEpisode(BrainType brain, int timeLimit, System.Action<EpisodeSummary> report, System.Action<SessionSettings> configure = null, System.Action<EpisodeManager> everyFrame = null)
         {
             var s = SessionSettings.Current; // in memory only, never saved
             s.ResetToDefaults();
@@ -104,7 +110,11 @@ namespace RLPlatform.Tests
             EpisodeSummary? first = null;
             episode.EpisodeEnded += summary => first ??= summary;
             float deadline = Time.realtimeSinceStartup + 30;
-            while (first == null && Time.realtimeSinceStartup < deadline) yield return null;
+            while (first == null && Time.realtimeSinceStartup < deadline)
+            {
+                everyFrame?.Invoke(episode);
+                yield return null;
+            }
 
             Assert.NotNull(first, "first episode never ended");
             var f = first.Value;

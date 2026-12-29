@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 
-namespace RLPlatform.Tests
+namespace JumpSchool.Tests
 {
     // M5: the edit rules the Mastermind plays by (identical in training and Versus) and its regret reward.
     public class MastermindTests
@@ -15,7 +15,7 @@ namespace RLPlatform.Tests
         public void LoadStats()
         {
 #if UNITY_EDITOR
-            _stats = UnityEditor.AssetDatabase.LoadAssetAtPath<PlayerMotorStats>("Assets/_Project/Data/Players/PlayerMotorStats_Default.asset");
+            _stats = UnityEditor.AssetDatabase.LoadAssetAtPath<PlayerMotorStats>("Assets/_JumpSchool/Data/Players/PlayerMotorStats_Default.asset");
 #endif
             Assert.NotNull(_stats);
         }

@@ -1,11 +1,11 @@
 using System.Linq;
 using NUnit.Framework;
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 
-namespace RLPlatform.Tests
+namespace JumpSchool.Tests
 {
-    // M4 content: hazard facings in the checker, path-distance shaping, and the generator's vertical structure.
+    // Hazard facings in the checker, path-distance shaping, and the generator's vertical structure.
     public class ContentTests
     {
         private static readonly RectInt Frame = new(-20, -11, 40, 22); // Level_00's tile bounds
@@ -15,7 +15,7 @@ namespace RLPlatform.Tests
         public void LoadStats()
         {
 #if UNITY_EDITOR
-            _stats = UnityEditor.AssetDatabase.LoadAssetAtPath<PlayerMotorStats>("Assets/_Project/Data/Players/PlayerMotorStats_Default.asset");
+            _stats = UnityEditor.AssetDatabase.LoadAssetAtPath<PlayerMotorStats>("Assets/_JumpSchool/Data/Players/PlayerMotorStats_Default.asset");
 #endif
             Assert.NotNull(_stats);
         }

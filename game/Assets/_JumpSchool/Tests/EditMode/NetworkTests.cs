@@ -2,19 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using RLPlatform.Controller.Brains;
-using RLPlatform.Controller.Policies;
-using RLPlatform.Model;
+using JumpSchool.Controller.Brains;
+using JumpSchool.Controller.Networks;
+using JumpSchool.Model;
 using Unity.InferenceEngine;
 using Unity.MLAgents.Sensors;
 using UnityEngine;
 
-namespace RLPlatform.Tests
+namespace JumpSchool.Tests
 {
-    // Pins the observation and action contract of every shipped ONNX (Data/Resources/Policies) to what PlayerAgent / MastermindAgent configure.
-    // If the agents drift (obs width, ray fan, branch sizes, EditKind count) the stored model would silently read garbage; this fails first.
-    // Role per id (no role field in the catalog, so by prefix): PlayerPolicy_* and AntagonistPolicy_* run on PlayerAgent, MastermindPolicy_* on MastermindAgent.
-    public class PolicyContractTests
+    /// <summary>
+    /// The game contains one network per pupil and one for the level changer, and each of them fits its agent. If an agent sees or does
+    /// something new, an old network would play nonsense without any error; these tests fail first.
+    /// </summary>
+    public class NetworkTests
     {
         private sealed class Contract
         {
@@ -22,27 +23,18 @@ namespace RLPlatform.Tests
             public int[] Branches; // discrete branch sizes
         }
 
-        // Fresh each time: domain reload is off, so a cached ModelAsset could be a destroyed object.
-
-        public static IEnumerable<string> Ids => new ResourcesPolicyCatalog().Ids;
+        public static IEnumerable<string> PupilNames => Pupils.All;
 
         [Test]
-        public void CatalogListsThePolicies() => Assert.IsNotEmpty(new ResourcesPolicyCatalog().Ids, $"no ONNX under Resources/{ResourcesPolicyCatalog.Folder}");
+        public void TheGameHasExactlyTheNetworksThatItUses() =>
+            CollectionAssert.AreEquivalent(Pupils.All.Append(SessionSettings.MastermindNetwork), NetworkLibrary.Shared.Names);
 
-        [TestCaseSource(nameof(Ids))]
-        public void ShippedPolicyMatchesItsAgent(string id)
-        {
-            var asset = new ResourcesPolicyCatalog().Find(id);
-            Assert.NotNull(asset, $"[{id}] the ModelAsset could not be loaded from Resources/{ResourcesPolicyCatalog.Folder}");
-            var found = Read(id, asset);
+        [TestCaseSource(nameof(PupilNames))]
+        public void ThePupilFitsThePlayer(string pupil) => CheckPlayer(pupil, Read(pupil, NetworkLibrary.Shared.Find(pupil)));
 
-            if (id.StartsWith("PlayerPolicy_") || id.StartsWith("AntagonistPolicy_"))
-                CheckPlayer(id, found);
-            else if (id.StartsWith("MastermindPolicy_"))
-                CheckMastermind(id, found);
-            else
-                Assert.Fail($"[{id}] no agent role for this id prefix: add it to PolicyContractTests (known: PlayerPolicy_, AntagonistPolicy_, MastermindPolicy_)");
-        }
+        [Test]
+        public void TheLevelChangerFitsItsAgent() =>
+            CheckMastermind(SessionSettings.MastermindNetwork, Read(SessionSettings.MastermindNetwork, NetworkLibrary.Shared.Find(SessionSettings.MastermindNetwork)));
 
         private static void CheckPlayer(string id, Contract found)
         {
@@ -106,7 +98,7 @@ namespace RLPlatform.Tests
                     worker.SetInput(i.name, t);
                 }
                 worker.Schedule();
-                Assert.IsTrue(model.outputs.Any(o => o.name == "discrete_actions"), $"[{id}] no 'discrete_actions' output; outputs are [{string.Join(", ", model.outputs.Select(o => o.name))}]: not a discrete-action policy");
+                Assert.IsTrue(model.outputs.Any(o => o.name == "discrete_actions"), $"[{id}] no 'discrete_actions' output; outputs are [{string.Join(", ", model.outputs.Select(o => o.name))}]: the network does not choose between actions");
                 worker.CopyOutput("discrete_action_output_shape", ref shape);
                 Assert.NotNull(shape, $"[{id}] no 'discrete_action_output_shape' output");
                 shape.CompleteAllPendingOperations();

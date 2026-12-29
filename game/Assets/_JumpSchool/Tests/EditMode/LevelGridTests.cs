@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using NUnit.Framework;
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 
-namespace RLPlatform.Tests
+namespace JumpSchool.Tests
 {
     // Reachability checker against cases with known answers. Jump envelope with the default stats: ~3.5 tiles up, ~5.6 across.
     public class LevelGridTests
@@ -14,7 +14,7 @@ namespace RLPlatform.Tests
         public void LoadStats()
         {
 #if UNITY_EDITOR
-            _stats = UnityEditor.AssetDatabase.LoadAssetAtPath<PlayerMotorStats>("Assets/_Project/Data/Players/PlayerMotorStats_Default.asset");
+            _stats = UnityEditor.AssetDatabase.LoadAssetAtPath<PlayerMotorStats>("Assets/_JumpSchool/Data/Players/PlayerMotorStats_Default.asset");
 #endif
             Assert.NotNull(_stats);
         }

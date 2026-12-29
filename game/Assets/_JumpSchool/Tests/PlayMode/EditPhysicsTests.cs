@@ -2,13 +2,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.Tilemaps;
 
-namespace RLPlatform.Tests
+namespace JumpSchool.Tests
 {
     // Does a Mastermind edit change the physics a player meets? The real path, no shortcuts:
     // LevelEditor.Request -> telegraph -> LevelEditHost ticks it on the fixed clock -> Applied -> Grid.Paint on the scene's tilemaps
@@ -142,7 +142,6 @@ namespace RLPlatform.Tests
                 s.LevelCount = 1;
                 s.PlayerCount = 0; s.HumanPlayer = false; // the test brings its own body and drives it
                 s.Mastermind = MastermindMode.RL;
-                s.MastermindPolicy = "";                  // no model, no trainer: the agent's heuristic never edits; only the test does
                 s.MastermindTelegraph = TelegraphSeconds;
                 s.MastermindMinDistance = 0;
                 s.MaxGadgets = 5;
@@ -161,7 +160,7 @@ namespace RLPlatform.Tests
 
                 GameObject prefab = null;
 #if UNITY_EDITOR
-                prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Players/Player.prefab");
+                prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_JumpSchool/Prefabs/Players/Player.prefab");
 #endif
                 Assert.NotNull(prefab);
                 var go = Object.Instantiate(prefab, GameObject.FindWithTag("Respawn").transform.position, Quaternion.identity);
@@ -169,7 +168,7 @@ namespace RLPlatform.Tests
                 var col = go.GetComponent<CapsuleCollider2D>();
                 Pivot = col.size.y / 2 - col.offset.y;
                 HalfWidth = col.size.x / 2;
-                Player = Episode.Add(Motor, BrainType.ScriptedFSM);
+                Player = Episode.Add(Motor, BrainType.Bot);
                 Episode.PlayerResolved += p =>
                 {
                     if (p != Player) return;

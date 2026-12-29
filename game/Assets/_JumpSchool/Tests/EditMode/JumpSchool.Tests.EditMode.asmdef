@@ -1,9 +1,14 @@
 {
-    "name": "RLPlatform.Tests.EditMode",
-    "rootNamespace": "RLPlatform.Tests",
+    "name": "JumpSchool.Tests.EditMode",
+    "rootNamespace": "JumpSchool.Tests",
     "references": [
-        "RLPlatform.Model",
-        "RLPlatform.Controller",
+        "JumpSchool.Model",
+        "JumpSchool.Controller",
+        "JumpSchool.View",
+        "Unity.TextMeshPro",
+        "Unity.Localization",
+        "Unity.Localization.Editor",
+        "UnityEngine.UI",
         "Unity.ML-Agents",
         "Unity.InferenceEngine",
         "UnityEngine.TestRunner",

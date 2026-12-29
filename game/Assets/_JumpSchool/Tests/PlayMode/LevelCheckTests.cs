@@ -1,18 +1,18 @@
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
-using RLPlatform.Model;
+using JumpSchool.Model;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.Tilemaps;
 
-namespace RLPlatform.Tests
+namespace JumpSchool.Tests
 {
     // Does LevelGrid's simulated move match what the real motor + Box2D do? Each search edge is replayed with the same
     // per-step inputs on a real Player body (physics stepped by hand) and the outcomes compared: exit, death, landing cell.
     // The agreement rate bounds how much "Solvable" can be trusted; mismatches are listed in the log.
-    public class CheckerFidelityTest
+    public class LevelCheckTests
     {
         private static readonly int[] Seeds = { 1_000_000, 1_000_001, 1_000_002, 1_000_003 }; // held-out range
         private const int StartsPerLevel = 12;
@@ -27,8 +27,8 @@ namespace RLPlatform.Tests
             PlayerMotorStats stats = null;
             GameObject prefab = null;
 #if UNITY_EDITOR
-            stats = UnityEditor.AssetDatabase.LoadAssetAtPath<PlayerMotorStats>("Assets/_Project/Data/Players/PlayerMotorStats_Default.asset");
-            prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Players/Player.prefab");
+            stats = UnityEditor.AssetDatabase.LoadAssetAtPath<PlayerMotorStats>("Assets/_JumpSchool/Data/Players/PlayerMotorStats_Default.asset");
+            prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_JumpSchool/Prefabs/Players/Player.prefab");
 #endif
             int compared = 0, agreed = 0, cautious = 0, optimistic = 0, skipped = 0;
             var mismatches = new List<string>();

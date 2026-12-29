@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using RLPlatform.Model;
+using JumpSchool.Model;
 
-namespace RLPlatform.Tests
+namespace JumpSchool.Tests
 {
     public class LevelPickerTests
     {
