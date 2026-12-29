@@ -1,0 +1,20 @@
+{
+    "name": "RLPlatform.Tests.PlayMode",
+    "rootNamespace": "RLPlatform.Tests",
+    "references": [
+        "RLPlatform.Model",
+        "RLPlatform.Controller",
+        "Unity.ML-Agents",
+        "Unity.InferenceEngine",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

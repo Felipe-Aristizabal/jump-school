@@ -1,5 +1,0 @@
-{ "Level": "Level_00", "Levels": 1, "Difficulty": 0.3, "LevelSeedBase": 0, "LevelCount": 0, "MirrorChance": 0.0,
-  "PlayerCount": 16, "PlayerBrain": 2, "EpisodeTimeLimit": 20, "MaxEpisodes": 0, "Seed": 0,
-  "FrozenPlayers": true, "Policy": "PlayerPolicy_Mirror_v1", "AntagonistPolicy": "PlayerPolicy_Mirror_v1",
-  "ExitReward": 1.0, "DeathPenalty": -0.25, "ProgressWeight": 0.05, "TimePenalty": 0.001, "Progress": 1,
-  "Mastermind": 2, "MastermindInterval": 1.0, "MaxGadgets": 5, "MastermindTelegraph": 1.0, "MastermindMinDistance": 3 }
