@@ -1,0 +1,74 @@
+# The plan of the study. It was committed before the first run started, so that the question, the tests and the
+# main measure could not be chosen to fit the results.
+question: What should an agent practise on, so that it can play levels it has never seen?
+
+steps: 5_000_000        # decisions of the agents that are tested, the same for every method
+seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+environments: 3         # game windows per run, each with 16 agents on one shared level
+
+# What every method has in common. The names are fields of SessionSettings.cs in the game.
+practice:
+  Level: Level_00
+  Levels: 1             # 1 = levels from the generator
+  Difficulty: 0.5
+  MirrorChance: 0.5     # half of the levels are played from right to left
+  LevelSeedBase: 0      # practice levels have numbers below 1,000,000
+  LevelCount: 0         # 0 = a new level in every episode
+  PlayerCount: 16
+  PlayerBrain: 2        # 2 = the network that is being trained
+  EpisodeTimeLimit: 20
+  MaxEpisodes: 0
+  Seed: 0
+  ExitReward: 1.0
+  DeathPenalty: -0.25
+  ProgressWeight: 0.05
+  TimePenalty: 0.001
+
+# The methods differ only in what is written here.
+methods:
+  one_level:
+    title: One level
+    idea: The same level in every episode. Each run has its own level.
+    own_levels: 1
+  few_levels:
+    title: 100 levels
+    idea: A fixed set of 100 levels. Each run has its own set.
+    own_levels: 100
+  random_levels:
+    title: Random levels
+    idea: A new random level in every episode.
+  rising_difficulty:
+    title: Rising difficulty
+    idea: New random levels that start easy and reach the normal difficulty after half of the training.
+    difficulty_steps: [0.0, 0.1, 0.2, 0.3, 0.4]   # one tenth of the training each, then the normal difficulty
+  learnable_levels:
+    title: Learnable levels
+    idea: Half new random levels, half levels that the agents win only sometimes.
+    practice: {ReplayChance: 0.5, ReplayCapacity: 100}
+  opponent:
+    title: Opponent
+    idea: New random levels, and a second network changes them during play. It is rewarded when a rival team does better.
+    practice: {PlayerCount: 32, Mastermind: 2, MastermindInterval: 2.0, MaxGadgets: 5, MastermindTelegraph: 1.0, MastermindMinDistance: 3}
+    tested_behavior: Protagonist
+
+baseline: random_levels   # the method that all others are compared with
+
+# The tests are the same for every run. No level of a test is ever used for practice.
+tests:
+  unseen:
+    title: Unseen levels
+    main: true            # the main measure of the study
+    session: {Levels: 1, Difficulty: 0.5, MirrorChance: 0.5, LevelSeedBase: 1000000, LevelCount: 200, MaxEpisodes: 400}
+  unseen_hard:
+    title: Unseen hard levels
+    session: {Levels: 1, Difficulty: 1.0, MirrorChance: 0.5, LevelSeedBase: 1100000, LevelCount: 100, MaxEpisodes: 100}
+  hand_made:
+    title: Hand-made levels
+    scenes: [Level_00, Level_01, Level_02, Level_03, Level_04, Level_05, Level_06]
+    session: {Levels: 0, MaxEpisodes: 5}
+
+curve:                    # the learning curve: the same small test at several moments of the training
+  at: [1_000_000, 2_000_000, 3_000_000, 4_000_000, 5_000_000]
+  session: {Levels: 1, Difficulty: 0.5, MirrorChance: 0.5, LevelSeedBase: 1000000, LevelCount: 100, MaxEpisodes: 100}
+
+hardest_share: 0.1        # a fourth measure: success on the hardest tenth of the unseen levels, chosen for each run
