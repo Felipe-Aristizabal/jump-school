@@ -1,7 +1,7 @@
 using Unity.Cinemachine;
 using UnityEngine;
 
-namespace RLPlatform.View
+namespace JumpSchool.View
 {
     /// <summary>
     /// Keeps an orthographic Cinemachine camera's view inside the level rectangle.
