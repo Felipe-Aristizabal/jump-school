@@ -13,11 +13,14 @@ import threading
 import time
 from pathlib import Path
 
+learning = threading.Event()  # before that, the trainer still starts its games and would swallow the interruption
+
 
 def stop_with(stop_file: Path, every: float = 1.0) -> None:
     def wait():
         while not stop_file.exists():
             time.sleep(every)
+        learning.wait()
         print("[study] stop file found, saving", flush=True)
         _thread.interrupt_main()
 
@@ -28,6 +31,7 @@ def end_with(network: str) -> None:
     from mlagents.trainers.trainer_controller import TrainerController
 
     def not_done(self) -> bool:
+        learning.set()
         return network not in self.trainers or self.trainers[network].should_still_train
 
     TrainerController._not_done_training = not_done
