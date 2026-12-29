@@ -48,7 +48,7 @@ methods:
   opponent:
     title: Opponent
     idea: New random levels, and a second network changes them during play. It is rewarded when a rival team does better.
-    practice: {PlayerCount: 32, Mastermind: 2, MastermindInterval: 2.0, MaxGadgets: 5, MastermindTelegraph: 1.0, MastermindMinDistance: 3}
+    practice: {PlayerCount: 32, Mastermind: 2, MastermindInterval: 1.0, MaxGadgets: 5, MastermindTelegraph: 1.0, MastermindMinDistance: 3}
     tested_behavior: Protagonist
 
 baseline: random_levels   # the method that all others are compared with
