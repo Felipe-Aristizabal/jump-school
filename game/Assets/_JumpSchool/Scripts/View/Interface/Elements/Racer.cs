@@ -30,6 +30,8 @@ namespace JumpSchool.View.Interface
             _run = Tween.UIAnchoredPositionX(Rect, x, Mathf.Clamp(Mathf.Abs(distance) / _speed, 0.12f, 0.6f), Ease.InOutSine, useUnscaledTime: true);
         }
 
+        private void OnDisable() => _run.Stop();
+
         private void Update()
         {
             if (_look == null) return;

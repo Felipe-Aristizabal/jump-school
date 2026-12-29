@@ -13,7 +13,7 @@ namespace JumpSchool.View.Interface
     /// </summary>
     public class Sign : Selectable, ISubmitHandler, IPointerClickHandler, ICancelHandler
     {
-        private const float RiseTime = 0.14f, PressTime = 0.07f;
+        private const float RiseTime = 0.14f;
 
         [Header("Sign")]
         [SerializeField] private RectTransform _board;
@@ -45,6 +45,12 @@ namespace JumpSchool.View.Interface
             Tween.StopAll(_board);
             _board.anchoredPosition = Vector2.zero;
             Paint(false);
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            if (Application.isPlaying) Tween.StopAll(_board); // the page closes or a level loads: nothing is left to move
         }
 
         public override void OnPointerEnter(PointerEventData eventData)
@@ -82,11 +88,8 @@ namespace JumpSchool.View.Interface
         {
             if (!IsActive() || !IsInteractable()) return;
             Sfx.Play(SoundBank.Pick(_goesBack ? SoundBank.Shared?.UiBack : SoundBank.Shared?.UiConfirm), 0.6f, 0.02f);
-            if (isActiveAndEnabled)
-            {
-                Tween.StopAll(_board);
-                Tween.UIAnchoredPositionY(_board, _rise * 0.5f, PressTime, Ease.OutQuad, cycles: 2, cycleMode: CycleMode.Yoyo, useUnscaledTime: true);
-            }
+            _board.anchoredPosition = new Vector2(0, _rise * 0.5f);
+            Move(_rise, RiseTime, Ease.OutBack);
             Pressed?.Invoke();
         }
 

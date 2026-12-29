@@ -89,6 +89,31 @@ namespace JumpSchool.Tests
             yield return Until(IsOpen<TitlePage>);
         }
 
+        /// <summary>The mouse goes from one sign to a level and presses at once: the first sign disappears while it still moves.</summary>
+        [UnityTest]
+        public IEnumerator AQuickPressOnALevelLeavesNothingBehind()
+        {
+            yield return Load("MainMenu");
+            yield return Until(IsOpen<TitlePage>);
+            yield return Press("Watch");
+            yield return new WaitForSecondsRealtime(0.5f); // until the first sign stands still
+            QuickPress("Level 1");
+            yield return Until(() => Object.FindAnyObjectByType<LevelInterface>() != null);
+            yield return new WaitForSecondsRealtime(0.5f);
+        }
+
+        [UnityTest]
+        public IEnumerator AQuickPressLeavesTheSignUp()
+        {
+            yield return Load("MainMenu");
+            yield return Until(IsOpen<TitlePage>);
+            yield return Press("Watch");
+            yield return null;
+            var sign = QuickPress("hard");
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.Greater(sign.Label.transform.position.y, Book.Current.GetComponentsInChildren<Sign>().First(other => other.name == "easy").Label.transform.position.y);
+        }
+
         [UnityTest]
         public IEnumerator TheNextRoundCountsDownBehindTheResult()
         {
@@ -112,6 +137,16 @@ namespace JumpSchool.Tests
             EventSystem.current.SetSelectedGameObject(sign.gameObject);
             yield return null; // nobody selects and presses in the same frame
             ExecuteEvents.Execute(sign.gameObject, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
+        }
+
+        // the mouse arrives and presses in the same frame, as a tap on a touch screen does
+        private static Sign QuickPress(string name)
+        {
+            var sign = Book.Current.GetComponentsInChildren<Sign>().First(sign => sign.name == name);
+            var mouse = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+            sign.OnPointerEnter(mouse);
+            sign.OnPointerClick(mouse);
+            return sign;
         }
 
         private static IEnumerator Load(string scene)

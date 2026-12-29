@@ -24,6 +24,8 @@ namespace JumpSchool.View.Interface
 
         public Sign Sign => _sign;
 
+        private void OnDisable() => Tween.StopAll(_body);
+
         public void Show(CharacterLook look, string value, int place, bool golden)
         {
             _racer.Show(look);
