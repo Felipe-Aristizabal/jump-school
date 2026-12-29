@@ -5,6 +5,7 @@
         "JumpSchool.Model",
         "JumpSchool.Controller",
         "JumpSchool.View",
+        "JumpSchool.Editor",
         "Unity.TextMeshPro",
         "Unity.Localization",
         "Unity.Localization.Editor",
@@ -16,7 +17,8 @@
     ],
     "overrideReferences": true,
     "precompiledReferences": [
-        "nunit.framework.dll"
+        "nunit.framework.dll",
+        "Mono.Cecil.dll"
     ],
     "autoReferenced": false,
     "defineConstraints": [
