@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from practice_study.episodes import read_episodes, success
+from practice_study.episodes import asked_for, read_episodes, success
 from practice_study.places import PLAYER, RUNS
 from practice_study.plan import read_plan
 from practice_study.runner import quiet
@@ -37,7 +37,4 @@ def play(session: dict) -> list[list]:
         file.write_text(json.dumps({**session, "PlayerBrain": SCRIPTED_BOT, "TimeScale": 20}), encoding="utf-8")
         command = [str(PLAYER), "-batchmode", "-nographics", "-logFile", str(log), "-session", str(file)]
         subprocess.run(command, check=True, creationflags=quiet(), timeout=1800)
-        episodes = read_episodes(log)
-    if len(episodes) != session["MaxEpisodes"]:
-        raise RuntimeError(f"{len(episodes)} of {session['MaxEpisodes']} episodes")
-    return episodes
+        return asked_for(read_episodes(log), session["MaxEpisodes"])
