@@ -81,9 +81,7 @@ def test_the_tables_of_the_readme_are_the_results(published):
 
 def test_every_percentage_of_the_readme_is_a_result(published):
     readme = report.README.read_text(encoding="utf-8")
-    text = re.sub(
-        r"<!-- (\w+) -->.*?<!-- /\1 -->", "", readme.split("## Results", 1)[1].split("\n## ", 1)[0], flags=re.S
-    )
+    text = re.sub(r"<!-- (\w+) -->.*?<!-- /\1 -->", "", readme, flags=re.DOTALL)
     assert set(re.findall(r"\d+ %", text)) - {"95 %"} <= report.known_percentages(published)
 
 

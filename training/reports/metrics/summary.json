@@ -1,0 +1,1001 @@
+{
+ "question": "What should an agent practise on, so that it can play levels it has never seen?",
+ "steps": 5000000,
+ "games": [
+  "0e86ad1cf52a"
+ ],
+ "baseline": "random_levels",
+ "methods": {
+  "one_level": {
+   "title": "One level",
+   "runs": 10,
+   "tests": {
+    "unseen": {
+     "value": 0.036015625,
+     "low": 0.019765625000000002,
+     "high": 0.07778645833333332,
+     "better_than_baseline": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "verdict": "worse"
+     }
+    },
+    "unseen_hard": {
+     "value": 0.021770833333333333,
+     "low": 0.010104166666666666,
+     "high": 0.054062500000000006,
+     "better_than_baseline": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "verdict": "worse"
+     }
+    },
+    "hand_made": {
+     "value": 0.042559523809523804,
+     "low": 0.006547619047619049,
+     "high": 0.1056547619047619,
+     "better_than_baseline": {
+      "value": 0.06,
+      "low": 0.0,
+      "high": 0.21,
+      "verdict": "worse"
+     }
+    },
+    "hardest": {
+     "value": 0.0005208333333333333,
+     "low": 0.0,
+     "high": 0.0031250000000000006,
+     "better_than_baseline": {
+      "value": 0.1,
+      "low": 0.0,
+      "high": 0.27,
+      "verdict": "worse"
+     }
+    }
+   },
+   "curve": {
+    "1000000": {
+     "value": 0.06083333333333333,
+     "low": 0.0315625,
+     "high": 0.09364583333333333
+    },
+    "2000000": {
+     "value": 0.05395833333333333,
+     "low": 0.03135416666666666,
+     "high": 0.08979166666666667
+    },
+    "3000000": {
+     "value": 0.04697916666666666,
+     "low": 0.022916666666666665,
+     "high": 0.07833333333333332
+    },
+    "4000000": {
+     "value": 0.037083333333333336,
+     "low": 0.0221875,
+     "high": 0.06739583333333334
+    },
+    "5000000": {
+     "value": 0.042187499999999996,
+     "low": 0.025208333333333333,
+     "high": 0.06969010416666643
+    }
+   }
+  },
+  "few_levels": {
+   "title": "100 levels",
+   "runs": 10,
+   "tests": {
+    "unseen": {
+     "value": 0.590703125,
+     "low": 0.5571354166666667,
+     "high": 0.6146354166666667,
+     "better_than_baseline": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "verdict": "worse"
+     }
+    },
+    "unseen_hard": {
+     "value": 0.37812500000000004,
+     "low": 0.35958333333333337,
+     "high": 0.3922916666666667,
+     "better_than_baseline": {
+      "value": 0.03,
+      "low": 0.0,
+      "high": 0.12,
+      "verdict": "worse"
+     }
+    },
+    "hand_made": {
+     "value": 0.1976190476190476,
+     "low": 0.15863095238095237,
+     "high": 0.25029761904761905,
+     "better_than_baseline": {
+      "value": 0.4,
+      "low": 0.16,
+      "high": 0.69,
+      "verdict": "no clear difference"
+     }
+    },
+    "hardest": {
+     "value": 0.0234375,
+     "low": 0.010416666666666666,
+     "high": 0.05364583333333334,
+     "better_than_baseline": {
+      "value": 0.61,
+      "low": 0.335,
+      "high": 0.85,
+      "verdict": "no clear difference"
+     }
+    }
+   },
+   "curve": {
+    "1000000": {
+     "value": 0.35093749999999996,
+     "low": 0.3358333333333334,
+     "high": 0.3746875
+    },
+    "2000000": {
+     "value": 0.4782291666666667,
+     "low": 0.4555208333333334,
+     "high": 0.5094791666666666
+    },
+    "3000000": {
+     "value": 0.5354166666666668,
+     "low": 0.49625,
+     "high": 0.5678124999999999
+    },
+    "4000000": {
+     "value": 0.5615625,
+     "low": 0.5244791666666666,
+     "high": 0.5940625
+    },
+    "5000000": {
+     "value": 0.5778125,
+     "low": 0.5366640625,
+     "high": 0.5996874999999999
+    }
+   }
+  },
+  "random_levels": {
+   "title": "Random levels",
+   "runs": 10,
+   "tests": {
+    "unseen": {
+     "value": 0.673671875,
+     "low": 0.6628645833333334,
+     "high": 0.6930989583333332
+    },
+    "unseen_hard": {
+     "value": 0.4520833333333334,
+     "low": 0.4232291666666667,
+     "high": 0.4807291666666667
+    },
+    "hand_made": {
+     "value": 0.21220238095238095,
+     "low": 0.18779761904761905,
+     "high": 0.24702380952380953
+    },
+    "hardest": {
+     "value": 0.01614583333333333,
+     "low": 0.007291666666666666,
+     "high": 0.028645833333333332
+    }
+   },
+   "curve": {
+    "1000000": {
+     "value": 0.38166666666666665,
+     "low": 0.37052083333333335,
+     "high": 0.39427083333333335
+    },
+    "2000000": {
+     "value": 0.5290625,
+     "low": 0.5123958333333333,
+     "high": 0.5458333333333333
+    },
+    "3000000": {
+     "value": 0.6098958333333333,
+     "low": 0.5939583333333334,
+     "high": 0.6252083333333333
+    },
+    "4000000": {
+     "value": 0.6397916666666666,
+     "low": 0.625625,
+     "high": 0.6580208333333333
+    },
+    "5000000": {
+     "value": 0.6606249999999999,
+     "low": 0.6486458333333333,
+     "high": 0.6813541666666668
+    }
+   }
+  },
+  "rising_difficulty": {
+   "title": "Rising difficulty",
+   "runs": 10,
+   "tests": {
+    "unseen": {
+     "value": 0.6482552083333334,
+     "low": 0.6269531250000001,
+     "high": 0.6667447916666668,
+     "better_than_baseline": {
+      "value": 0.19,
+      "low": 0.04,
+      "high": 0.39,
+      "verdict": "worse"
+     }
+    },
+    "unseen_hard": {
+     "value": 0.4411458333333333,
+     "low": 0.4192708333333333,
+     "high": 0.4640625,
+     "better_than_baseline": {
+      "value": 0.415,
+      "low": 0.17,
+      "high": 0.68,
+      "verdict": "no clear difference"
+     }
+    },
+    "hand_made": {
+     "value": 0.15416666666666667,
+     "low": 0.14285714285714285,
+     "high": 0.1729166666666667,
+     "better_than_baseline": {
+      "value": 0.09,
+      "low": 0.0,
+      "high": 0.26,
+      "verdict": "worse"
+     }
+    },
+    "hardest": {
+     "value": 0.0171875,
+     "low": 0.008854166666666668,
+     "high": 0.029687500000000002,
+     "better_than_baseline": {
+      "value": 0.535,
+      "low": 0.26,
+      "high": 0.8,
+      "verdict": "no clear difference"
+     }
+    }
+   },
+   "curve": {
+    "1000000": {
+     "value": 0.2604166666666667,
+     "low": 0.23468750000000002,
+     "high": 0.28239583333333335
+    },
+    "2000000": {
+     "value": 0.4507291666666666,
+     "low": 0.4232291666666667,
+     "high": 0.48
+    },
+    "3000000": {
+     "value": 0.5617708333333333,
+     "low": 0.5401041666666666,
+     "high": 0.5741666666666666
+    },
+    "4000000": {
+     "value": 0.6089583333333334,
+     "low": 0.593125,
+     "high": 0.6227083333333333
+    },
+    "5000000": {
+     "value": 0.6325,
+     "low": 0.6178125,
+     "high": 0.6511484374999998
+    }
+   }
+  },
+  "learnable_levels": {
+   "title": "Learnable levels",
+   "runs": 10,
+   "tests": {
+    "unseen": {
+     "value": 0.6824218749999998,
+     "low": 0.6354427083333333,
+     "high": 0.70453125,
+     "better_than_baseline": {
+      "value": 0.55,
+      "low": 0.29,
+      "high": 0.83,
+      "verdict": "no clear difference"
+     }
+    },
+    "unseen_hard": {
+     "value": 0.47145833333333337,
+     "low": 0.43177083333333327,
+     "high": 0.5016666666666667,
+     "better_than_baseline": {
+      "value": 0.59,
+      "low": 0.34,
+      "high": 0.84,
+      "verdict": "no clear difference"
+     }
+    },
+    "hand_made": {
+     "value": 0.19761904761904758,
+     "low": 0.16546875000000008,
+     "high": 0.22470238095238093,
+     "better_than_baseline": {
+      "value": 0.38,
+      "low": 0.13,
+      "high": 0.65,
+      "verdict": "no clear difference"
+     }
+    },
+    "hardest": {
+     "value": 0.024999999999999998,
+     "low": 0.015625,
+     "high": 0.03802083333333333,
+     "better_than_baseline": {
+      "value": 0.68,
+      "low": 0.41,
+      "high": 0.91,
+      "verdict": "no clear difference"
+     }
+    }
+   },
+   "curve": {
+    "1000000": {
+     "value": 0.36791666666666667,
+     "low": 0.351875,
+     "high": 0.38697916666666665
+    },
+    "2000000": {
+     "value": 0.5378124999999999,
+     "low": 0.49791666666666673,
+     "high": 0.5595833333333333
+    },
+    "3000000": {
+     "value": 0.6223958333333334,
+     "low": 0.5710416666666668,
+     "high": 0.6333333333333333
+    },
+    "4000000": {
+     "value": 0.6504166666666666,
+     "low": 0.60875,
+     "high": 0.6695833333333332
+    },
+    "5000000": {
+     "value": 0.6582291666666668,
+     "low": 0.6171875000000001,
+     "high": 0.686875
+    }
+   }
+  },
+  "opponent": {
+   "title": "Opponent",
+   "runs": 10,
+   "tests": {
+    "unseen": {
+     "value": 0.6842708333333335,
+     "low": 0.6675,
+     "high": 0.6980475260416666,
+     "better_than_baseline": {
+      "value": 0.61,
+      "low": 0.3497500000000004,
+      "high": 0.88,
+      "verdict": "no clear difference"
+     }
+    },
+    "unseen_hard": {
+     "value": 0.46947916666666667,
+     "low": 0.4532291666666666,
+     "high": 0.48968750000000005,
+     "better_than_baseline": {
+      "value": 0.715,
+      "low": 0.4798750000000002,
+      "high": 0.93,
+      "verdict": "no clear difference"
+     }
+    },
+    "hand_made": {
+     "value": 0.2428571428571428,
+     "low": 0.21279761904761904,
+     "high": 0.27083333333333337,
+     "better_than_baseline": {
+      "value": 0.685,
+      "low": 0.41,
+      "high": 0.92,
+      "verdict": "no clear difference"
+     }
+    },
+    "hardest": {
+     "value": 0.03229166666666667,
+     "low": 0.017708333333333333,
+     "high": 0.05625,
+     "better_than_baseline": {
+      "value": 0.71,
+      "low": 0.47,
+      "high": 0.93,
+      "verdict": "no clear difference"
+     }
+    }
+   },
+   "curve": {
+    "1000000": {
+     "value": 0.3840625,
+     "low": 0.36395833333333333,
+     "high": 0.4121901041666665
+    },
+    "2000000": {
+     "value": 0.5536458333333333,
+     "low": 0.5319791666666668,
+     "high": 0.5658333333333333
+    },
+    "3000000": {
+     "value": 0.6188541666666667,
+     "low": 0.5960416666666667,
+     "high": 0.6344791666666667
+    },
+    "4000000": {
+     "value": 0.6428124999999999,
+     "low": 0.6263541666666667,
+     "high": 0.6659375
+    },
+    "5000000": {
+     "value": 0.6644791666666666,
+     "low": 0.6471874999999999,
+     "high": 0.6895833333333332
+    }
+   }
+  }
+ },
+ "runs": [
+  {
+   "run": "one_level-01",
+   "method": "one_level",
+   "seed": 1,
+   "unseen": 0.025625,
+   "unseen_hard": 0.029375,
+   "hand_made": 0.0017857142857142859,
+   "hardest": 0.0
+  },
+  {
+   "run": "few_levels-01",
+   "method": "few_levels",
+   "seed": 1,
+   "unseen": 0.5746875,
+   "unseen_hard": 0.36375,
+   "hand_made": 0.2839285714285714,
+   "hardest": 0.034375
+  },
+  {
+   "run": "random_levels-01",
+   "method": "random_levels",
+   "seed": 1,
+   "unseen": 0.68046875,
+   "unseen_hard": 0.4825,
+   "hand_made": 0.18214285714285716,
+   "hardest": 0.003125
+  },
+  {
+   "run": "rising_difficulty-01",
+   "method": "rising_difficulty",
+   "seed": 1,
+   "unseen": 0.66328125,
+   "unseen_hard": 0.45625,
+   "hand_made": 0.14821428571428572,
+   "hardest": 0.0375
+  },
+  {
+   "run": "learnable_levels-01",
+   "method": "learnable_levels",
+   "seed": 1,
+   "unseen": 0.66765625,
+   "unseen_hard": 0.4625,
+   "hand_made": 0.20357142857142854,
+   "hardest": 0.028125
+  },
+  {
+   "run": "opponent-01",
+   "method": "opponent",
+   "seed": 1,
+   "unseen": 0.6884375,
+   "unseen_hard": 0.483125,
+   "hand_made": 0.2178571428571428,
+   "hardest": 0.084375
+  },
+  {
+   "run": "one_level-02",
+   "method": "one_level",
+   "seed": 2,
+   "unseen": 0.0528125,
+   "unseen_hard": 0.005625,
+   "hand_made": 0.0,
+   "hardest": 0.00625
+  },
+  {
+   "run": "few_levels-02",
+   "method": "few_levels",
+   "seed": 2,
+   "unseen": 0.56359375,
+   "unseen_hard": 0.370625,
+   "hand_made": 0.18928571428571428,
+   "hardest": 0.00625
+  },
+  {
+   "run": "random_levels-02",
+   "method": "random_levels",
+   "seed": 2,
+   "unseen": 0.70984375,
+   "unseen_hard": 0.48125,
+   "hand_made": 0.31249999999999994,
+   "hardest": 0.025
+  },
+  {
+   "run": "rising_difficulty-02",
+   "method": "rising_difficulty",
+   "seed": 2,
+   "unseen": 0.66875,
+   "unseen_hard": 0.44,
+   "hand_made": 0.21250000000000005,
+   "hardest": 0.009375
+  },
+  {
+   "run": "learnable_levels-02",
+   "method": "learnable_levels",
+   "seed": 2,
+   "unseen": 0.6421875,
+   "unseen_hard": 0.426875,
+   "hand_made": 0.17142857142857143,
+   "hardest": 0.021875
+  },
+  {
+   "run": "opponent-02",
+   "method": "opponent",
+   "seed": 2,
+   "unseen": 0.7278125,
+   "unseen_hard": 0.48375,
+   "hand_made": 0.275,
+   "hardest": 0.040625
+  },
+  {
+   "run": "one_level-03",
+   "method": "one_level",
+   "seed": 3,
+   "unseen": 0.05171875,
+   "unseen_hard": 0.02625,
+   "hand_made": 0.08214285714285714,
+   "hardest": 0.0
+  },
+  {
+   "run": "few_levels-03",
+   "method": "few_levels",
+   "seed": 3,
+   "unseen": 0.5815625,
+   "unseen_hard": 0.360625,
+   "hand_made": 0.1982142857142857,
+   "hardest": 0.003125
+  },
+  {
+   "run": "random_levels-03",
+   "method": "random_levels",
+   "seed": 3,
+   "unseen": 0.67546875,
+   "unseen_hard": 0.405625,
+   "hand_made": 0.17857142857142855,
+   "hardest": 0.025
+  },
+  {
+   "run": "rising_difficulty-03",
+   "method": "rising_difficulty",
+   "seed": 3,
+   "unseen": 0.61921875,
+   "unseen_hard": 0.409375,
+   "hand_made": 0.15535714285714283,
+   "hardest": 0.00625
+  },
+  {
+   "run": "learnable_levels-03",
+   "method": "learnable_levels",
+   "seed": 3,
+   "unseen": 0.69703125,
+   "unseen_hard": 0.464375,
+   "hand_made": 0.1285714285714286,
+   "hardest": 0.040625
+  },
+  {
+   "run": "opponent-03",
+   "method": "opponent",
+   "seed": 3,
+   "unseen": 0.65125,
+   "unseen_hard": 0.45375,
+   "hand_made": 0.13392857142857142,
+   "hardest": 0.021875
+  },
+  {
+   "run": "one_level-04",
+   "method": "one_level",
+   "seed": 4,
+   "unseen": 0.158125,
+   "unseen_hard": 0.10375,
+   "hand_made": 0.22321428571428573,
+   "hardest": 0.0
+  },
+  {
+   "run": "few_levels-04",
+   "method": "few_levels",
+   "seed": 4,
+   "unseen": 0.5296875,
+   "unseen_hard": 0.388125,
+   "hand_made": 0.14285714285714285,
+   "hardest": 0.00625
+  },
+  {
+   "run": "random_levels-04",
+   "method": "random_levels",
+   "seed": 4,
+   "unseen": 0.723125,
+   "unseen_hard": 0.539375,
+   "hand_made": 0.23928571428571427,
+   "hardest": 0.065625
+  },
+  {
+   "run": "rising_difficulty-04",
+   "method": "rising_difficulty",
+   "seed": 4,
+   "unseen": 0.6646875,
+   "unseen_hard": 0.479375,
+   "hand_made": 0.16071428571428575,
+   "hardest": 0.034375
+  },
+  {
+   "run": "learnable_levels-04",
+   "method": "learnable_levels",
+   "seed": 4,
+   "unseen": 0.7034375,
+   "unseen_hard": 0.535,
+   "hand_made": 0.19999999999999996,
+   "hardest": 0.040625
+  },
+  {
+   "run": "opponent-04",
+   "method": "opponent",
+   "seed": 4,
+   "unseen": 0.6671875,
+   "unseen_hard": 0.50125,
+   "hand_made": 0.21428571428571433,
+   "hardest": 0.0375
+  },
+  {
+   "run": "one_level-05",
+   "method": "one_level",
+   "seed": 5,
+   "unseen": 0.00984375,
+   "unseen_hard": 0.0,
+   "hand_made": 0.03214285714285715,
+   "hardest": 0.003125
+  },
+  {
+   "run": "few_levels-05",
+   "method": "few_levels",
+   "seed": 5,
+   "unseen": 0.63109375,
+   "unseen_hard": 0.41375,
+   "hand_made": 0.1732142857142857,
+   "hardest": 0.04375
+  },
+  {
+   "run": "random_levels-05",
+   "method": "random_levels",
+   "seed": 5,
+   "unseen": 0.6784375,
+   "unseen_hard": 0.4375,
+   "hand_made": 0.2125,
+   "hardest": 0.00625
+  },
+  {
+   "run": "rising_difficulty-05",
+   "method": "rising_difficulty",
+   "seed": 5,
+   "unseen": 0.62453125,
+   "unseen_hard": 0.40875,
+   "hand_made": 0.16071428571428567,
+   "hardest": 0.0125
+  },
+  {
+   "run": "learnable_levels-05",
+   "method": "learnable_levels",
+   "seed": 5,
+   "unseen": 0.713125,
+   "unseen_hard": 0.503125,
+   "hand_made": 0.20535714285714282,
+   "hardest": 0.00625
+  },
+  {
+   "run": "opponent-05",
+   "method": "opponent",
+   "seed": 5,
+   "unseen": 0.6884375,
+   "unseen_hard": 0.521875,
+   "hand_made": 0.23928571428571427,
+   "hardest": 0.078125
+  },
+  {
+   "run": "one_level-06",
+   "method": "one_level",
+   "seed": 6,
+   "unseen": 0.0125,
+   "unseen_hard": 0.0275,
+   "hand_made": 0.05535714285714286,
+   "hardest": 0.0
+  },
+  {
+   "run": "few_levels-06",
+   "method": "few_levels",
+   "seed": 6,
+   "unseen": 0.6059375,
+   "unseen_hard": 0.390625,
+   "hand_made": 0.1464285714285714,
+   "hardest": 0.01875
+  },
+  {
+   "run": "random_levels-06",
+   "method": "random_levels",
+   "seed": 6,
+   "unseen": 0.661875,
+   "unseen_hard": 0.420625,
+   "hand_made": 0.2107142857142857,
+   "hardest": 0.025
+  },
+  {
+   "run": "rising_difficulty-06",
+   "method": "rising_difficulty",
+   "seed": 6,
+   "unseen": 0.62484375,
+   "unseen_hard": 0.405625,
+   "hand_made": 0.1589285714285714,
+   "hardest": 0.009375
+  },
+  {
+   "run": "learnable_levels-06",
+   "method": "learnable_levels",
+   "seed": 6,
+   "unseen": 0.59484375,
+   "unseen_hard": 0.40875,
+   "hand_made": 0.1285714285714286,
+   "hardest": 0.028125
+  },
+  {
+   "run": "opponent-06",
+   "method": "opponent",
+   "seed": 6,
+   "unseen": 0.6521875,
+   "unseen_hard": 0.453125,
+   "hand_made": 0.25,
+   "hardest": 0.015625
+  },
+  {
+   "run": "one_level-07",
+   "method": "one_level",
+   "seed": 7,
+   "unseen": 0.02046875,
+   "unseen_hard": 0.0025,
+   "hand_made": 0.0,
+   "hardest": 0.00625
+  },
+  {
+   "run": "few_levels-07",
+   "method": "few_levels",
+   "seed": 7,
+   "unseen": 0.52359375,
+   "unseen_hard": 0.309375,
+   "hand_made": 0.23035714285714287,
+   "hardest": 0.021875
+  },
+  {
+   "run": "random_levels-07",
+   "method": "random_levels",
+   "seed": 7,
+   "unseen": 0.6603125,
+   "unseen_hard": 0.45125,
+   "hand_made": 0.16964285714285715,
+   "hardest": 0.0
+  },
+  {
+   "run": "rising_difficulty-07",
+   "method": "rising_difficulty",
+   "seed": 7,
+   "unseen": 0.66890625,
+   "unseen_hard": 0.47625,
+   "hand_made": 0.13749999999999998,
+   "hardest": 0.003125
+  },
+  {
+   "run": "learnable_levels-07",
+   "method": "learnable_levels",
+   "seed": 7,
+   "unseen": 0.72328125,
+   "unseen_hard": 0.498125,
+   "hand_made": 0.20714285714285716,
+   "hardest": 0.015625
+  },
+  {
+   "run": "opponent-07",
+   "method": "opponent",
+   "seed": 7,
+   "unseen": 0.68734375,
+   "unseen_hard": 0.4825,
+   "hand_made": 0.28750000000000003,
+   "hardest": 0.046875
+  },
+  {
+   "run": "one_level-08",
+   "method": "one_level",
+   "seed": 8,
+   "unseen": 0.0440625,
+   "unseen_hard": 0.018125,
+   "hand_made": 0.0017857142857142859,
+   "hardest": 0.0
+  },
+  {
+   "run": "few_levels-08",
+   "method": "few_levels",
+   "seed": 8,
+   "unseen": 0.62546875,
+   "unseen_hard": 0.386875,
+   "hand_made": 0.1357142857142857,
+   "hardest": 0.084375
+  },
+  {
+   "run": "random_levels-08",
+   "method": "random_levels",
+   "seed": 8,
+   "unseen": 0.67671875,
+   "unseen_hard": 0.443125,
+   "hand_made": 0.2660714285714286,
+   "hardest": 0.01875
+  },
+  {
+   "run": "rising_difficulty-08",
+   "method": "rising_difficulty",
+   "seed": 8,
+   "unseen": 0.67703125,
+   "unseen_hard": 0.469375,
+   "hand_made": 0.18571428571428575,
+   "hardest": 0.040625
+  },
+  {
+   "run": "learnable_levels-08",
+   "method": "learnable_levels",
+   "seed": 8,
+   "unseen": 0.6984375,
+   "unseen_hard": 0.47375,
+   "hand_made": 0.28035714285714286,
+   "hardest": 0.015625
+  },
+  {
+   "run": "opponent-08",
+   "method": "opponent",
+   "seed": 8,
+   "unseen": 0.69640625,
+   "unseen_hard": 0.445625,
+   "hand_made": 0.2571428571428571,
+   "hardest": 0.009375
+  },
+  {
+   "run": "one_level-09",
+   "method": "one_level",
+   "seed": 9,
+   "unseen": 0.02140625,
+   "unseen_hard": 0.02375,
+   "hand_made": 0.1357142857142857,
+   "hardest": 0.0
+  },
+  {
+   "run": "few_levels-09",
+   "method": "few_levels",
+   "seed": 9,
+   "unseen": 0.596875,
+   "unseen_hard": 0.36875,
+   "hand_made": 0.2482142857142857,
+   "hardest": 0.015625
+  },
+  {
+   "run": "random_levels-09",
+   "method": "random_levels",
+   "seed": 9,
+   "unseen": 0.63625,
+   "unseen_hard": 0.394375,
+   "hand_made": 0.23571428571428574,
+   "hardest": 0.0125
+  },
+  {
+   "run": "rising_difficulty-09",
+   "method": "rising_difficulty",
+   "seed": 9,
+   "unseen": 0.6434375,
+   "unseen_hard": 0.441875,
+   "hand_made": 0.1232142857142857,
+   "hardest": 0.01875
+  },
+  {
+   "run": "learnable_levels-09",
+   "method": "learnable_levels",
+   "seed": 9,
+   "unseen": 0.68578125,
+   "unseen_hard": 0.513125,
+   "hand_made": 0.19821428571428568,
+   "hardest": 0.0625
+  },
+  {
+   "run": "opponent-09",
+   "method": "opponent",
+   "seed": 9,
+   "unseen": 0.6778125,
+   "unseen_hard": 0.460625,
+   "hand_made": 0.2178571428571428,
+   "hardest": 0.03125
+  },
+  {
+   "run": "one_level-10",
+   "method": "one_level",
+   "seed": 10,
+   "unseen": 0.10640625,
+   "unseen_hard": 0.083125,
+   "hand_made": 0.08214285714285714,
+   "hardest": 0.0
+  },
+  {
+   "run": "few_levels-10",
+   "method": "few_levels",
+   "seed": 10,
+   "unseen": 0.6215625,
+   "unseen_hard": 0.3975,
+   "hand_made": 0.31071428571428567,
+   "hardest": 0.084375
+  },
+  {
+   "run": "random_levels-10",
+   "method": "random_levels",
+   "seed": 10,
+   "unseen": 0.6690625,
+   "unseen_hard": 0.47875,
+   "hand_made": 0.19285714285714287,
+   "hardest": 0.009375
+  },
+  {
+   "run": "rising_difficulty-10",
+   "method": "rising_difficulty",
+   "seed": 10,
+   "unseen": 0.613125,
+   "unseen_hard": 0.43,
+   "hand_made": 0.14107142857142857,
+   "hardest": 0.01875
+  },
+  {
+   "run": "learnable_levels-10",
+   "method": "learnable_levels",
+   "seed": 10,
+   "unseen": 0.5690625,
+   "unseen_hard": 0.368125,
+   "hand_made": 0.24464285714285713,
+   "hardest": 0.0125
+  },
+  {
+   "run": "opponent-10",
+   "method": "opponent",
+   "seed": 10,
+   "unseen": 0.7034375,
+   "unseen_hard": 0.441875,
+   "hand_made": 0.29642857142857143,
+   "hardest": 0.0
+  }
+ ],
+ "tests": {
+  "unseen": "Unseen levels",
+  "unseen_hard": "Unseen hard levels",
+  "hand_made": "Hand-made levels",
+  "hardest": "Hardest tenth"
+ },
+ "reference": {
+  "unseen": 0.06,
+  "unseen_hard": 0.01,
+  "hand_made": 0.14285714285714285
+ }
+}
