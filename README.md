@@ -1,5 +1,9 @@
 # Jump School
 
+![Seven small characters race through a level of ground, gaps and spikes. Some reach the flag, some fall.](docs/images/race.gif)
+
+*The six pupils of the study race against the green player. In this film a network plays the green one too.*
+
 **Six pupils learned to jump through levels. They had the same network, the same rewards and the same time. Only the
 levels they practised on were different.** Who can play a level that nobody has ever seen? Race against them, watch them,
 or play while a seventh network rebuilds the level under your feet.
