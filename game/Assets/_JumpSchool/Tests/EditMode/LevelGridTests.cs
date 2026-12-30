@@ -1,7 +1,9 @@
 using System.Diagnostics;
+using System.Linq;
 using NUnit.Framework;
 using JumpSchool.Model;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace JumpSchool.Tests
 {
@@ -27,6 +29,27 @@ namespace JumpSchool.Tests
             var watch = Stopwatch.StartNew();
             Assert.IsTrue(g.Solvable(_stats));
             UnityEngine.Debug.Log($"[test] Level_00 solvability check: {watch.ElapsedMilliseconds} ms");
+        }
+
+        // Some hand-made levels are never won by the pupils. This tells a hard level from an impossible one.
+        [Test]
+        public void EveryHandMadeLevelCanBeWon([NUnit.Framework.Range(0, 6)] int number)
+        {
+#if UNITY_EDITOR
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene($"Assets/_JumpSchool/Scenes/Levels/Level_{number:00}.unity");
+            try
+            {
+                var parts = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Transform>()).ToList();
+                Tilemap Map(string name) => parts.First(part => part.name == name).GetComponent<Tilemap>();
+                Vector3 Place(string tag) => parts.First(part => part.CompareTag(tag)).position;
+                var level = LevelTilemaps.Read(Map("Ground"), Map("Hazards"), Place("Respawn"), Place("Finish"));
+                Assert.IsTrue(level.Solvable(_stats), $"Level_{number:00} cannot be won\n{level}");
+            }
+            finally
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene);
+            }
+#endif
         }
 
         [Test]
