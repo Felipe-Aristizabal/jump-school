@@ -46,7 +46,7 @@ namespace JumpSchool.View.Interface
         {
             for (int i = 0; i < _towers.Length; i++)
             {
-                _towers[i].Show(_cast.Of(_marks[i].id), Words.Percent(_marks[i].wins), 0, golden: i == 0);
+                _towers[i].Show(_cast.Of(_marks[i].id), Words.Percent(_marks[i].wins), 0, golden: false);
                 _towers[i].Grow(_marks[i].wins * _blocksForAll, 0.06f * i);
             }
         }
