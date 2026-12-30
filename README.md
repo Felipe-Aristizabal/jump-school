@@ -89,7 +89,7 @@ levels before an agent learns to play instead. But are random levels the best pr
 ## Results
 
 **Variety teaches. A pupil that saw a new level every time wins 67 % of the levels that nobody has practised, a pupil that
-saw only one level wins 4 %. Cleverer ways to choose the levels were not clearly better than chance.**
+saw only one level wins 4 %. Cleverer ways to choose the levels were not clearly better than random ones.**
 
 ![Four charts, one per test, with the share of tries that reached the flag for each kind of practice](training/reports/figures/tests.png)
 
@@ -114,7 +114,7 @@ levels.
   ten with 100 levels.
 - **An easy start did not help.** Rising difficulty ends a little below random levels on new levels, 65 % against 67 %, and
   further below on the hand-made ones, 15 % against 21 %. Its pupils had half as much practice at the full difficulty.
-- **Nobody chose better levels than chance.** Learnable levels and the opponent win 68 %. There is no clear difference to
+- **Clever choices did not beat random levels.** Learnable levels and the opponent win 68 %. There is no clear difference to
   random levels in any of the four tests. The opponent also takes about twice the computing time, because a rival team
   and the network that changes the levels have to learn too. This project began with the hope that such an opponent makes
   better pupils. Here it did not.
