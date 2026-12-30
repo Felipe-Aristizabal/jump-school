@@ -1,1 +1,42 @@
-{"levels":200,"runs":10,"pupils":[{"id":"one_level","wins":0.0},{"id":"few_levels","wins":0.0},{"id":"random_levels","wins":0.0},{"id":"rising_difficulty","wins":0.0},{"id":"learnable_levels","wins":0.0},{"id":"opponent","wins":0.0}]}
+{
+ "levels": 200,
+ "runs": 10,
+ "pupils": [
+  {
+   "id": "one_level",
+   "wins": 0.036,
+   "run": "one_level-08",
+   "network": "730d5ea0b760"
+  },
+  {
+   "id": "few_levels",
+   "wins": 0.5907,
+   "run": "few_levels-09",
+   "network": "726f6c454008"
+  },
+  {
+   "id": "random_levels",
+   "wins": 0.6737,
+   "run": "random_levels-03",
+   "network": "4844285e047a"
+  },
+  {
+   "id": "rising_difficulty",
+   "wins": 0.6483,
+   "run": "rising_difficulty-09",
+   "network": "4cd065e13824"
+  },
+  {
+   "id": "learnable_levels",
+   "wins": 0.6824,
+   "run": "learnable_levels-09",
+   "network": "8577b6febba0"
+  },
+  {
+   "id": "opponent",
+   "wins": 0.6843,
+   "run": "opponent-07",
+   "network": "275d3f409b80"
+  }
+ ]
+}
