@@ -4,8 +4,10 @@
 levels they practised on were different.** Who can play a level that nobody has ever seen? Race against them, watch them,
 or play while a seventh network rebuilds the level under your feet.
 
-Behind the game is a study: six kinds of practice, ten runs of each, the same tests for all of them. The question, the
-tests and the main measure were fixed before the first run started. All of it runs on one laptop with free tools.
+Behind the game is a study: six kinds of practice, ten runs of each, the same tests for all of them. **The answer: variety
+teaches.** A pupil that practised on one level wins 4 % of the levels it has never seen. A pupil that got a new random level
+every time wins 67 %. Choosing the levels more cleverly, even with an opponent that rebuilds them, was not clearly better.
+All of it runs on one laptop with free tools.
 
 [Play it](#play-it) · [How a pupil learns](#how-a-pupil-learns) · [The study](#the-study) · [Results](#results) ·
 [The game](#the-game) · [Build it yourself](#build-it-yourself) · [Credits and licences](#credits-and-licences)
@@ -82,13 +84,67 @@ levels before an agent learns to play instead. But are random levels the best pr
 
 ## Results
 
-The 60 runs are not finished yet. This part is written when they are.
+**Variety teaches. A pupil that saw a new level every time wins 67 % of the levels that nobody has practised, a pupil that
+saw only one level wins 4 %. Cleverer ways to choose the levels were not clearly better than chance.**
+
+![Four charts, one per test, with the share of tries that reached the flag for each kind of practice](training/reports/figures/tests.png)
+
+A grey dot is one run, a blue dot is the value of the ten runs with its 95 % interval, and the dashed line marks random
+levels.
 
 <!-- results -->
+| Practice | Unseen levels | Unseen hard levels | Hand-made levels | Hardest tenth |
+| --- | ---: | ---: | ---: | ---: |
+| One level | 4 % (2 to 8) | 2 % (1 to 5) | 4 % (1 to 11) | 0 % (0 to 0) |
+| 100 levels | 59 % (56 to 61) | 38 % (36 to 39) | 20 % (16 to 25) | 2 % (1 to 5) |
+| Random levels | 67 % (66 to 69) | 45 % (42 to 48) | 21 % (19 to 25) | 2 % (1 to 3) |
+| Rising difficulty | 65 % (63 to 67) | 44 % (42 to 46) | 15 % (14 to 17) | 2 % (1 to 3) |
+| Learnable levels | 68 % (64 to 70) | 47 % (43 to 50) | 20 % (17 to 22) | 2 % (2 to 4) |
+| Opponent | 68 % (67 to 70) | 47 % (45 to 49) | 24 % (21 to 27) | 3 % (2 to 6) |
+| *Hand-written bot, no learning* | 6 % | 1 % | 14 % |  |
 <!-- /results -->
 
+- **One level teaches one level.** Its pupils are no better on new levels than a bot with fixed rules that never learned
+  anything. More practice does not help either: they win 6 % after one million steps and 4 % after five.
+- **100 levels are good, new ones are better.** On unseen levels, each of the ten runs with random levels beat each of the
+  ten with 100 levels.
+- **An easy start did not help.** Rising difficulty ends a little below random levels on new levels, 65 % against 67 %, and
+  further below on the hand-made ones, 15 % against 21 %. Its pupils had half as much practice at the full difficulty.
+- **Nobody chose better levels than chance.** Learnable levels and the opponent win 68 %. There is no clear difference to
+  random levels in any of the four tests. The opponent also takes about twice the computing time, because a rival team
+  and the network that changes the levels have to learn too. This project began with the hope that such an opponent makes
+  better pupils. Here it did not.
+- **The levels made by hand show the limit.** They combine obstacles in ways that the generator rarely does, and even the
+  best kind of practice wins only 24 % there. None of the 60 pupils ever won Level 6, although the search through all jumps
+  finds a way.
+
 <!-- comparison -->
+| Compared with random levels | Unseen levels | Unseen hard levels | Hand-made levels | Hardest tenth |
+| --- | --- | --- | --- | --- |
+| One level | worse (0 %) | worse (0 %) | worse (6 %) | worse (10 %) |
+| 100 levels | worse (0 %) | worse (3 %) | no clear difference (40 %) | no clear difference (61 %) |
+| Rising difficulty | worse (19 %) | no clear difference (42 %) | worse (9 %) | no clear difference (54 %) |
+| Learnable levels | no clear difference (55 %) | no clear difference (59 %) | no clear difference (38 %) | no clear difference (68 %) |
+| Opponent | no clear difference (61 %) | no clear difference (72 %) | no clear difference (68 %) | no clear difference (71 %) |
 <!-- /comparison -->
+
+The number in brackets is the chance that a run of this kind beats a run with random levels. If there were no difference,
+it would be one half.
+
+![Six charts, one per kind of practice, with the success on new levels after each million steps](training/reports/figures/curves.png)
+
+Success on the first 100 of the unseen levels while the pupils learn. The grey lines are the other kinds of practice.
+
+### What this study cannot tell
+
+- **Whether the order stays the same with more practice.** The pupils still got better at the end, those with random levels
+  from 64 % to 66 % in the last million steps.
+- **Whether there is a small difference.** Runs of the same kind differ by up to 15 points. Ten of them show a big
+  difference, not one of a point or two. The intervals are not corrected for the number of comparisons.
+- **How good each idea can be.** Every kind of practice was tried with one setting. An opponent with better settings may do
+  better.
+- **Who is best at the hardest levels.** The hardest tenth was too hard for everybody, so this test separates nobody.
+- **What happens in other games.** This is one game, one size of network and one way to learn.
 
 ## The game
 
